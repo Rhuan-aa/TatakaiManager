@@ -27,4 +27,7 @@ public class BuildGains {
     @Builder.Default
     private Map<String, Integer> limiters = new HashMap<>();
     private int freePoints;
+    /** Percentual sobre o máximo do recurso (chaves HP/SP/KP), aplicado depois dos valores fixos. */
+    @Builder.Default
+    private Map<String, Integer> resourcePercent = new HashMap<>();
 }

@@ -102,7 +102,7 @@ public class CatalogService {
     public List<TraitDefinitionResponse> listTraits(UUID campaignIdOrNull, UUID requesterId) {
         List<TraitDefinition> list;
         if (campaignIdOrNull == null) {
-            list = traitRepository.findByCampaignIdIsNull();
+            list = traitRepository.findByCampaignIdIsNull().stream().filter(t -> !t.isRetired()).toList();
         } else {
             requireMember(campaignIdOrNull, requesterId);
             list = traitsForCampaign(campaignIdOrNull);
@@ -460,7 +460,7 @@ public class CatalogService {
             boolean replaced = g.getRollNumber() != null && own.stream().anyMatch(c ->
                     c.getRollNumber() != null && c.getRarity() == g.getRarity()
                             && c.getRollNumber().equals(g.getRollNumber()));
-            if (!replaced) result.add(g);
+            if (!replaced && !g.isRetired()) result.add(g);
         }
         return result;
     }
@@ -518,7 +518,10 @@ public class CatalogService {
         }
     }
 
-    private static void apply(TraitDefinition t, TraitPayload p) {
+    public static void apply(TraitDefinition t, TraitPayload p) {
+        // o editor não envia a chave: sem ela, o global mantém a que tem
+        if (t.getCampaignId() != null) t.setKey(null);
+        else if (p.key() != null && !p.key().isBlank()) t.setKey(p.key());
         t.setName(p.name());
         t.setRarity(p.rarity());
         t.setCategory(p.category());
@@ -558,7 +561,7 @@ public class CatalogService {
         return new TraitDefinitionResponse(t.getId(), t.getCampaignId(), t.getName(), t.getRarity(), t.getCategory(),
                 t.getRollNumber(), t.getDescription(), t.getEffects(), t.getBuildGains(),
                 t.isDevelopable(), t.isUpgradable(), t.getVersion(),
-                t.getActivation(), t.getRequirements(), t.getDevelopmentRequirements(), t.getVariations());
+                t.getActivation(), t.getRequirements(), t.getDevelopmentRequirements(), t.getVariations(), t.getKey());
     }
 
     private static ClanResponse toResponse(Clan c) {

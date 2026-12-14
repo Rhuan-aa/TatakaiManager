@@ -407,8 +407,15 @@ public class RollService {
     @Transactional
     public Roll rollInternal(CharacterSheet sheet, String expression, String purpose, UUID actorId, ActorRole role,
                              int advantage) {
+        return rollInternal(sheet, expression, purpose, actorId, role, advantage, RollChannel.PUBLIC);
+    }
+
+    /** Idem, escolhendo o canal (rolagens de Bomba podem ser só do Mestre, §55). */
+    @Transactional
+    public Roll rollInternal(CharacterSheet sheet, String expression, String purpose, UUID actorId, ActorRole role,
+                             int advantage, RollChannel channel) {
         UUID campaignId = sheet.isNpcSheet() ? null : sheet.getCampaignMember().getCampaign().getId();
-        Roll roll = execute(sheet.getId(), campaignId, expression, purpose, actorId, RollChannel.PUBLIC, null,
+        Roll roll = execute(sheet.getId(), campaignId, expression, purpose, actorId, channel, null,
                 advantage, false);
         activityLog.record(sheet, actorId, role, ActivityCategory.ROLL, "ROLL", null, null,
                 expression + " = " + roll.getTotal(), roll.getId(), purpose);

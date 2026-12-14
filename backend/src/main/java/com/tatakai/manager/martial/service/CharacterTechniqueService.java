@@ -1,5 +1,6 @@
 package com.tatakai.manager.martial.service;
 
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.campaign.entity.CampaignMember;
 import com.tatakai.manager.campaign.entity.Role;
 import com.tatakai.manager.campaign.repository.CampaignMemberRepository;
@@ -62,6 +63,7 @@ import java.util.UUID;
 @Service
 public class CharacterTechniqueService {
 
+    private final TraitRegistry traits;
     private final CharacterSheetRepository sheetRepository;
     private final CampaignMemberRepository memberRepository;
     private final CampaignNpcRepository campaignNpcRepository;
@@ -86,7 +88,8 @@ public class CharacterTechniqueService {
                                      MartialArtRepository martialArtRepository,
                                      SheetActivityLogService activityLog,
                                      ApplicationEventPublisher events,
-                                     com.tatakai.manager.sheet.repository.NpcSheetVisibilityRepository npcVisibilityRepository) {
+                                     com.tatakai.manager.sheet.repository.NpcSheetVisibilityRepository npcVisibilityRepository, TraitRegistry traits) {
+        this.traits = traits;
         this.npcVisibilityRepository = npcVisibilityRepository;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
@@ -408,7 +411,7 @@ public class CharacterTechniqueService {
         if (t.getState() == target) return response(c.sheet());
         if (!hasRoom(techniqueRepository.findBySheetIdOrderByCreatedAt(sheetId), t, target)) {
             throw new InvalidCharacterSheetException(target == TechniqueState.ACTIVE
-                    ? "Sem espaço ativo nesta graduação (máx. " + MasteryRules.MAX_ACTIVE_PER_GRADUATION + ")"
+                    ? "Sem espaço ativo nesta graduação (máx. " + activeSlots(c.sheet()) + ")"
                     : "Sem espaço para guardar nesta graduação (máx. " + MasteryRules.MAX_STORED_PER_GRADUATION + ")");
         }
         TechniqueState before = t.getState();
@@ -550,10 +553,14 @@ public class CharacterTechniqueService {
     }
 
     /** Espaço livre para `target` na mesma arte e graduação (bases e avulsas não têm limite). */
-    private static boolean hasRoom(List<CharacterTechnique> all, CharacterTechnique t, TechniqueState target) {
+    private int activeSlots(CharacterSheet s) {
+        return MasteryRules.MAX_ACTIVE_PER_GRADUATION + traits.mods(s).techniqueSlotsBonus();
+    }
+
+    private boolean hasRoom(List<CharacterTechnique> all, CharacterTechnique t, TechniqueState target) {
         if (t.getKind() == MoveKind.BASE || t.getCharacterArt() == null) return true;
         int max = target == TechniqueState.ACTIVE
-                ? MasteryRules.MAX_ACTIVE_PER_GRADUATION : MasteryRules.MAX_STORED_PER_GRADUATION;
+                ? activeSlots(t.getSheet()) : MasteryRules.MAX_STORED_PER_GRADUATION;
         List<CharacterTechnique> same = all.stream().filter(o -> !o.getId().equals(t.getId())
                 && o.getKind() == MoveKind.TECHNIQUE && o.getState() == target && o.getGraduation() == t.getGraduation()
                 && t.artIdOrNull().equals(o.artIdOrNull())).toList();

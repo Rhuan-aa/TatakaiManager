@@ -100,6 +100,7 @@ export default function InitiativeTracker({ enc, isMaster, canControl = () => fa
             <span className="panel-title text-base">{p.name}</span>
             {p.npc && <span className="tag ml-2">NPC</span>}
             {current && <span className="tag tag-accent ml-2">Turno atual</span>}
+            {r?.pressure > 0 && <span className="tag tag-accent ml-2" title={`Pressão ${r.pressure}`}>Antidoping +</span>}
           </div>
           <span className="tag shrink-0" title="Iniciativa">Ini {p.initiative ?? '—'}</span>
         </div>
@@ -111,6 +112,7 @@ export default function InitiativeTracker({ enc, isMaster, canControl = () => fa
             </span>
           )}
           {p.openWounds > 0 && <span className="tag tag-accent" title="Feridas abertas (sangramento)">Feridas {p.openWounds}</span>}
+          {p.tempHp > 0 && <span className="tag" title="HP temporário (o dano consome primeiro)">+{p.tempHp} temp</span>}
           {hasCondition(p, 'MORTO') && <span className="tag tag-accent">Morto</span>}
           {hasCondition(p, 'INCONSCIENTE') && (
             <span className="tag tag-accent">Inconsciente{conditionNote(p, 'INCONSCIENTE') ? ` (${conditionNote(p, 'INCONSCIENTE')})` : ''}</span>
@@ -186,6 +188,9 @@ export default function InitiativeTracker({ enc, isMaster, canControl = () => fa
                 {p.leadFoot && <span className="tag">{LEAD_FOOT_LABEL[p.leadFoot]}</span>}
                 {p.activeBaseName && <span className="tag">Base: {p.activeBaseName}</span>}
               </div>
+              {p.traits?.flatMap((t) => t.counters ?? []).map((c, i) => (
+                <Bar key={`${c.label}${i}`} name={c.label} value={c.value} max={c.max || c.value || 1} color="var(--highlight)" />
+              ))}
               {p.counters?.map((c) => {
                 const tgt = enc.participants.find((x) => x.id === c.targetParticipantId);
                 return (

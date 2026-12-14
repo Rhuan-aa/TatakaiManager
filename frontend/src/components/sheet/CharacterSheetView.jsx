@@ -6,7 +6,8 @@ import InjuryBoard from './InjuryBoard';
 import FighterPlaceholder from './FighterPlaceholder';
 import SheetVisibilityPanel from './SheetVisibilityPanel';
 import NpcVisibilityButton from './NpcVisibilityButton';
-import { exportSheet, getSheet, getSheetImageUrl, getNpcSheetMartial, listChangeRequests, setNpcTracking } from '../../api/characterSheets';
+import { exportSheet, getSheet, getSheetImageUrl, getNpcSheetMartial, listChangeRequests, runTraitAction, setNpcTracking } from '../../api/characterSheets';
+import { getProgression } from '../../api/progression';
 import { GRADS, lab } from '../catalog/artLabels';
 import { listTraits } from '../../api/catalog';
 import { Effects, Variations } from '../catalog/CatalogManager';
@@ -30,8 +31,10 @@ import { RARITY, rarityTagStyle } from '../ui/rarity';
 import RichText from '../ui/RichText';
 import InventoryGrid from './InventoryGrid';
 
-const DOSE_LABELS = { ANALGESICO: 'Analgésico', CALMANTE: 'Calmante', POMADA: 'Pomada', TERMOGENICO: 'Termogênico', ENERGETICO: 'Energético' };
+const DOSE_LABELS = { ANALGESICO: 'Analgésico', CALMANTE: 'Calmante', POMADA: 'Pomada', TERMOGENICO: 'Termogênico', ENERGETICO: 'Energético',
+  PRE_TREINO: 'Pré-Treino', ANFETAMINA: 'Anfetamina', ESTIMULANTE: 'Estimulante de Combate', ADRENALINA_SINTETICA: 'Adrenalina Sintética' };
 import Icon from '../ui/Icon';
+import PressurePanel from './PressurePanel';
 import BleedEdge from '../ui/BleedEdge';
 import AuraLayers from '../ui/AuraLayers';
 import ConditionFx from '../ui/ConditionFx';
@@ -247,8 +250,33 @@ function Block({ id, title, aside, collapsible, defaultOpen = false, changed, ch
   );
 }
 
+const COVERAGE = { AUTO: 'Automático', PARTIAL: 'Parcial', TEXT: 'Só texto' };
+
 // V-13: recolhido mostra nome + tags; ao abrir, busca efeitos/variações no catálogo (versão atual, não o snapshot).
-function TraitItem({ t, campaignId, isNpc }) {
+function TraitItem({ t, campaignId, isNpc, sheetId, canUse, isMaster, onChange }) {
+  const toast = useToast();
+  const [chosen, setChosen] = useState({});
+  const [rivals, setRivals] = useState([]);
+  const needsRivals = (t.actions ?? []).some((a) => a.options?.[0]?.id === '@RIVALS');
+  useEffect(() => {
+    if (!needsRivals) return undefined;
+    let active = true;
+    getProgression(sheetId).then((p) => active && setRivals((p.rivals ?? []).map((r) => ({ id: r.id, label: r.name }))))
+      .catch(() => {});
+    return () => { active = false; };
+  }, [needsRivals, sheetId]);
+  const optionsOf = (a) => (a.options?.[0]?.id === '@RIVALS' ? rivals : a.options ?? []);
+  const buttons = canUse
+    ? (t.actions ?? []).filter((a) => a.kind === 'BUTTON' && !a.combat && (!a.masterOnly || isMaster)) : [];
+  async function run(a) {
+    try {
+      const option = chosen[a.id] ?? optionsOf(a)[0]?.id;
+      onChange?.(await runTraitAction(sheetId, t.id, { action: a.id, ...(option ? { option } : {}) }));
+      toast(`${a.label}: feito`, 'success');
+    } catch (err) {
+      toast(parseApiError(err).message, 'error');
+    }
+  }
   const ed = useContext(EditCtx);
   const [full, setFull] = useState();
   async function load(e) {
@@ -268,8 +296,35 @@ function TraitItem({ t, campaignId, isNpc }) {
           <span className="tag" style={rarityTagStyle(t.rarity)}>{RARITY[t.rarity]?.label ?? t.rarity}</span>
           {/* origem na ficha (não no catálogo); NPC não passa pela Construção, então a etiqueta não diz nada */}
           {!isNpc && <span className="tag">{t.acquiredIn === 'CAMPAIGN' ? 'Ganho em jogo' : 'Construção'}</span>}
+          <span className="tag">{COVERAGE[t.coverage] ?? COVERAGE.TEXT}</span>
+          {full === null && <span className="tag">Fora do catálogo</span>}
         </summary>
         <div className="mt-2 flex flex-col gap-2">
+          {t.note && <p className="hint">{t.note}</p>}
+          {t.counters?.map((k) => (
+            <div key={k.key} className="flex items-center gap-2">
+              <span className="label">{k.label}</span>
+              <div className="meter flex-1" role="meter" aria-label={k.label} aria-valuenow={k.value} aria-valuemin={0} aria-valuemax={k.max}>
+                <div className="meter-fill" style={{ width: `${k.max > 0 ? Math.min(100, (k.value / k.max) * 100) : 0}%` }} />
+              </div>
+              <span className="tag">{k.value}/{k.max}</span>
+            </div>
+          ))}
+          {buttons.map((a) => (
+            <div key={a.id} className="flex flex-wrap items-center gap-2">
+              {optionsOf(a).length > 0 && (
+                <select className="field !mt-0 !w-auto" aria-label={`Opção de ${a.label}`}
+                  value={chosen[a.id] ?? optionsOf(a)[0].id} onChange={(e) => setChosen({ ...chosen, [a.id]: e.target.value })}>
+                  {optionsOf(a).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+              )}
+              <button type="button" className="btn-ghost" disabled={!a.available} title={a.reason ?? undefined}
+                onClick={() => run(a)}>
+                {a.label}{a.maxUses ? ` (${a.usesLeft}/${a.maxUses})` : ''}
+              </button>
+              {!a.available && a.reason && <span className="hint">{a.reason}</span>}
+            </div>
+          ))}
           {t.description && <RichText text={t.description} />}
           {full && <Effects effects={full.effects} />}
           {full && <Variations variations={full.variations} />}
@@ -492,7 +547,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     { key: 'hp', label: 'HP', value: r?.hpMax, limit: d.hpLimiter },
     { key: 'sp', label: 'SP', value: r?.spMax, limit: d.spLimiter },
     { key: 'kp', label: 'PQ', value: r?.kpMax, limit: d.kpLimiter },
-  ].filter((a) => a.value != null && a.limit != null) : [];
+  ].filter((a) => a.limit != null).filter((a) => a.value != null && a.limit != null) : [];
   const radarAxes = axes.length >= 3 ? axes : null;
 
   const attrBlock = show(sheet.attributes) && (
@@ -514,7 +569,8 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
           <div className="flex flex-col gap-3">
             {sheet.traits && (sheet.traits.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
               <ul className="sheet-traits">
-                {sheet.traits.map((t) => <TraitItem key={t.id} t={t} campaignId={campaignId} isNpc={isNpc} />)}
+                {sheet.traits.map((t) => <TraitItem key={t.id} t={t} campaignId={campaignId} isNpc={isNpc} sheetId={sheet.id}
+                  canUse={isOwner || isMaster} isMaster={isMaster} onChange={onChange} />)}
               </ul>
             ))}
             {ed && <TraitAdder ctl={ed} campaignId={campaignId ?? sheet.campaignId} />}
@@ -601,6 +657,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
                         + (x.masked > 0 ? ` (esconde ${x.masked})` : '')).join(' · ')}
                     </p>
                   )}
+                  <PressurePanel sheetId={sheet.id} bombs={f.bombs} isMaster={isMaster} onChange={onChange} />
                 </div>
               )}
               {p && (

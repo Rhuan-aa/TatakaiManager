@@ -81,7 +81,7 @@ class CatalogServiceTest {
     }
 
     private TraitPayload tp(String name, TraitRarity r, Integer roll) {
-        return new TraitPayload(name, r, TraitCategory.PHYSICAL, roll, "d", List.of(), null, false, false, null, null, null, null);
+        return new TraitPayload(name, r, TraitCategory.PHYSICAL, roll, "d", List.of(), null, false, false, null, null, null, null, null);
     }
 
     private TraitDefinition trait(String name, TraitRarity r, Integer roll, UUID campaign) {
@@ -235,5 +235,38 @@ class CatalogServiceTest {
         when(instinctRepository.findByCampaignIdIsNull()).thenReturn(List.of(global, other));
         when(instinctRepository.findByCampaignId(cid)).thenReturn(List.of(own));
         assertThat(service.instinctsFor(cid)).containsExactlyInAnyOrder(own, other);
+    }
+
+    @Test
+    @DisplayName("traitsForCampaign: global retirado não aparece, mas continua sendo achado por id")
+    void traitsForCampaignOcultaRetirados() {
+        TraitDefinition old = trait("Kasoku", TraitRarity.EPIC, null, null);
+        old.setRetired(true);
+        when(traitRepository.findByCampaignId(cid)).thenReturn(List.of());
+        when(traitRepository.findByCampaignIdIsNull()).thenReturn(List.of(old));
+        when(traitRepository.findById(old.getId())).thenReturn(Optional.of(old));
+
+        assertThat(service.traitsForCampaign(cid)).isEmpty();
+        assertThat(service.findTrait(old.getId())).contains(old);
+    }
+
+    @Test
+    @DisplayName("traço de campanha nunca ganha chave de plugin")
+    void traitDeCampanhaNuncaTemChave() {
+        TraitPayload p = new TraitPayload("Ossagem", TraitRarity.RARE, TraitCategory.PHYSICAL, 1, "d", List.of(),
+                null, false, false, null, null, null, null, "OSSAGEM");
+        assertThat(service.createTrait(cid, p, master).key()).isNull();
+        assertThat(service.createTrait(null, p, editor).key()).isEqualTo("OSSAGEM");
+    }
+
+    @Test
+    void edicaoSemChaveMantemAChaveDoGlobal() {
+        var t = new com.tatakai.manager.catalog.entity.TraitDefinition();
+        t.setKey("OSSAGEM");
+        CatalogService.apply(t, tp("Ossagem", TraitRarity.RARE, 1));
+        assertThat(t.getKey()).isEqualTo("OSSAGEM");
+        t.setCampaignId(UUID.randomUUID());
+        CatalogService.apply(t, tp("Ossagem", TraitRarity.RARE, 1));
+        assertThat(t.getKey()).isNull();
     }
 }

@@ -104,7 +104,8 @@ class NpcSheetServiceTest {
     void setUp() {
         service = new CharacterSheetService(sheetRepository, memberRepository, visibilityRepository,
                 activityLog, events, campaignNpcRepository, npcVisibilityRepository, npcRepository, userRepository,
-                ruleService, catalogService, buildRepository, imageRepository, rollService);
+                ruleService, catalogService, buildRepository, imageRepository, rollService,
+                new com.tatakai.manager.sheet.service.BombService(rollService, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         owner = User.builder().id(UUID.randomUUID()).name("Mestre").build();
         stranger = User.builder().id(UUID.randomUUID()).name("Intruso").build();
         playerUser = User.builder().id(UUID.randomUUID()).name("Ana").build();

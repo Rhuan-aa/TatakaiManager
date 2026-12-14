@@ -14,5 +14,5 @@ public record TraitDefinitionResponse(
         UUID id, UUID campaignId, String name, TraitRarity rarity, TraitCategory category, Integer rollNumber,
         String description, List<TraitEffect> effects, BuildGains buildGains, boolean developable,
         boolean upgradable, int version, TraitActivation activation, String requirements,
-        String developmentRequirements, List<TraitVariation> variations
+        String developmentRequirements, List<TraitVariation> variations, String key
 ) {}

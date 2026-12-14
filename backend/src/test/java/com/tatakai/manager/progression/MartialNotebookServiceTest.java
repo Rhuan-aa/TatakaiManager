@@ -78,12 +78,12 @@ class MartialNotebookServiceTest {
     @BeforeEach
     void setUp() {
         service = new MartialNotebookService(sheetRepository, memberRepository, characterArtRepository,
-                techniqueRepository, draftRepository, forgeRepository, activityLog, events);
+                techniqueRepository, draftRepository, forgeRepository, activityLog, events, com.tatakai.manager.trait.TraitModsHooksTest.with(m -> m.notebookSlotsBonus(1).forgeCostFactor(2)));
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);
         CampaignMember pm = memberRepository.findByCampaignIdAndUserId(campaign.getId(), player.getId()).orElseThrow();
-        sheet = CharacterSheet.builder().id(UUID.randomUUID()).campaignMember(pm).tal(10).build();
+        sheet = CharacterSheet.builder().id(UUID.randomUUID()).campaignMember(pm).tal(10).traits(new java.util.ArrayList<>()).build();
         lenient().when(sheetRepository.findById(sheet.getId())).thenReturn(Optional.of(sheet));
         lenient().when(draftRepository.save(any())).thenAnswer(i -> {
             NotebookDraft d = i.getArgument(0);
@@ -99,8 +99,8 @@ class MartialNotebookServiceTest {
             forges.add(f);
             return f;
         });
-        lenient().when(forgeRepository.findBySheetIdAndCompletedAtIsNull(any())).thenAnswer(i ->
-                forges.stream().filter(f -> f.getCompletedAt() == null).findFirst());
+        lenient().when(forgeRepository.findBySheetIdAndCompletedAtIsNullOrderByStartedAt(any())).thenAnswer(i ->
+                forges.stream().filter(f -> f.getCompletedAt() == null).toList());
         lenient().when(techniqueRepository.save(any())).thenAnswer(i -> {
             techniques.add(i.getArgument(0));
             return i.getArgument(0);
@@ -188,5 +188,18 @@ class MartialNotebookServiceTest {
                 .hasMessageContaining("Keiken");
         sheet.setFightExperience(5);
         assertThat(service.startForge(sheet.getId(), new ForgeStartRequest(id), player.getId()).forge()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Traço: Caderno maior e Forja mais barata")
+    void traitMods() {
+        com.tatakai.manager.trait.FakeTraits.give(sheet, "T");
+        UUID id = service.create(sheet.getId(), technique("A", 2), player.getId()).drafts().get(0).id();
+        for (String n : List.of("B", "C", "D")) service.create(sheet.getId(), technique(n, 1), player.getId());
+        assertThatThrownBy(() -> service.create(sheet.getId(), technique("E", 1), player.getId()))
+                .hasMessageContaining("no máximo 4");
+        drafts.get(0).setStatus(NotebookStatus.APPROVED);
+        assertThat(service.startForge(sheet.getId(), new ForgeStartRequest(id), player.getId()).forge().requiredPoints())
+                .isEqualTo(4);
     }
 }

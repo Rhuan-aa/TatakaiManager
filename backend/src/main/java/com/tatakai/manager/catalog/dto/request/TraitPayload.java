@@ -29,5 +29,6 @@ public record TraitPayload(
         TraitActivation activation,
         @Size(max = 2000) String requirements,
         @Size(max = 2000) String developmentRequirements,
-        List<TraitVariation> variations
+        List<TraitVariation> variations,
+        @Size(max = 40) @Pattern(regexp = "^[A-Z0-9_]*$") String key
 ) {}

@@ -1,5 +1,10 @@
 package com.tatakai.manager.progression.service;
 
+import com.tatakai.manager.trait.plugin.Actor;
+import com.tatakai.manager.trait.plugin.TraitAction;
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import com.tatakai.manager.trait.plugin.TraitMods;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.build.entity.BuildStatus;
 import com.tatakai.manager.campaign.entity.CampaignMember;
 import com.tatakai.manager.campaign.entity.Role;
@@ -23,12 +28,15 @@ import com.tatakai.manager.sheet.dto.response.SheetUpdateMessage;
 import com.tatakai.manager.sheet.entity.ActivityCategory;
 import com.tatakai.manager.sheet.entity.ActorRole;
 import com.tatakai.manager.sheet.entity.Attribute;
+import com.tatakai.manager.sheet.entity.BombState;
 import com.tatakai.manager.sheet.entity.CharacterSheet;
 import com.tatakai.manager.sheet.entity.FatigueBand;
 import com.tatakai.manager.sheet.entity.ResourceType;
 import com.tatakai.manager.sheet.exception.CharacterSheetNotFoundException;
 import com.tatakai.manager.sheet.repository.CharacterSheetRepository;
+import com.tatakai.manager.sheet.service.BombService;
 import com.tatakai.manager.sheet.service.SheetActivityLogService;
+import com.tatakai.manager.sheet.service.rules.BombRules;
 import com.tatakai.manager.sheet.service.rules.DoseRules;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 import com.tatakai.manager.timeskip.entity.Booking;
@@ -55,6 +63,7 @@ public class TrainingService {
 
     private static final Set<String> RESOURCES = Set.of("HP", "SP", "KP");
 
+    private final TraitRegistry traits;
     private final BookingRepository bookingRepository;
     private final CharacterSheetRepository sheetRepository;
     private final CampaignMemberRepository memberRepository;
@@ -66,13 +75,16 @@ public class TrainingService {
     private final RollService rollService;
     private final SheetActivityLogService activityLog;
     private final ApplicationEventPublisher events;
+    private final BombService bombs;
 
     public TrainingService(BookingRepository bookingRepository, CharacterSheetRepository sheetRepository,
                            CampaignMemberRepository memberRepository, TrainingEntryRepository entryRepository,
                            CharacterTechniqueRepository techniqueRepository,
                            CharacterArtRepository characterArtRepository, CharacterTechniqueService techniqueService,
                            MartialNotebookService notebookService, RollService rollService, SheetActivityLogService activityLog,
-                           ApplicationEventPublisher events) {
+                           ApplicationEventPublisher events, BombService bombs, TraitRegistry traits) {
+        this.traits = traits;
+        this.bombs = bombs;
         this.bookingRepository = bookingRepository;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
@@ -140,20 +152,21 @@ public class TrainingService {
 
     private void processDay(TimeSkip ts, CharacterSheet sheet, short day, List<Booking> bookings, int totalSlotsUsedInDay) {
         boolean rested = false;
+        RestQuality effective = null;
         for (Booking b : bookings) {
             if (b.getSoloActivityType() == SoloActivityType.TREINO && b.getTrainingTarget() != null) {
                 train(ts, sheet, day, b);
             } else if (b.getSoloActivityType() == SoloActivityType.FORJA) {
                 forge(ts, sheet, day, b);
             } else if (b.getSoloActivityType() == SoloActivityType.REPOUSO && b.getRestQuality() != null) {
-                rest(sheet, b.getRestQuality());
+                effective = rest(sheet, b.getRestQuality());
                 rested = true;
             }
         }
         if (!rested) {
             if (bookings.isEmpty() && totalSlotsUsedInDay == 0) {
                 if (ts.getMode() == TimeSkipMode.TIMESKIP && (sheet.getPhysicalFatigue() > 0 || sheet.getMentalFatigue() > 0)) {
-                    rest(sheet, RestQuality.SIMPLE);
+                    effective = rest(sheet, RestQuality.SIMPLE);
                 }
             } else {
                 if (!bookings.isEmpty() || totalSlotsUsedInDay >= ts.getSlotsPerDay()) {
@@ -164,6 +177,7 @@ public class TrainingService {
                 }
             }
         }
+        bombs.onDay(sheet, effective == RestQuality.TREATED, null); // §55: relógio das Bombas
         sheetRepository.save(sheet);
         events.publishEvent(new SheetUpdateMessage(SheetUpdateMessage.SheetEvent.SHEET_UPDATED,
                 ts.getCampaign().getId(), sheet.getId(), ActivityCategory.PROGRESSION, "TRAINING_DAY", null));
@@ -174,11 +188,20 @@ public class TrainingService {
         TrainingEntry.TrainingEntryBuilder entry = TrainingEntry.builder().sheet(sheet).timeSkipId(ts.getId())
                 .bookingId(b.getId()).dayNumber(day).target(target).techniqueId(b.getTechniqueId());
 
+        BombState bomb = sheet.getBombs();
+        if (bomb != null && BombRules.trainingBlocked(bomb, target)) {
+            entryRepository.save(entry.gain(0).full(false).status(TrainingEntryStatus.LOST)
+                    .note("Distensão: este atributo não pode ser treinado").build());
+            return;
+        }
+        if (bomb != null) bomb.getCycles().forEach(c -> c.setTrained(true));
+
         if (TrainingRules.TECHNIQUE.equals(target)) {
             CharacterTechnique t = b.getTechniqueId() == null ? null
                     : techniqueRepository.findById(b.getTechniqueId())
                     .filter(x -> x.getSheet().getId().equals(sheet.getId())).orElse(null);
-            int gain = MasteryRules.trainingGain(sheet.getTal());
+            int gain = traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, "TECHNIQUE:" + b.getTechniqueId(),
+                    MasteryRules.trainingGain(sheet.getTal()));
             String result = t == null ? null : techniqueService.applyTraining(t, gain);
             addFatigue(sheet, false, 1);
             entryRepository.save(entry.gain(result == null ? 0 : gain).full(true)
@@ -211,17 +234,25 @@ public class TrainingService {
                 && e.getStatus() != TrainingEntryStatus.LOST && (e.getDayNumber() - 1) / 7 == week).count();
         int kpIndex = (int) entryRepository.countBySheetIdAndTarget(sheet.getId(), "KP") + 1;
         boolean mental = TrainingRules.isMental(target);
-        FatigueBand band = SheetRules.fatigueBand(mental ? sheet.getMentalFatigue() : sheet.getPhysicalFatigue());
+        FatigueBand band = SheetRules.fatigueBand(traits.fatiguePoints(sheet, mental));
 
         boolean portableKit = hasGear(sheet, "KIT_TREINO") && Set.of("STR", "CON", "DEX").contains(target)
                 || hasGear(sheet, "CORDA_PULAR_KIT") && Set.of("SP", "DEX").contains(target); // §54: Corda de Pular
 
+        // §55: Abstinência tira 1 Pleno de FOR/CON; um Ciclo dá 1 Pleno extra por alvo (Teto 4)
+        int penalty = bomb != null && BombRules.withdrawal(bomb) && Set.of("STR", "CON").contains(target) ? -1 : 0;
+        BombState.Cycle extra = bomb == null || mental
+                || fullsThisWeek < TrainingRules.fullLimit(ts.getVenue(), portableKit, band, penalty) ? null
+                : bomb.getCycles().stream().filter(c -> !c.isAdulterated() && BombRules.cycleTargets(c).contains(target)
+                        && !c.getExtraUsed().contains(target)).findFirst().orElse(null);
         TrainingRules.Outcome o = TrainingRules.train(target, sheet.getTal(), sheet.getBodyType(), nthToday,
-                fullsThisWeek, kpIndex, band, ts.getVenue(), portableKit);
+                fullsThisWeek, kpIndex, band, ts.getVenue(), portableKit, extra == null ? penalty : penalty + 1);
+        if (extra != null && o.full()) extra.getExtraUsed().add(target);
         addFatigue(sheet, mental, o.fatigue());
-        entryRepository.save(entry.gain(o.gain()).full(o.full())
+        int gain = o.lost() ? o.gain() : traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, target, o.gain());
+        entryRepository.save(entry.gain(gain).full(o.full())
                 .status(o.lost() ? TrainingEntryStatus.LOST : TrainingEntryStatus.PENDING).note(o.note()).build());
-        log(sheet, ActivityCategory.PROGRESSION, "TRAINING", target, null, o.gain(), o.note());
+        log(sheet, ActivityCategory.PROGRESSION, "TRAINING", target, null, gain, o.note());
     }
 
     /** Sessão de Forja (§9.3): pontos na Forja em andamento e +2 Desgaste Mental (treino + 1 extra). */
@@ -246,24 +277,27 @@ public class TrainingService {
     }
 
     /** RN-PROG-06 + consolidação RN-PROG-04. */
-    private void rest(CharacterSheet s, RestQuality q) {
+    private RestQuality rest(CharacterSheet s, RestQuality q) {
         // Kit de Primeiros Socorros (KIT_SOCORROS): se SIMPLE ou COMFORTABLE, eleva a TREATED
         boolean hasFirstAid = s.getInventory() != null && s.getInventory().stream()
                 .anyMatch(i -> !i.isBroken() && i.getQuantity() > 0 && "KIT_SOCORROS".equals(i.getEquipmentKey()));
-        RestQuality effectiveQuality = (hasFirstAid && (q == RestQuality.SIMPLE || q == RestQuality.COMFORTABLE))
-                ? RestQuality.TREATED
-                : q;
+        DoseRules.RestEffect dose = DoseRules.onRest(s.getDoses(), traits.mods(s).noNonBombCollateral()); // §54/§55: Colaterais adiados das Doses
+        TraitMods mods = traits.mods(s);
+        traits.resetUses(new Actor(null, s, Set.of()), TraitAction.Per.REST);
+        traits.sheetEvent(TraitEvent.REST, s, 0, null, 0);
+        RestQuality effectiveQuality = BombRules.restQuality(
+                TrainingRules.restQuality(q, hasFirstAid, mods.restQualitySteps(), mods.restTreated()),
+                dose.restDegrees(), s.getBombs() != null && BombRules.hasEffect(s.getBombs(), "INSONIA"));
 
-        int die = TrainingRules.restDie(effectiveQuality);
+        int die = TrainingRules.restDie(effectiveQuality, mods.restDieSteps());
         int conQ = SheetRules.modQ(s.getCon());
         int hp = rollService.rollInternal(s, "2d" + die, "Repouso: HP", null, ActorRole.SYSTEM).getTotal() + conQ;
         int sp = rollService.rollInternal(s, "4d" + die, "Repouso: SP", null, ActorRole.SYSTEM).getTotal() + conQ;
         int effMax = SheetRules.effectiveHpMax(s.getHpMax(), s.getInjuries());
-        s.setCurrentHp(Math.min(effMax, s.getCurrentHp() + hp));
+        s.setCurrentHp(mods.restFullHp() ? effMax : Math.min(effMax, s.getCurrentHp() + hp));
         s.setCurrentSp(Math.min(s.getSpMax(), s.getCurrentSp() + sp));
         s.setCurrentKp(s.getKpMax());
         if (effectiveQuality == RestQuality.TREATED) s.setKnockoutSequel(false); // Repouso Tratado apaga a Sequela de Nocaute
-        DoseRules.RestEffect dose = DoseRules.onRest(s.getDoses()); // §54: o Analgésico para de esconder o Desgaste
         s.setPhysicalFatigue(s.getPhysicalFatigue() + dose.masked());
         int rec = TrainingRules.restFatigueRecovery(effectiveQuality);
         s.setPhysicalFatigue(Math.max(0, s.getPhysicalFatigue() - rec));
@@ -281,7 +315,13 @@ public class TrainingService {
         // Doses (§54): Colaterais adiados (Analgésico/Energético, dobrados na dose repetida) e Calmante +1 Mental
         if (dose.mentalRecovery() > 0) s.setMentalFatigue(Math.max(0, s.getMentalFatigue() - dose.mentalRecovery()));
         if (dose.collateral() > 0) s.setPhysicalFatigue(s.getPhysicalFatigue() + dose.collateral());
+        s.setMentalFatigue(s.getMentalFatigue() + dose.mentalCollateral());
+        for (int i = 0; i < mods.extraFatigueRecovery(); i++) { // traço: no maior Desgaste, empate no Físico
+            if (s.getMentalFatigue() > s.getPhysicalFatigue()) s.setMentalFatigue(s.getMentalFatigue() - 1);
+            else s.setPhysicalFatigue(Math.max(0, s.getPhysicalFatigue() - 1));
+        }
         s.setDoses(new ArrayList<>());
+        bombs.onRest(s, null); // Bombas de Luta tomadas fora de combate
 
         log(s, ActivityCategory.RESOURCE, "REST", "rest", null, effectiveQuality.name(), "+" + hp + " HP, +" + sp + " SP");
 
@@ -294,6 +334,7 @@ public class TrainingService {
                     : consolidateAttribute(s, Attribute.valueOf(e.getTarget()), gain);
             e.setNote((e.getNote() == null ? "" : e.getNote() + " · ") + "consolidado +" + applied);
         }
+        return effectiveQuality;
     }
 
     private int consolidateAttribute(CharacterSheet s, Attribute a, int gain) {
@@ -341,7 +382,8 @@ public class TrainingService {
     }
 
     /** Até o Limitador entra inteiro; além dele cada treino vale meio ponto (2 treinos = 1), guardado em limiterCarry. */
-    private static int beyondLimiter(CharacterSheet s, String key, int value, int gain, int limiter) {
+    private int beyondLimiter(CharacterSheet s, String key, int value, int gain, int limiter) {
+        if (traits.mods(s).noLimiter().contains(key)) return gain;
         int within = Math.max(0, Math.min(gain, limiter - value));
         if (within == gain) return gain;
         Map<String, Integer> carry = s.getLimiterCarry() == null ? new HashMap<>() : new HashMap<>(s.getLimiterCarry());

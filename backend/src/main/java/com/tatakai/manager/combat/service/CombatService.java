@@ -1,5 +1,10 @@
 package com.tatakai.manager.combat.service;
 
+import com.tatakai.manager.trait.plugin.ActionCtx;
+import com.tatakai.manager.trait.plugin.TraitAction;
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import com.tatakai.manager.trait.plugin.Contribution;
+import com.tatakai.manager.trait.plugin.Query;
 import com.tatakai.manager.combat.dto.response.EncounterResponse.ConditionResponse;
 import com.tatakai.manager.combat.dto.response.EncounterResponse.CounterResponse;
 import com.tatakai.manager.combat.dto.response.EncounterResponse.ParticipantResponse;
@@ -75,7 +80,9 @@ import com.tatakai.manager.sheet.entity.InventoryItem;
 import com.tatakai.manager.sheet.entity.ItemLocation;
 import com.tatakai.manager.sheet.exception.CharacterSheetNotFoundException;
 import com.tatakai.manager.sheet.repository.CharacterSheetRepository;
+import com.tatakai.manager.sheet.service.BombService;
 import com.tatakai.manager.sheet.service.SheetActivityLogService;
+import com.tatakai.manager.sheet.service.rules.BombRules;
 import com.tatakai.manager.sheet.service.rules.DoseRules;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 
@@ -84,6 +91,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import com.tatakai.manager.trait.plugin.Actor;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -131,6 +140,9 @@ public class CombatService {
     private final ConsumableCatalog consumables = new ConsumableCatalog();
     private final EquipmentCatalog equipment = new EquipmentCatalog();
 
+    private final BombService bombs;
+    private final TraitRegistry traitRegistry;
+
     public CombatService(EncounterRepository encounters, EncounterParticipantRepository participants,
                          CombatConditionRepository conditions, CombatEventRepository timeline,
                          CharacterSheetRepository sheets, CharacterArtRepository arts,
@@ -138,7 +150,9 @@ public class CombatService {
                          RollService rolls, SheetActivityLogService activityLog, ConditionCatalog catalog,
                          ApplicationEventPublisher publisher, PendingAttackRepository attacks,
                          VitalService vital, MartialService martial, RollProfileService profiles,
-                         CampaignRuleService rules) {
+                         CampaignRuleService rules, BombService bombs, TraitRegistry traitRegistry) {
+        this.traitRegistry = traitRegistry;
+        this.bombs = bombs;
         this.profiles = profiles;
         this.rules = rules;
         this.encounters = encounters;
@@ -243,7 +257,8 @@ public class CombatService {
             UUID owner = s == null ? null : ownerUserId(s);
             boolean seeResources = s != null && (master || (owner != null && owner.equals(userId)));
             Resources res = seeResources ? new Resources(s.getCurrentHp(), s.getHpMax(), s.getCurrentSp(),
-                    s.getSpMax(), s.getCurrentKp(), s.getKpMax(), s.getPhysicalFatigue(), s.getMentalFatigue()) : null;
+                    s.getSpMax(), s.getCurrentKp(), s.getKpMax(), s.getPhysicalFatigue(), s.getMentalFatigue(),
+                    BombRules.of(s).getPressure()) : null;
             MartialService.Info m = s == null ? null : martial.info(p, s, seeResources);
             List<ConditionResponse> cs = condById.getOrDefault(p.getId(), List.of()).stream()
                     .map(c -> new ConditionResponse(c.getId(), c.getConditionKey(),
@@ -268,7 +283,10 @@ public class CombatService {
                     s == null ? List.of() : s.getInventory().stream()
                             .filter(i -> i.getWeaponKey() != null || i.getEquipmentKey() != null || i.getConsumableKey() != null)
                             .filter(i -> seeResources || i.getLocation() == ItemLocation.HAND || i.getLocation() == ItemLocation.WORN)
-                            .map(com.tatakai.manager.sheet.dto.response.InventoryItemResponse::of).toList()));
+                            .map(com.tatakai.manager.sheet.dto.response.InventoryItemResponse::of).toList(),
+                    s == null || !seeResources ? List.of()
+                            : traitRegistry.views(new Actor(p, s, cs.stream().map(ConditionResponse::key)
+                                    .collect(Collectors.toSet())), true, true, e.getRound()), p.getTempHp()));
         }
         UUID current = e.getStatus() == EncounterStatus.ACTIVE && e.getCurrentIndex() < ps.size()
                 ? ps.get(e.getCurrentIndex()).getId() : null;
@@ -384,17 +402,23 @@ public class CombatService {
         for (int i = 0; i < ps.size(); i++) ps.get(i).setOrderIndex(i);
     }
 
-    private int rollInitiative(Encounter e, CharacterSheet s, UUID userId) {
+    private int rollInitiative(Encounter e, EncounterParticipant p, CharacterSheet s, UUID userId) {
         boolean art = arts.findBySheetIdOrderByCreatedAt(s.getId()).stream()
                 .anyMatch(a -> a.getStatus() == CharacterArtStatus.ACTIVE);
-        // §54: Energético +1; Calmante/Termogênico do dia dão desvantagem
-        int bonus = CombatRules.initiativeBonus(s.getDex(), art, s.getPhysicalFatigue())
-                + (DoseRules.energized(s.getDoses()) ? 1 : 0);
+        // §54/§55: Energético/Anfetamina somam; Calmante/Termogênico do dia dão desvantagem
+        Contribution t = vital.traitQuery(e, Query.Kind.INITIATIVE, p, s, null, null, q -> q);
+        int traitBonus = t.parts("HIT").stream().mapToInt(RollPart::value).sum();
+        int bonus = CombatRules.initiativeBonus(s.getDex(), art || t.flags().contains("TRAINED"),
+                traitRegistry.fatiguePoints(s, false))
+                + DoseRules.initiativeBonus(s.getDoses()) + traitBonus;
         String expr = CombatRules.initiativeExpression(bonus);
         String why = "Iniciativa — " + e.getName();
-        return (DoseRules.initiativeDisadvantage(s.getDoses())
-                ? rolls.rollInternal(s, expr, why + " (desvantagem: Dose)", userId, ActorRole.MASTER, -1)
-                : rolls.rollInternal(s, expr, why, userId, ActorRole.MASTER)).getTotal();
+        for (RollPart part : t.parts("HIT")) why += " (" + part.source() + " " + (part.value() > 0 ? "+" : "") + part.value() + ")";
+        boolean dose = DoseRules.initiativeDisadvantage(s.getDoses()) && !traitRegistry.mods(s).noNonBombCollateral();
+        if (dose) why += " (desvantagem: Dose)";
+        int adv = RollRules.clampAdvantage(t.advantage() - (dose ? 1 : 0));
+        return (adv == 0 ? rolls.rollInternal(s, expr, why, userId, ActorRole.MASTER)
+                : rolls.rollInternal(s, expr, why, userId, ActorRole.MASTER, adv)).getTotal();
     }
 
     private CharacterSheet sheetOf(EncounterParticipant p) {
@@ -415,15 +439,17 @@ public class CombatService {
                     && rules.isEnabled(e.getCampaignId(), OptionalRule.KNOCKOUT_SEQUEL)) {
                 vital.knockoutSequel(e, p, s, VitalService.Ctx.of(userId, ActorRole.MASTER, "Sequela de Nocaute"));
             }
+            bombs.onCombatStart(s, e.getId());
             if (p.getInitiative() == null) {
-                p.setInitiative(rollInitiative(e, s, userId));
+                p.setInitiative(rollInitiative(e, p, s, userId));
                 log(e, p.getId(), CombatEventType.INITIATIVE, p.getName() + " rolou iniciativa: " + p.getInitiative());
             }
-            if (DoseRules.energized(s.getDoses())) { // §54: Energético vale no primeiro combate depois da dose
-                vital.setAdrenaline(p, p.getAdrenaline() + 1);
+            int boost = DoseRules.startAdrenaline(s.getDoses());
+            if (boost > 0) { // §54/§55: vale no primeiro combate depois da dose
+                vital.setAdrenaline(p, p.getAdrenaline() + boost);
                 s.setDoses(new ArrayList<>(DoseRules.spendEnergy(s.getDoses())));
                 sheets.save(s);
-                log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": Energético (+1 Adrenalina)");
+                log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": Dose (+" + boost + " Adrenalina)");
             }
         }
         CombatRules.sortOrder(ps, EncounterParticipant::getInitiative, p -> sheetById.get(p.getId()).getDex(), random);
@@ -436,6 +462,12 @@ public class CombatService {
         e.setCurrentIndex(0);
         martial.ensureAll(ps, new HashMap<>(sheetById));
         log(e, null, CombatEventType.START, "Combate iniciado: " + e.getName());
+        VitalService.Ctx startCtx = VitalService.Ctx.of(userId, ActorRole.MASTER, "Combate");
+        for (EncounterParticipant p : ps) {
+            CharacterSheet own = sheetById.get(p.getId());
+            vital.resetTraitUses(p, own, TraitAction.Per.COMBAT);
+            vital.traitEvent(e, TraitEvent.COMBAT_START, p, own, null, null, null, 0, startCtx);
+        }
         beginTurn(e, ps.get(0), ps, VitalService.Ctx.of(userId, ActorRole.MASTER, "Combate"));
         return done(e, "START", userId, true);
     }
@@ -444,7 +476,7 @@ public class CombatService {
         Encounter e = loadAsMaster(encounterId, userId);
         requireNotEnded(e);
         EncounterParticipant p = participantOf(e, participantId);
-        p.setInitiative(rollInitiative(e, sheetOf(p), userId));
+        p.setInitiative(rollInitiative(e, p, sheetOf(p), userId));
         log(e, p.getId(), CombatEventType.INITIATIVE, p.getName() + " rerrolou iniciativa: " + p.getInitiative());
         return done(e, "INITIATIVE", userId, true);
     }
@@ -526,6 +558,7 @@ public class CombatService {
         if (dissociated && (action == CombatAction.MINOR || action == CombatAction.MINOR_OFFENSIVE)) {
             throw new InvalidCombatException("Dissociado: Ações Menores estão bloqueadas");
         }
+        if (action == CombatAction.TRAIT) return traitAction(e, p, s, req, keys, userId, master);
         int pa = CombatRules.paCost(action, Boolean.TRUE.equals(req.slow()));
         if (req.paCost() != null && PA_CUSTOM.contains(action)) {
             pa = req.paCost(); // ação genérica customizada pelo jogador
@@ -534,7 +567,7 @@ public class CombatService {
                 ? null : req.rollExpression().trim();
         if (rollExpression != null) RollService.parseFull(rollExpression); // inválida: 400 antes de gastar qualquer coisa
         MartialService.Fighter fighter = martial.fighter(p, s);
-        if (action == CombatAction.CHANGE_GUARD && (s.getDominance() == Dominance.AMBIDEXTROUS
+        if (action == CombatAction.CHANGE_GUARD && (traitRegistry.ambidextrous(s)
                 || fighter.hasArtNamed("Taekwondo")) && p.getGuardChangesThisTurn() == 0) {
             pa = 0; // ambidestro ou Guarda Trocada (Taekwondo): a 1ª troca de guarda do turno é Ação Livre
         }
@@ -601,6 +634,9 @@ public class CombatService {
                             && java.util.Objects.equals(x.variation(), req.variation()))
                     .findFirst().orElseThrow(() -> new InvalidCombatException("Técnica de Preparação não encontrada ou inativa"));
         }
+        CombatAction asked = action;
+        Integer traitPa = vital.traitQuery(e, Query.Kind.PA_COST, p, s, null, null, q -> q.action(asked)).paOverride();
+        if (traitPa != null) pa = traitPa;
         int sp = VitalRules.adjustSp(prep != null ? prep.spCost() : CombatRules.spCost(action, req.spCost()),
                 VitalRules.tier(p.getAdrenaline()), dissociated)
                 + (pa >= 3 ? com.tatakai.manager.combat.service.rules.EquipmentRules.majorSp(armorWeight(s)) : 0); // Proteção Pesada
@@ -613,7 +649,7 @@ public class CombatService {
         if (p.getPaCurrent() < pa) {
             throw new InvalidCombatException("PA insuficiente: custa " + pa + " e restam " + p.getPaCurrent());
         }
-        if (s.getCurrentSp() < sp) {
+        if (traitRegistry.spendableSp(s) < sp) {
             throw new InvalidCombatException("SP insuficiente: custa " + sp + " e restam " + s.getCurrentSp());
         }
         List<CombatCondition> down = mine.stream().filter(c -> KNOCKED_DOWN.equals(c.getConditionKey())).toList();
@@ -671,16 +707,18 @@ public class CombatService {
         switch (action) {
             case BREATHE -> {
                 int before = s.getCurrentSp();
-                int target = Math.min(s.getSpMax(), before + CombatRules.breatheRecovery(s.getCon()));
+                int turbo = s.getBombs() != null && BombRules.turboBreath(s.getBombs()) ? 2 : 0; // Sangue Turbinado
+                int target = Math.min(s.getSpMax(), before + CombatRules.breatheRecovery(s.getCon()) + turbo
+                        + traitRegistry.mods(s).breatheBonusSp());
                 vital.applySp(e, p, s, target - before, ctx);
                 text.append(" — recuperou ").append(s.getCurrentSp() - before).append(" SP");
             }
             case MOVE -> {
                 p.setMovesThisTurn(p.getMovesThisTurn() + 1);
                 BaseRules.Profile base = vital.baseOf(p, s);
-                double d = CombatRules.moveDistance(p.getMovesThisTurn(), s.getDex(), base == null ? 0 : base.moveMeters());
+                double d = CombatRules.moveDistance(p.getMovesThisTurn(), s.getDex(), (base == null ? 0 : base.moveMeters()) + traitRegistry.mods(s).moveMeters());
                 if (keys.contains(VitalService.FREEZING)) d = d / 2; // Congelando: Movimentação pela metade
-                if (SheetRules.overloaded(s)) d = d / 2;             // Sobrecarregado: idem
+                if (traitRegistry.overloaded(s)) d = d / 2;             // Sobrecarregado: idem
                 if (keys.contains("ALEIJADO")) d = d / 2;            // Aleijar: Movimentação pela metade
                 if (base != null && fighter.hasArtNamed("Sumo")) d = d / 2; // Preso ao Solo (Sumo): −50% em base
                 if (p.getMovesThisTurn() == 1) d = com.tatakai.manager.combat.service.rules.EquipmentRules.firstMove(d, armorWeight(s));
@@ -734,7 +772,7 @@ public class CombatService {
             case DRAW, RELOAD, COCK, UNJAM, TOGGLE_MODE -> text.append(" — ").append(gear(e, s, action, item, weapon, req));
             case USE_ITEM -> {
                 if (consumable != null) {
-                    text.append(" — ").append(useItem(e, p, s, item, consumable, useTarget, ctx, userId, actor));
+                    text.append(" — ").append(useItem(e, p, s, item, consumable, useTarget, req.variation(), ctx, userId, actor));
                 } else {
                     text.append(" — ").append(useTool(e, p, s, item, useTarget, ctx));
                 }
@@ -761,12 +799,13 @@ public class CombatService {
         if (other && !"OFFENSIVE".equals(c.use()) && target.getTeam() != p.getTeam()) {
             throw new InvalidCombatException("Só é possível aplicar em um aliado");
         }
-        int pa = "OFFENSIVE".equals(c.use()) ? 2 : other ? 3 : 1;
+        int pa = "OFFENSIVE".equals(c.use()) ? 2 : other || "MAJOR".equals(c.use()) ? 3 : 1;
         return pa + (item.getLocation() == ItemLocation.QUICK ? 1 : 0); // pegar do Acesso Rápido: outra Ação Menor
     }
 
     private String useItem(Encounter e, EncounterParticipant p, CharacterSheet s, com.tatakai.manager.sheet.entity.InventoryItem item,
-                           ConsumableCatalog.Def c, EncounterParticipant t, VitalService.Ctx ctx, UUID userId, ActorRole role) {
+                           ConsumableCatalog.Def c, EncounterParticipant t, String option, VitalService.Ctx ctx, UUID userId,
+                           ActorRole role) {
         CharacterSheet ts = t.getId().equals(p.getId()) ? s : sheetOf(t);
         String on = t.getId().equals(p.getId()) ? "" : " em " + t.getName();
         String out;
@@ -777,7 +816,7 @@ public class CombatService {
             }
             case "STANCH_HEAL" -> {
                 vital.stanch(e, p, t, ts, ctx);
-                int hp = rolls.rollInternal(s, "1d4", c.name() + ": " + t.getName(), userId, role).getTotal();
+                int hp = rolls.rollInternal(s, "1d4", c.name() + ": " + t.getName(), userId, role).getTotal() * (traitRegistry.mods(ts).doubleMedicalHeal() ? 2 : 1);
                 vital.applyHp(e, t, ts, hp, ctx);
                 out = c.name() + on + ": estancado e +" + hp + " HP";
             }
@@ -799,9 +838,28 @@ public class CombatService {
                 vital.addCondition(e, t, "AMONIA_USADA", ConditionExpiry.END_OF_COMBAT, null, null);
                 out = c.name() + on + ": acorda com 1 PQ, Desorientado";
             }
-            case "GRIP_CHALK", "CHALK_BAG" -> {
+            case "GRIP_CHALK" -> {
                 vital.addCondition(e, t, "GIZ_MAGNESIO", ConditionExpiry.COUNTER, 3, null);
                 out = c.name() + on + ": +1 nas competições de Força do agarre por 3 rodadas";
+            }
+            case "CHALK_BAG" -> out = c.name() + on + ": o app não tem Lançamento Rápido; aplicar a vantagem manualmente";
+            case "CUTMAN" -> {
+                out = c.name() + on + ": " + cutman(e, p, s, t, ts, option, ctx, userId, role)
+                        + " (só no intervalo entre rounds de luta Real; exige conhecimento de medicina)";
+            }
+            case "AMPHETAMINE" -> {
+                bombs.takeFight(ts, c.key(), e.getId(), DoseRules.factor(ts.getDoses(), c.key()));
+                String taken = DoseRules.apply(ts, c.key(), traitRegistry.mods(ts));
+                ts.setDoses(new ArrayList<>(DoseRules.spend(ts.getDoses(), Set.of(c.key())))); // já vale neste combate
+                vital.setAdrenaline(t, t.getAdrenaline() + 2);
+                if (t.getInitiative() != null) t.setInitiative(t.getInitiative() + 2); // ponytail: não reordena os turnos
+                out = c.name() + on + ": " + taken;
+            }
+            case "SYNTH_ADRENALINE" -> {
+                bombs.takeFight(ts, c.key(), e.getId(), DoseRules.factor(ts.getDoses(), c.key()));
+                String taken = DoseRules.apply(ts, c.key(), traitRegistry.mods(ts));
+                vital.setAdrenaline(t, Math.max(5, t.getAdrenaline()));
+                out = c.name() + on + ": Adrenalina " + t.getAdrenaline() + "; " + taken;
             }
             case "SPLINT" -> {
                 Set<String> limbKeys = Set.of("ALEIJADO", "MANCANDO", "BRACO_INUTILIZADO");
@@ -811,19 +869,11 @@ public class CombatService {
                 conditions.deleteAll(toRemove);
                 out = c.name() + on + ": membro imobilizado (penalidade suspensa na cena)";
             }
-            case "CREATINE" -> {
-                if (ts.getCurrentSp() * 4 >= ts.getSpMax()) {
-                    throw new InvalidCombatException("Creatina só faz efeito com SP abaixo de 25%");
-                }
-                if (vital.hasCondition(t, "CREATINA_USADA")) {
-                    throw new InvalidCombatException("Creatina já foi usada neste combate");
-                }
-                int sp = rolls.rollInternal(s, "1d4", c.name() + ": " + t.getName(), userId, role).getTotal();
-                vital.applySp(e, t, ts, sp, ctx);
-                vital.addCondition(e, t, "CREATINA_USADA", ConditionExpiry.END_OF_COMBAT, null, null);
-                out = c.name() + on + ": +" + sp + " SP";
-            }
             case "STIMULANT" -> {
+                if (DoseRules.ESTIMULANTE.equals(c.key())) {
+                    bombs.takeFight(ts, c.key(), e.getId(), DoseRules.factor(ts.getDoses(), c.key()));
+                }
+                DoseRules.apply(ts, c.key(), traitRegistry.mods(ts));
                 conditions.findByParticipantIdIn(List.of(t.getId())).stream()
                         .filter(x -> VitalService.DISORIENTED.equals(x.getConditionKey()) || STUNNED.equals(x.getConditionKey()))
                         .toList().forEach(conditions::delete);
@@ -838,11 +888,39 @@ public class CombatService {
                 }
                 out = c.name() + on + (hit ? ": Olho Irritado" : ": errou");
             }
+            case "DOSE" -> out = c.name() + on + ": " + DoseRules.apply(ts, c.key(), traitRegistry.mods(ts)); // na ficha de quem recebeu
             default -> out = c.name() + on + ": aplicar o efeito manualmente";
         }
         item.setQuantity(item.getQuantity() - 1);
         if (item.getQuantity() <= 0) s.getInventory().remove(item);
         return out;
+    }
+
+    private String cutman(Encounter e, EncounterParticipant p, CharacterSheet s, EncounterParticipant t, CharacterSheet ts,
+                          String option, VitalService.Ctx ctx, UUID userId, ActorRole role) {
+        switch (option == null ? "" : option) {
+            case "HP" -> {
+                int hp = rolls.rollInternal(s, "2d6", "Kit de Cutman: " + t.getName(), userId, role).getTotal() * (traitRegistry.mods(ts).doubleMedicalHeal() ? 2 : 1);
+                vital.applyHp(e, t, ts, hp, ctx);
+                return "+" + hp + " HP";
+            }
+            case "WOUNDS" -> {
+                vital.stanch(e, p, t, ts, ctx);
+                return "Feridas fechadas";
+            }
+            case "HALF_BLIND", "DISORIENTED" -> {
+                boolean eye = "HALF_BLIND".equals(option);
+                String key = eye ? "MEIO_CEGO" : VitalService.DISORIENTED;
+                List<CombatCondition> found = conditions.findByParticipantIdIn(List.of(t.getId())).stream()
+                        .filter(x -> key.equals(x.getConditionKey())).toList();
+                if (found.isEmpty()) {
+                    throw new InvalidCombatException(t.getName() + (eye ? " não está Meio-Cego" : " não está Desorientado"));
+                }
+                found.forEach(conditions::delete);
+                return eye ? "Meio-Cego tratado (golpe nos Olhos)" : "Desorientado removido";
+            }
+            default -> throw new InvalidCombatException("Escolha o efeito do Kit: HP, WOUNDS, HALF_BLIND ou DISORIENTED");
+        }
     }
 
     private String useTool(Encounter e, EncounterParticipant p, CharacterSheet s,
@@ -1186,7 +1264,9 @@ public class CombatService {
                 }
             }
             String note = preso.getNote() != null && !preso.getNote().isBlank() ? preso.getNote() : "Preso";
-            if (vital.attributeTest(e, p, s, attr, nd, "Escapar (" + note + ")", vital.conditionAdvantage(p, s, attr), ctx)) {
+            Contribution free = vital.traitQuery(e, Query.Kind.ESCAPE, p, s, null, null, q -> q.detail("PRESO"));
+            if (vital.attributeTest(e, p, s, attr, nd, "Escapar (" + note + ")",
+                    vital.conditionAdvantage(p, s, attr) + free.advantage(), free.parts("HIT"), ctx)) {
                 conditions.delete(preso);
                 log(e, p.getId(), CombatEventType.ACTION, p.getName() + " escapou de " + note);
             }
@@ -1210,7 +1290,18 @@ public class CombatService {
         int gi = equipment.wears(s, "KIMONO") ? 2 : 0; // Kimono: as pegadas estão prontas para quem agarra
         int mine0 = attr == Attribute.STR && vital.hasCondition(p, "GIZ_MAGNESIO") ? 1 : 0;   // Giz de Magnésio
         int theirs = gAttr == Attribute.STR && vital.hasCondition(g, "GIZ_MAGNESIO") ? 1 : 0;
-        if (contest(e, p, s, attr, adv, mine0, g, sheetOf(g), gAttr, 0, gi + theirs, "Escapar", userId, role)) {
+        CharacterSheet gs = sheetOf(g);
+        String held = hold.getConditionKey();
+        Contribution t = vital.traitQuery(e, Query.Kind.ESCAPE, p, s, g, gs, q -> q.detail(held));
+        for (String flag : t.flags()) { // um traço de quem agarra exige um teste antes da disputa
+            if (flag.startsWith("PRE_TEST_STR_") && !vital.attributeTest(e, p, s, Attribute.STR,
+                    Integer.parseInt(flag.substring("PRE_TEST_STR_".length())), "Romper a pegada",
+                    vital.conditionAdvantage(p, s, Attribute.STR), List.of(), ctx)) {
+                return;
+            }
+        }
+        if (contest(e, p, s, attr, adv + t.advantage(), mine0, t.parts("HIT"), g, gs, gAttr, 0, gi + theirs,
+                t.parts("OTHER"), "Escapar", userId, role)) {
             releaseBetween(e, g, p);
             log(e, p.getId(), CombatEventType.ACTION, p.getName() + " escapa de " + g.getName());
         }
@@ -1227,8 +1318,14 @@ public class CombatService {
     private boolean contest(Encounter e, EncounterParticipant a, CharacterSheet as, Attribute aAttr, int aAdv, int aBonus,
                             EncounterParticipant b, CharacterSheet bs, Attribute bAttr, int bAdv, int bBonus,
                             String label, UUID userId, ActorRole role) {
-        int ta = contestRoll(e, a, as, aAttr, aAdv, aBonus, label, userId, role);
-        int tb = contestRoll(e, b, bs, bAttr, bAdv, bBonus, label, userId, role);
+        return contest(e, a, as, aAttr, aAdv, aBonus, List.of(), b, bs, bAttr, bAdv, bBonus, List.of(), label, userId, role);
+    }
+
+    private boolean contest(Encounter e, EncounterParticipant a, CharacterSheet as, Attribute aAttr, int aAdv, int aBonus,
+                            List<RollPart> aExtra, EncounterParticipant b, CharacterSheet bs, Attribute bAttr, int bAdv,
+                            int bBonus, List<RollPart> bExtra, String label, UUID userId, ActorRole role) {
+        int ta = contestRoll(e, a, as, aAttr, aAdv, aBonus, aExtra, label, userId, role);
+        int tb = contestRoll(e, b, bs, bAttr, bAdv, bBonus, bExtra, label, userId, role);
         boolean won = GrappleRules.wins(ta, tb);
         log(e, a.getId(), CombatEventType.ACTION, label + ": " + a.getName() + " " + ta + " × " + tb + " " + b.getName()
                 + " — " + (won ? "sucesso" : "falha"));
@@ -1236,10 +1333,11 @@ public class CombatService {
     }
 
     private int contestRoll(Encounter e, EncounterParticipant p, CharacterSheet s, Attribute attr, int adv, int bonus,
-                            String label, UUID userId, ActorRole role) {
+                            List<RollPart> extra, String label, UUID userId, ActorRole role) {
         RollProfileService.Calc c = profiles.attribute(s, attr);
         List<RollPart> hit = new ArrayList<>(c.hit());
         if (bonus != 0) hit.add(new RollPart("HIT", "Equipamento", bonus, null, false));
+        hit.addAll(extra);
         BaseRules.Profile base = profiles.baseProfile(s, p.getActiveBaseId());
         if (base != null && base.traction() != 0) {
             hit.add(new RollPart("HIT", "Tração (base: " + base.name() + ")", base.traction(), null, false));
@@ -1255,7 +1353,7 @@ public class CombatService {
                 .anyMatch(c -> VitalService.EXHAUSTED.equals(c.getConditionKey()))) {
             throw new InvalidCombatException("Exausto: sem ações com custo de SP");
         }
-        if (s.getCurrentSp() < sp) throw new InvalidCombatException("SP insuficiente: " + label + " custa " + sp);
+        if (traitRegistry.spendableSp(s) < sp) throw new InvalidCombatException("SP insuficiente: " + label + " custa " + sp);
         p.setPaCurrent(p.getPaCurrent() - pa);
         if (sp > 0) vital.applySp(e, p, s, -sp, ctx);
         log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": " + label + " (" + pa + " PA" + (sp > 0 ? ", " + sp + " SP" : "") + ")");
@@ -1344,7 +1442,7 @@ public class CombatService {
         int next = e.getCurrentIndex() + 1;
         if (next >= ps.size()) {
             next = 0;
-            endRound(e, ps);
+            endRound(e, ps, ctx);
         }
         e.setCurrentIndex(next);
         beginTurn(e, ps.get(next), ps, ctx);
@@ -1361,7 +1459,41 @@ public class CombatService {
         if (ctx != null && VitalService.STIMULATED.equals(c.getConditionKey())) vital.stimulantCrash(e, p, sheetOf(p), ctx);
     }
 
+    /** Botão de traço: custo, alvo e limite vêm do plugin, não da requisição. */
+    private EncounterResponse traitAction(Encounter e, EncounterParticipant p, CharacterSheet s, CombatActionRequest req,
+                                          java.util.Set<String> keys, UUID userId, boolean master) {
+        if (req.traitKey() == null || req.traitAction() == null) throw new InvalidCombatException("Informe o traço e a ação");
+        ActionCtx ctx = ActionCtx.of(vital.actor(p, s), true, true, e.getRound());
+        var found = traitRegistry.action(ctx, req.traitKey(), req.traitAction())
+                .filter(x -> x.getValue().kind() == TraitAction.Kind.BUTTON)
+                .orElseThrow(() -> new InvalidCombatException("Ação de traço inexistente"));
+        TraitAction a = found.getValue();
+        if (a.masterOnly() && !master) throw new AccessDeniedException("Apenas o Mestre usa esta ação");
+        if (!a.available()) throw new InvalidCombatException(a.reason() == null ? "Ação indisponível" : a.reason());
+        Actor target = null;
+        if (req.targetParticipantId() != null) {
+            EncounterParticipant t = participantOf(e, req.targetParticipantId());
+            target = vital.actor(t, sheetOf(t));
+        }
+        VitalService.Ctx vctx = VitalService.Ctx.of(userId, master ? ActorRole.MASTER : ActorRole.PLAYER, "Traço");
+        if (a.sp() > 0 && keys.contains(VitalService.EXHAUSTED)) {
+            throw new InvalidCombatException("Exausto: sem ações com custo de SP");
+        }
+        if (traitRegistry.spendableSp(s) < a.sp()) throw new InvalidCombatException("SP insuficiente: custa " + a.sp());
+        spend(e, p, s, a.pa(), a.sp(), a.label(), vctx);
+        log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": traço — " + a.label()
+                + (target == null ? "" : " em " + target.participant().getName()));
+        try {
+            traitRegistry.use(ctx, found.getKey(), a.id(), target, req.option(),
+                    req.quantity() == null ? 0 : req.quantity(), vital.port(e, p, s, vctx));
+        } catch (IllegalArgumentException x) {
+            throw new InvalidCombatException(x.getMessage());
+        }
+        return done(e, "ACTION", userId, master);
+    }
+
     private void endTurn(Encounter e, EncounterParticipant p, List<EncounterParticipant> ps, VitalService.Ctx ctx) {
+        vital.traitEvent(e, TraitEvent.TURN_END, p, sheets.findById(p.getSheetId()).orElse(null), null, null, null, 0, ctx);
         int started = p.getTurnStartedAt() == null ? e.getTurnCounter() : p.getTurnStartedAt();
         for (CombatCondition c : new ArrayList<>(conditions.findByParticipantIdIn(List.of(p.getId())))) {
             if (CombatRules.expiresAtTurnEnd(c.getExpiresAt(), c.getAppliedTurn(), started)) {
@@ -1400,7 +1532,7 @@ public class CombatService {
                 ps.stream().filter(x -> x.getId().equals(hold.getSourceParticipantId())).findFirst().ifPresent(holder -> {
                     CharacterSheet hs = sheetOf(holder);
                     if (martial.fighter(holder, hs).hasArtNamed("Wrestling")) {
-                        int spLoss = 4 + Math.max(0, SheetRules.weightMod(hs.getWeightKg()));
+                        int spLoss = 4 + Math.max(0, traitRegistry.weightMod(hs));
                         log(e, p.getId(), CombatEventType.ACTION, "Opressão da Cordilheira (" + holder.getName() + "): −"
                                 + spLoss + " SP em " + p.getName());
                         vital.applySp(e, p, sheetOf(p), -spLoss, ctx);
@@ -1413,7 +1545,13 @@ public class CombatService {
         log(e, p.getId(), CombatEventType.TURN_END, "Fim do turno de " + p.getName());
     }
 
-    private void endRound(Encounter e, List<EncounterParticipant> ps) {
+    private void endRound(Encounter e, List<EncounterParticipant> ps, VitalService.Ctx ctx) {
+        for (EncounterParticipant p : ps) {
+            CharacterSheet own = sheets.findById(p.getSheetId()).orElse(null);
+            vital.traitEvent(e, TraitEvent.ROUND_END, p, own, null, null, null, 0, ctx);
+            vital.resetTraitUses(p, own, TraitAction.Per.ROUND);
+            traitRegistry.expireGrants(p, e.getRound());
+        }
         Map<UUID, EncounterParticipant> byId = ps.stream().collect(Collectors.toMap(EncounterParticipant::getId, Function.identity()));
         for (CombatCondition c : new ArrayList<>(conditions.findByParticipantIdIn(byId.keySet()))) {
             if (CombatRules.expiresAtRoundEnd(c.getExpiresAt())) expire(e, byId.get(c.getParticipantId()), c, null);
@@ -1434,7 +1572,10 @@ public class CombatService {
                 mine.remove(c);
             }
         }
-        p.setPaCurrent(CombatRules.rechargePa(p.getPaBonusNext(), p.getPaLossNext()));
+        CharacterSheet own = sheets.findById(p.getSheetId()).orElse(null);
+        vital.resetTraitUses(p, own, TraitAction.Per.TURN);
+        p.setPaCurrent(CombatRules.rechargePa(p.getPaBonusNext(), p.getPaLossNext())
+                + (own == null ? 0 : traitRegistry.mods(own).paPerTurn()));
         p.setPaBonusNext(0);
         p.setPaLossNext(0);
         p.setMovesThisTurn(0);
@@ -1577,6 +1718,9 @@ public class CombatService {
         VitalService.Ctx ctx = VitalService.Ctx.of(userId, ActorRole.MASTER, "Fim do combate");
         for (EncounterParticipant p : participants.findByEncounterIdOrderByOrderIndex(e.getId())) {
             vital.onCombatEnd(e, p, sheetOf(p), ctx);
+            bombs.onCombatEnd(sheetOf(p), e.getId(), userId); // §55: Dados de Risco das Bombas de Luta
+            vital.traitEvent(e, TraitEvent.COMBAT_END, p, sheets.findById(p.getSheetId()).orElse(null), null, null,
+                    String.valueOf(p.getClassification()), 0, ctx);
             martial.fire(e, p, sheetOf(p), "COMBAT_END", null, null);
         }
         e.setStatus(EncounterStatus.ENDED);

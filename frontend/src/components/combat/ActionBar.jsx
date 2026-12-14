@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { traitActions } from './traitActions';
 import { useConsumables, useWeapons } from '../ui/useCatalog';
 import { ITEM_LOCATION, gearStatus } from '../ui/gear';
 import { StanchMenu, ActionConfigMenu, GuardMenu, BaseMenu } from './ActionMenus';
@@ -163,10 +164,14 @@ function GearGroup({ p, paReason, onAct }) {
   );
 }
 
-/** Consumíveis em mãos ou no Acesso Rápido (§44): em si 1 PA, em aliado 3 PA, ofensivo 2 PA, +1 PA no Acesso Rápido. */
+const CUTMAN = [['HP', 'Recuperar 2d6 HP'], ['WOUNDS', 'Fechar Feridas'], ['HALF_BLIND', 'Tratar Meio-Cego'],
+  ['DISORIENTED', 'Remover Desorientado']];
+
+/** Consumíveis em mãos ou no Acesso Rápido (§44): em si 1 PA, em aliado ou Ação Maior 3 PA, ofensivo 2 PA, +1 PA no Acesso Rápido. */
 function ConsumableGroup({ p, participants, paReason, onAct }) {
   const catalog = useConsumables();
   const [targets, setTargets] = useState({});
+  const [chosen, setChosen] = useState({});
   const items = (p.gear ?? []).filter((i) => i.consumableKey && (i.location === 'HAND' || i.location === 'QUICK')
     && catalog[i.consumableKey] && catalog[i.consumableKey].use !== 'NONE');
   if (items.length === 0) return null;
@@ -180,17 +185,80 @@ function ConsumableGroup({ p, participants, paReason, onAct }) {
             : [p, ...participants.filter((x) => x.id !== p.id && x.team === p.team)];
         const target = targets[i.id] ?? options[0]?.id;
         const self = target === p.id;
-        const pa = (c.use === 'OFFENSIVE' ? 2 : self ? 1 : 3) + (i.location === 'QUICK' ? 1 : 0);
+        const pa = (c.use === 'OFFENSIVE' ? 2 : self && c.use !== 'MAJOR' ? 1 : 3) + (i.location === 'QUICK' ? 1 : 0);
+        const cutman = c.effect === 'CUTMAN';
+        const effect = chosen[i.id] ?? CUTMAN[0][0];
         return (
           <div key={i.id} className="space-y-1 border-t border-[var(--line)] pt-1.5">
             <ActButton label={`${c.name} (${i.quantity})`} cost={`${pa} PA`} title={c.text ?? undefined}
               reason={paReason(pa) ?? (!target ? 'Sem alvo' : null)}
               onClick={() => onAct({ participantId: p.id, action: 'USE_ITEM', itemId: i.id,
-                ...(target && !self ? { targetParticipantId: target } : {}) })} />
+                ...(target && !self ? { targetParticipantId: target } : {}),
+                ...(cutman ? { variation: effect } : {}) })} />
+            {cutman && (
+              <>
+                <select className="field !mt-0 !py-0.5 text-xs" aria-label={`Efeito de ${c.name}`} value={effect}
+                  onChange={(e) => setChosen({ ...chosen, [i.id]: e.target.value })}>
+                  {CUTMAN.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                <p className="hint">Só no intervalo entre rounds de luta Real; exige conhecimento de medicina.</p>
+              </>
+            )}
             {options.length > 1 && (
               <select className="field !mt-0 !py-0.5 text-xs" aria-label={`Alvo de ${c.name}`} value={target}
                 onChange={(e) => setTargets({ ...targets, [i.id]: e.target.value })}>
                 {options.map((x) => <option key={x.id} value={x.id}>{x.id === p.id ? 'Em si' : x.name}</option>)}
+              </select>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** Botões declarados pelos traços: custo, alvo e limite vêm do backend. */
+function TraitGroup({ p, participants, paReason, sp, onAct }) {
+  const [targets, setTargets] = useState({});
+  const [chosen, setChosen] = useState({});
+  const [amounts, setAmounts] = useState({});
+  const actions = traitActions(p, 'BUTTON');
+  if (actions.length === 0) return null;
+  return (
+    <section className="act-group break-inside-avoid space-y-1.5" style={{ '--act': 'var(--act-free)' }}>
+      <h4 className="act-group-title text-sm">Traços</h4>
+      {actions.map((a) => {
+        const k = a.optionKey;
+        const list = a.target === 'NONE' ? [] : participants.filter((x) => (a.target === 'ENEMY' ? x.team !== p.team
+          : a.target === 'ALLY' ? x.team === p.team && x.id !== p.id : x.id !== p.id));
+        const target = targets[k] ?? list[0]?.id;
+        const option = chosen[k] ?? a.options?.[0]?.id;
+        const cost = [a.pa ? `${a.pa} PA` : null, a.sp ? `${a.sp} SP` : null,
+          a.maxUses ? `${a.usesLeft}/${a.maxUses}` : null].filter(Boolean).join(' · ') || 'livre';
+        const reason = (!a.available ? a.reason ?? 'Indisponível' : null) ?? paReason(a.pa)
+          ?? (a.sp && sp != null && sp < a.sp ? `SP insuficiente (${sp}/${a.sp})` : null)
+          ?? (a.target !== 'NONE' && !target ? 'Sem alvo' : null);
+        return (
+          <div key={k} className="space-y-1">
+            <ActButton label={a.label + (a.masterOnly ? ' (Mestre)' : '')} cost={cost} title={a.trait.name} reason={reason}
+              onClick={() => onAct({ participantId: p.id, action: 'TRAIT', traitKey: a.trait.traitKey, traitAction: a.id,
+                ...(target ? { targetParticipantId: target } : {}), ...(option ? { option } : {}),
+                ...(a.maxQuantity ? { quantity: amounts[k] ?? 1 } : {}) })} />
+            {a.options?.length > 0 && (
+              <select className="field !mt-0 !py-0.5 text-xs" aria-label={`Opção de ${a.label}`} value={option}
+                onChange={(e) => setChosen({ ...chosen, [k]: e.target.value })}>
+                {a.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            )}
+            {a.maxQuantity > 0 && (
+              <input type="number" min={1} max={a.maxQuantity} className="field !mt-0 !w-20 !py-0.5 text-xs"
+                aria-label={`Quantidade de ${a.label}`} value={amounts[k] ?? 1}
+                onChange={(e) => setAmounts({ ...amounts, [k]: Number(e.target.value) })} />
+            )}
+            {list.length > 0 && (
+              <select className="field !mt-0 !py-0.5 text-xs" aria-label={`Alvo de ${a.label}`} value={target}
+                onChange={(e) => setTargets({ ...targets, [k]: e.target.value })}>
+                {list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
             )}
           </div>
@@ -320,6 +388,7 @@ export default function ActionBar({ participant: p, participants = [], canAct, o
         {onGrapple && <GrappleGroup p={p} participants={participants} paReason={paReason} onGrapple={onGrapple} />}
         <GearGroup p={p} paReason={paReason} onAct={onAct} />
         <ConsumableGroup p={p} participants={participants} paReason={paReason} onAct={onAct} />
+        <TraitGroup p={p} participants={participants} paReason={paReason} sp={sp} onAct={onAct} />
         {ACTION_CATEGORIES.map((c) => (
           <section key={c.key} className="act-group break-inside-avoid space-y-1.5" style={{ '--act': c.color }}>
             <h4 className="act-group-title text-sm">{c.label}</h4>

@@ -290,7 +290,7 @@ class AttackServiceTest {
         service = new AttackService(encounters, participants, conditions, timeline, attackRepo, targetRepo, sheets,
                 techniques, members, rolls, profiles, activityLog, publisher,
                 new com.tatakai.manager.combat.service.VitalService(participants, conditions, timeline, activityLog, rolls,
-                        new com.tatakai.manager.catalog.service.ConditionCatalog(), profiles), martial, ruleService);
+                        new com.tatakai.manager.catalog.service.ConditionCatalog(), profiles, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), org.mockito.Mockito.mock(com.tatakai.manager.sheet.repository.CharacterSheetRepository.class)), martial, ruleService, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
     }
 
     // ---------- declarar ----------
@@ -2059,5 +2059,38 @@ class AttackServiceTest {
         assertThat(r.targets().get(0).outcome()).isEqualTo(AttackOutcome.HIT);
         assertThat(npcSheet.getCurrentHp()).isEqualTo(30);
         assertThat(npcSheet.getCurrentSp()).isEqualTo(5);
+    }
+
+    private AttackResponse groinStrike(int willTotal, RollMessage atk) {
+        npcSheet.setCurrentHp(30);
+        npcSheet.setCurrentSp(20);
+        npcSheet.setSpMax(20);
+        CreateAttackRequest soco = new CreateAttackRequest(pA.getId(), RollSourceType.BASIC_ATTACK, null, null,
+                BasicAttack.SOCO, AttackActionKind.MAJOR, List.of(pN.getId()), "Genitais", null);
+        return fight(soco, ReactionType.NONE, atk, msg(willTotal, 10, null));
+    }
+
+    @Test
+    @DisplayName("Genitais: perde 5 SP e, se falhar no Teste de Vontade ND 14, fica Vulnerável")
+    void groinStrikeCostsSpAndVulnerableOnFailedWill() {
+        groinStrike(13, msg(15, 10, 5));
+        assertThat(npcSheet.getCurrentSp()).isEqualTo(15);
+        assertThat(cList).anyMatch(c -> c.getParticipantId().equals(pN.getId()) && "VULNERAVEL".equals(c.getConditionKey())
+                && c.getExpiresAt() == ConditionExpiry.END_OF_TARGET_TURN);
+    }
+
+    @Test
+    @DisplayName("Genitais: passar no Teste de Vontade evita o Vulnerável, mas o SP já foi")
+    void groinStrikeWillSuccessAvoidsVulnerable() {
+        groinStrike(14, msg(15, 10, 5));
+        assertThat(npcSheet.getCurrentSp()).isEqualTo(15);
+        assertThat(cList).noneMatch(c -> "VULNERAVEL".equals(c.getConditionKey()));
+    }
+
+    @Test
+    @DisplayName("Genitais: no crítico o alvo falha sozinho no Teste de Vontade")
+    void groinCriticalFailsWillAutomatically() {
+        groinStrike(30, msg(25, 20, 5));
+        assertThat(cList).anyMatch(c -> c.getParticipantId().equals(pN.getId()) && "VULNERAVEL".equals(c.getConditionKey()));
     }
 }

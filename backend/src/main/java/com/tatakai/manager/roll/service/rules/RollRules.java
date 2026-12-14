@@ -103,6 +103,14 @@ public final class RollRules {
         return SCALE[Math.max(0, Math.min(8, degree))];
     }
 
+    /** Um degrau acima na escala; fora dela (ou no topo) fica como está. */
+    public static Dice stepUp(Dice d) {
+        for (int i = 0; i < SCALE.length - 1; i++) {
+            if (SCALE[i].equals(d)) return SCALE[i + 1];
+        }
+        return d;
+    }
+
     /** Penalidade de acerto/teste pelo Desgaste da trilha: Cansado −1, Esgotado −2, Exaurido/Colapso −3. */
     public static int fatiguePenalty(FatigueBand band) {
         return switch (band) {

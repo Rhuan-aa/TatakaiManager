@@ -243,6 +243,8 @@ CREATE TABLE campaign_rule_settings (
 
 -- Traço adquirido: snapshot do catálogo na versão usada (RN-TRAIT-02).
 CREATE TABLE character_traits (
+    trait_key VARCHAR(40),
+    state jsonb DEFAULT '{}',
     id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     sheet_id       UUID NOT NULL REFERENCES character_sheets(id) ON DELETE CASCADE,
     trait_id       UUID NOT NULL,  -- id no Mongo

@@ -93,7 +93,7 @@ class RollChannelServiceTest {
     @BeforeEach
     void setUp() {
         service = new RollService(rollRepository, sheetRepository, memberRepository, userRepository, activityLog,
-                events, new RollProfileService(techniqueRepository, martialArtRepository), null);
+                events, new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of())), null);
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         master = User.builder().id(UUID.randomUUID()).name("Mestre").build();

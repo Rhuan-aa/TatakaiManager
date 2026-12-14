@@ -106,7 +106,7 @@ class VitalServiceTest {
         });
         lenient().when(rolls.rollInternal(any(), anyString(), anyString(), any(), any()))
                 .thenAnswer(i -> Roll.builder().total(d4).build());
-        vital = new VitalService(participants, conditions, timeline, activityLog, rolls, new ConditionCatalog(), org.mockito.Mockito.mock(com.tatakai.manager.roll.service.RollProfileService.class));
+        vital = new VitalService(participants, conditions, timeline, activityLog, rolls, new ConditionCatalog(), org.mockito.Mockito.mock(com.tatakai.manager.roll.service.RollProfileService.class), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), org.mockito.Mockito.mock(com.tatakai.manager.sheet.repository.CharacterSheetRepository.class));
     }
 
     private Optional<CombatCondition> cond(String key) {
@@ -114,6 +114,20 @@ class VitalServiceTest {
     }
 
     // ---------- HP ----------
+
+    @Test
+    void danoConsomeHpTemporarioPrimeiro() {
+        p.setTempHp(5);
+        vital.applyHp(enc, p, s, -8, ctx);
+        assertThat(p.getTempHp()).isZero();
+        assertThat(s.getCurrentHp()).isEqualTo(37);
+        p.setTempHp(5);
+        vital.applyHp(enc, p, s, -2, ctx);
+        assertThat(p.getTempHp()).isEqualTo(3);
+        assertThat(s.getCurrentHp()).isEqualTo(37);
+        vital.onCombatEnd(enc, p, s, ctx);
+        assertThat(p.getTempHp()).isZero();
+    }
 
     @Test
     @DisplayName("HP 0 em EASY e REAL: INCONSCIENTE (HP) manual, sem Beira da Morte")
@@ -426,6 +440,57 @@ class VitalServiceTest {
         assertThat(p.getHysteria()).isNull();
         assertThat(s.getOpenWounds()).isZero();
         assertThat(cList).extracting(CombatCondition::getConditionKey).containsExactly("INCONSCIENTE");
+    }
+
+    @Test
+    @DisplayName("§55: Colateral do Estimulante também quando o combate acaba antes das 3 rodadas")
+    void stimulantCrashOnCombatEnd() {
+        stimulantTaken(1);
+        vital.addCondition(enc, p, VitalService.STIMULATED, ConditionExpiry.COUNTER, 3, null);
+        vital.onCombatEnd(enc, p, s, ctx);
+        assertThat(s.getPhysicalFatigue()).isEqualTo(2);
+    }
+
+    private void stimulantTaken(int factor) {
+        com.tatakai.manager.sheet.service.rules.BombRules.of(s).getFight().add(com.tatakai.manager.sheet.entity.BombState.FightBomb
+                .builder().key("ESTIMULANTE").encounterId(enc.getId()).factor(factor).build());
+    }
+
+    @Test
+    @DisplayName("§55: crash do Estimulante é só +2 Físico (dose repetida +4), cobrado uma vez; Pré-Treino não tem crash")
+    void stimulantCrashOnlyPhysical() {
+        vital.stimulantCrash(enc, p, s, ctx);
+        assertThat(s.getPhysicalFatigue()).isZero();
+        stimulantTaken(2);
+        vital.stimulantCrash(enc, p, s, ctx);
+        vital.stimulantCrash(enc, p, s, ctx);
+        assertThat(s.getPhysicalFatigue()).isEqualTo(4);
+        assertThat(s.getMentalFatigue()).isZero();
+        assertThat(s.getCurrentSp()).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("§55: Creatina dispara sozinha uma vez por combate quando o SP cai abaixo de 25%")
+    void creatineTriggersOnce() {
+        com.tatakai.manager.sheet.service.rules.BombRules.of(s).getEffects().add(com.tatakai.manager.sheet.entity.BombState.Effect
+                .builder().id(UUID.randomUUID()).kind("CREATINA").daysLeft(7).build());
+        d4 = 3;
+        vital.applySp(enc, p, s, -9, ctx); // 10 → 1 (< 25%) → +3
+        assertThat(s.getCurrentSp()).isEqualTo(4);
+        assertThat(cond("CREATINA_USADA")).isPresent();
+        vital.applySp(enc, p, s, 6, ctx);
+        vital.applySp(enc, p, s, -9, ctx);
+        assertThat(s.getCurrentSp()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("§55: golpe que zera o SP não é salvo pela Creatina (segue o desmaio)")
+    void creatineDoesNotSkipSpZero() {
+        com.tatakai.manager.sheet.service.rules.BombRules.of(s).getEffects().add(com.tatakai.manager.sheet.entity.BombState.Effect
+                .builder().id(UUID.randomUUID()).kind("CREATINA").daysLeft(7).build());
+        vital.applySp(enc, p, s, -20, ctx); // Teste de Vontade falha (total 0)
+        assertThat(s.getCurrentSp()).isZero();
+        assertThat(cond("INCONSCIENTE")).isPresent();
     }
 
     // ---------- §33: condições de ambiente ----------

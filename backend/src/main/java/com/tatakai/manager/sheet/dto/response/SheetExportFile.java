@@ -83,7 +83,7 @@ public record SheetExportFile(
 
     public record TraitData(UUID traitId, int traitVersion, String name, TraitRarity rarity, TraitCategory category,
                             String description, BuildGains buildGains, TraitAcquisition acquiredIn,
-                            boolean gainsApplied) {}
+                            boolean gainsApplied, String traitKey) {}
 
     public record ClanData(UUID clanId, int clanVersion, String name, BuildGains buildGains) {}
 

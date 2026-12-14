@@ -32,6 +32,7 @@ import java.util.UUID;
 
 /** Carrega o catálogo global inicial (classpath catalog/*.json) só se a coleção não tiver itens globais. */
 @Component
+@org.springframework.core.annotation.Order(1)
 public class CatalogSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(CatalogSeeder.class);

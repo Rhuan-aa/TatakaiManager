@@ -50,6 +50,8 @@ import com.tatakai.manager.sheet.service.CharacterSheetService;
 import com.tatakai.manager.sheet.service.SheetActivityLogService;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -106,7 +108,7 @@ class CharacterBuildServiceTest {
     @BeforeEach
     void setUp() {
         service = new CharacterBuildService(buildRepository, sheetRepository, memberRepository, ruleService,
-                catalog, rollService, activityLog, events, sheetService);
+                catalog, rollService, activityLog, events, sheetService, com.tatakai.manager.trait.FakeTraits.registry());
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Mesa").build();
         masterUser = User.builder().id(UUID.randomUUID()).name("Mestre").build();
         playerUser = User.builder().id(UUID.randomUUID()).name("Ana").build();
@@ -611,6 +613,7 @@ class CharacterBuildServiceTest {
                 .limiters(Map.of("STR", 5)).build();
         BuildGains cg = BuildGains.builder().attributeFlat(Map.of(Attribute.CON, 2)).maxSp(1).build();
         TraitDefinition t = trait(TraitRarity.COMMON, 1, tg);
+        t.setKey("OSSAGEM");
         Clan cl = clan(4, cg);
         st().setTraitSlots(new ArrayList<>(List.of(slot(0, TraitRarity.COMMON, TraitSlotStatus.ROLLED, t.getId()))));
         st().setClanSlots(1);
@@ -634,11 +637,13 @@ class CharacterBuildServiceTest {
         assertThat(sheet.getKpMax()).isEqualTo(SheetRules.initialKpMax(12));
         assertThat(sheet.getCurrentHp()).isEqualTo(sheet.getHpMax());
         assertThat(sheet.getLimiterAdjustments()).containsEntry("STR", 5);
+        assertThat(sheet.getWeightKg()).isEqualTo(64.5); // (1,70 − 0,20) × (40 + 12/4), com a CON final
         assertThat(sheet.getTraits()).hasSize(1);
         CharacterTrait ct = sheet.getTraits().get(0);
         assertThat(ct.getAcquiredIn()).isEqualTo(TraitAcquisition.INITIAL_BUILD);
         assertThat(ct.isGainsApplied()).isTrue();
         assertThat(ct.getTraitVersion()).isEqualTo(2);
+        assertThat(ct.getTraitKey()).isEqualTo("OSSAGEM");
         assertThat(ct.getBuildGains()).isSameAs(tg);
         assertThat(sheet.getClans()).hasSize(1);
         assertThat(sheet.getClans().get(0).getClanVersion()).isEqualTo(3);
@@ -683,5 +688,74 @@ class CharacterBuildServiceTest {
 
         assertThatThrownBy(() -> service.reopen(sheet.getId(), req, masterUser.getId()))
                 .isInstanceOf(SheetLockedException.class);
+    }
+
+    // ------------------------------------------------------------------ rolagem que repete a lista
+
+    private List<TraitDefinition> many(TraitRarity r, int n) {
+        List<TraitDefinition> out = new ArrayList<>();
+        for (int i = 1; i <= n; i++) out.add(trait(r, i, null));
+        return out;
+    }
+
+    private TraitSlot rollOne(List<TraitDefinition> catalogTraits, int d100, int tableRoll) {
+        build.setStep(BuildStep.TRAITS);
+        when(catalog.traitsForCampaign(campaign.getId())).thenReturn(catalogTraits);
+        die("1d4", 1);
+        die("1d100", d100);
+        die("1d20", tableRoll);
+        return service.rollTraits(sheet.getId(), playerUser.getId()).traitSlots().get(0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"12,0", "20,8", "11,10"})
+    @DisplayName("Lendário com menos traços que o dado repete a lista em ciclo")
+    void lendarioRepeteListaNoDado(int roll, int expected) {
+        List<TraitDefinition> l = many(TraitRarity.LEGENDARY, 11);
+        TraitSlot s = rollOne(l, 95, roll);
+        assertThat(s.getStatus()).isEqualTo(TraitSlotStatus.ROLLED);
+        assertThat(s.getTraitId()).isEqualTo(l.get(expected).getId());
+    }
+
+    @Test
+    @DisplayName("Comum com mais traços que o dado casa pelo número")
+    void comumComMaisQueODadoCasaPorNumero() {
+        List<TraitDefinition> c = new ArrayList<>(many(TraitRarity.COMMON, 20));
+        for (int i = 0; i < 9; i++) {
+            TraitDefinition extra = trait(TraitRarity.COMMON, 100 + i, null);
+            extra.setRollNumber(null);
+            c.add(extra);
+        }
+        assertThat(rollOne(c, 10, 5).getTraitId()).isEqualTo(c.get(4).getId());
+    }
+
+    @Test
+    @DisplayName("envio com traço que sumiu do catálogo falha com mensagem clara")
+    void envioComTracoAusenteFalha() {
+        build.setStep(BuildStep.REVIEW);
+        TraitSlot s = slot(0, TraitRarity.COMMON, TraitSlotStatus.ROLLED, UUID.randomUUID());
+        s.setTraitName("Fantasma");
+        st().setTraitSlots(new ArrayList<>(List.of(s)));
+        st().setTraitsConfirmed(true);
+        st().setClansConfirmed(true);
+        st().setAttributesConfirmed(true);
+        st().setFreePointsConfirmed(true);
+        assertThatThrownBy(() -> service.submit(sheet.getId(), playerUser.getId()))
+                .isInstanceOf(InvalidBuildStepException.class)
+                .hasMessage("O traço Fantasma não existe mais no catálogo");
+    }
+
+    @Test
+    @DisplayName("repetido sem nenhum outro da raridade tem nota própria")
+    void repetidoComRaridadeEsgotadaNotaPropria() {
+        build.setStep(BuildStep.TRAITS);
+        List<TraitDefinition> l = many(TraitRarity.LEGENDARY, 1);
+        when(catalog.traitsForCampaign(campaign.getId())).thenReturn(l);
+        die("1d4", 2);
+        die("1d100", 95, 95);
+        die("1d20", 3, 4);
+        TraitSlot s = service.rollTraits(sheet.getId(), playerUser.getId()).traitSlots().get(1);
+        assertThat(s.getStatus()).isEqualTo(TraitSlotStatus.PENDING_GM);
+        assertThat(s.getNote()).isEqualTo("Não há mais traços Lendários disponíveis: o Mestre escolhe outro traço");
     }
 }

@@ -1,5 +1,16 @@
 package com.tatakai.manager.combat.service;
 
+import com.tatakai.manager.trait.plugin.TraitPort;
+import com.tatakai.manager.trait.plugin.TraitAction;
+import com.tatakai.manager.trait.plugin.EventCtx;
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+import com.tatakai.manager.trait.plugin.Actor;
+import com.tatakai.manager.trait.plugin.Contribution;
+import com.tatakai.manager.trait.plugin.Query;
+import com.tatakai.manager.sheet.repository.CharacterSheetRepository;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.roll.service.RollProfileService.Calc;
 
 import com.tatakai.manager.catalog.service.ConditionCatalog;
@@ -36,6 +47,7 @@ import com.tatakai.manager.sheet.entity.InjurySeverity;
 import com.tatakai.manager.sheet.entity.InjuryType;
 import com.tatakai.manager.sheet.entity.PermanentInjury;
 import com.tatakai.manager.sheet.service.SheetActivityLogService;
+import com.tatakai.manager.sheet.service.rules.BombRules;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 
 import org.springframework.stereotype.Service;
@@ -55,6 +67,8 @@ public class VitalService {
 
     public static final String UNCONSCIOUS = "INCONSCIENTE";
     /** Catálogo estático de equipamentos (só leitura do classpath, §43). */
+    private final TraitRegistry traits;
+    private final CharacterSheetRepository sheets;
     private final EquipmentCatalog equipment = new EquipmentCatalog();
     /** Estimulante de Combate (§44): imune a Desorientado e Atordoado, +2 em Vontade. */
     public static final String STIMULATED = "ESTIMULADO";
@@ -92,7 +106,10 @@ public class VitalService {
 
     public VitalService(EncounterParticipantRepository participants, CombatConditionRepository conditions,
                         CombatEventRepository timeline, SheetActivityLogService activityLog, RollService rolls,
-                        ConditionCatalog catalog, RollProfileService profiles) {
+                        ConditionCatalog catalog, RollProfileService profiles, TraitRegistry traits,
+                        CharacterSheetRepository sheets) {
+        this.traits = traits;
+        this.sheets = sheets;
         this.profiles = profiles;
         this.participants = participants;
         this.conditions = conditions;
@@ -126,6 +143,70 @@ public class VitalService {
                 c.reason());
     }
 
+    // ---------- traços ----------
+
+    public Actor actor(EncounterParticipant p, CharacterSheet s) {
+        Set<String> keys = p == null ? Set.of()
+                : conds(p).stream().map(CombatCondition::getConditionKey).collect(java.util.stream.Collectors.toSet());
+        return new Actor(p, s, keys);
+    }
+
+    /** Pergunta aos traços de quem age, do alvo e dos demais (auras). */
+    public Contribution traitQuery(Encounter e, Query.Kind kind, EncounterParticipant self, CharacterSheet s,
+                                   EncounterParticipant other, CharacterSheet os,
+                                   UnaryOperator<Query.QueryBuilder> more) {
+        List<Actor> bystanders = participants.findByEncounterIdOrderByOrderIndex(e.getId()).stream()
+                .map(x -> sheets.findById(x.getSheetId()).map(bs -> actor(x, bs)).orElse(null))
+                .filter(java.util.Objects::nonNull).toList();
+        Query.QueryBuilder q = Query.of(kind, actor(self, s), other == null ? null : actor(other, os))
+                .round(e.getRound());
+        return traits.modify(more.apply(q).build(), bystanders);
+    }
+
+    /** Dispara o evento nos traços de `p`; devolve `amount`, que o plugin pode ter mudado. */
+    public int traitEvent(Encounter e, TraitEvent ev, EncounterParticipant p, CharacterSheet s,
+                          EncounterParticipant other, CharacterSheet os, String detail, int amount, Ctx c) {
+        if (s == null || traits.of(s).isEmpty()) return amount;
+        EventCtx x = new EventCtx(actor(p, s), other == null ? null : actor(other, os), e.getRound(), detail, amount,
+                new CombatTraitPort(this, e, p, s, c));
+        traits.fire(ev, x);
+        return x.amount();
+    }
+
+    public TraitPort port(Encounter e, EncounterParticipant p, CharacterSheet s, Ctx c) {
+        return new CombatTraitPort(this, e, p, s, c);
+    }
+
+    public void resetTraitUses(EncounterParticipant p, CharacterSheet s, TraitAction.Per per) {
+        if (s != null && !traits.of(s).isEmpty()) traits.resetUses(actor(p, s), per);
+    }
+
+    int rollFor(CharacterSheet s, String expr, String label, Ctx c) {
+        return rollDamage(s, expr, label, c);
+    }
+
+    void logAction(Encounter e, UUID participantId, String text) {
+        log(e, participantId, CombatEventType.ACTION, text);
+    }
+
+    void logGm(Encounter e, UUID participantId, String text) {
+        log(e, participantId, CombatEventType.GM, text);
+    }
+
+    List<Actor> others(Encounter e, EncounterParticipant self, boolean sameTeam) {
+        return participants.findByEncounterIdOrderByOrderIndex(e.getId()).stream()
+                .filter(x -> !x.getId().equals(self.getId()) && (x.getTeam() == self.getTeam()) == sameTeam)
+                .map(x -> sheets.findById(x.getSheetId()).map(bs -> actor(x, bs)).orElse(null))
+                .filter(java.util.Objects::nonNull).toList();
+    }
+
+    /** Dano de ambiente depois dos traços. */
+    private int envDamage(Encounter e, EncounterParticipant p, CharacterSheet s, int raw) {
+        Contribution t = traitQuery(e, Query.Kind.INCOMING_DAMAGE, p, s, null, null,
+                q -> q.damageType("ENV").raw(raw));
+        return Math.max(0, (int) ((raw - t.reduction()) * t.damageFactor()));
+    }
+
     public boolean hasCondition(EncounterParticipant p, String key) {
         return has(conds(p), key);
     }
@@ -133,6 +214,28 @@ public class VitalService {
     /** Aplica (ou renova) uma condição e registra na linha do tempo. */
     public void addCondition(Encounter e, EncounterParticipant p, String key, ConditionExpiry expiry, Integer turns,
                              String note) {
+        CharacterSheet own = sheets.findById(p.getSheetId()).orElse(null);
+        if (own != null) {
+            Contribution t = traitQuery(e, Query.Kind.CONDITION_BLOCK, p, own, null, null, q -> q.detail(key));
+            if (t.cancelled()) {
+                log(e, p.getId(), CombatEventType.ACTION, p.getName() + " ignora " + name(key) + " — "
+                        + String.join("; ", t.notes()));
+                return;
+            }
+        }
+        if (own != null && UNCONSCIOUS.equals(key) && !hasCondition(p, DEAD)) {
+            Contribution t = traitQuery(e, Query.Kind.BEFORE_KNOCKOUT, p, own, null, null, q -> q.detail(note));
+            if (t.flags().contains("REWILL") && willAgain(e, p, own, note)) return;
+            if (t.cancelled() && t.flags().stream().filter(f -> f.startsWith("WILL_TO_STAY_"))
+                    .allMatch(f -> test(e, p, own, true, Integer.parseInt(f.substring("WILL_TO_STAY_".length())),
+                            "Ficar de pé", Ctx.of(null, ActorRole.MASTER, "Traço")))) {
+                log(e, p.getId(), CombatEventType.ACTION, p.getName() + " não cai — " + String.join("; ", t.notes()));
+                traitEvent(e, TraitEvent.KNOCKOUT_AVERTED, p, own, null, null, note, 0,
+                        Ctx.of(null, ActorRole.MASTER, "Traço"));
+                return;
+            }
+        }
+        traitEvent(e, TraitEvent.CONDITION_APPLIED, p, own, null, null, key, 0, Ctx.of(null, ActorRole.MASTER, "Traço"));
         if ((DISORIENTED.equals(key) || "ATORDOADO".equals(key)) && hasCondition(p, STIMULATED)) {
             log(e, p.getId(), CombatEventType.ACTION, p.getName() + " está estimulado: ignora " + name(key));
             return;
@@ -185,7 +288,7 @@ public class VitalService {
         List<RollPart> hit = new ArrayList<>();
         hit.add(new RollPart("HIT", mental ? "MEN" : "CON",
                 RollRules.modOrZero(mental ? s.getMen() : s.getCon()), null, false));
-        int pen = CombatRules.fatiguePenalty(mental ? s.getMentalFatigue() : s.getPhysicalFatigue());
+        int pen = CombatRules.fatiguePenalty(traits.fatiguePoints(s, mental));
         if (pen > 0) hit.add(new RollPart("HIT", mental ? "Desgaste Mental" : "Desgaste Físico", -pen, null, false));
         if (mental && hasCondition(p, STIMULATED)) hit.add(new RollPart("HIT", "Estimulante", 2, null, false));
         if (mental && "PQ 0".equals(label) && equipment.wears(s, "MOUTHGUARD")) {
@@ -201,6 +304,10 @@ public class VitalService {
         }
         int adv = mental && tier != VitalRules.Tier.NONE ? 1 : 0;
         if (!mental && hasCondition(p, POISONED)) adv--; // Envenenado: desvantagem em CON
+        Contribution t = traitQuery(e, mental ? Query.Kind.WILL : Query.Kind.ATTRIBUTE_TEST, p, s, null, null,
+                q -> q.detail(label).attribute(mental ? Attribute.MEN : Attribute.CON));
+        hit.addAll(t.parts("HIT"));
+        adv += t.advantage();
         Calc calc = new Calc(RollSourceType.ATTRIBUTE_TEST, null, mental ? "Vontade" : "Constituição", null, null, 0,
                 RollRules.CRIT_MARGIN, 0, hit, null, List.of());
         RollMessage m = rolls.rollCalc(s, e.getCampaignId(), calc, adv,
@@ -212,9 +319,27 @@ public class VitalService {
         return ok;
     }
 
+    /** Um traço pediu para repetir a Vontade de queda (SP ou PQ). */
+    private boolean willAgain(Encounter e, EncounterParticipant p, CharacterSheet s, String note) {
+        boolean kp = "PQ".equals(note);
+        int nd = kp ? VitalRules.kpZeroNd(Math.max(0, p.getKpZeroings() - 1)) : VitalRules.SP_ZERO_ND;
+        if (!test(e, p, s, true, nd, "Nova chance de ficar de pé", Ctx.of(null, ActorRole.MASTER, "Traço"))) return false;
+        if (kp) {
+            s.setCurrentKp(2);
+            s.setKnockoutSequel(false);
+        }
+        return true;
+    }
+
     // ---------- HP ----------
 
     public void applyHp(Encounter e, EncounterParticipant p, CharacterSheet s, int delta, Ctx c) {
+        if (delta < 0 && p.getTempHp() > 0) {
+            int used = Math.min(p.getTempHp(), -delta);
+            p.setTempHp(p.getTempHp() - used);
+            delta += used;
+            log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": " + used + " de dano no HP temporário");
+        }
         if (delta == 0) return;
         int before = s.getCurrentHp();
         int after = delta < 0 ? Math.max(0, before + delta) : Math.min(Math.max(s.getHpMax(), before), before + delta);
@@ -239,6 +364,12 @@ public class VitalService {
             return;
         }
         p.setDamageThisTurn(p.getDamageThisTurn() + (before - after));
+        int max = s.getHpMax();
+        for (int den : new int[]{2, 4, 8}) {
+            if (max > 0 && (long) before * den > max && (long) after * den <= max) {
+                traitEvent(e, TraitEvent.HP_THRESHOLD, p, s, null, null, "1/" + den, after, c);
+            }
+        }
         if (has(mine, DEAD)) return;
         if (has(mine, DYING)) {
             deathFailure(e, p, c.critical() ? 2 : 1);
@@ -253,10 +384,13 @@ public class VitalService {
     }
 
     private void hpZero(Encounter e, EncounterParticipant p, CharacterSheet s, int excess) {
+        boolean massive = p.getClassification() == CombatClassification.LETHAL
+                && VitalRules.massiveDamage(excess, s.getHpMax());
+        if (massive) addCondition(e, p, DEAD, ConditionExpiry.MANUAL, null, null);
         addCondition(e, p, UNCONSCIOUS, ConditionExpiry.MANUAL, null, "HP");
+        if (!massive && s.getCurrentHp() > 0) return; // um traço segurou a queda
         if (p.getClassification() == CombatClassification.LETHAL) {
-            if (VitalRules.massiveDamage(excess, s.getHpMax())) {
-                addCondition(e, p, DEAD, ConditionExpiry.MANUAL, null, null);
+            if (massive) {
                 log(e, p.getId(), CombatEventType.ACTION, p.getName() + " morreu (dano massivo)");
             } else {
                 p.setDeathSuccesses(0);
@@ -295,15 +429,28 @@ public class VitalService {
         if (delta == 0) return;
         if (delta > 0 && VitalRules.collapse(s.getPhysicalFatigue())) return; // Colapso: SP não recupera
         int before = s.getCurrentSp();
-        int after = delta < 0 ? Math.max(0, before + delta) : Math.min(Math.max(s.getSpMax(), before), before + delta);
+        int floor = -traits.mods(s).spFloor();
+        int after = delta < 0 ? Math.max(floor, before + delta) : Math.min(Math.max(s.getSpMax(), before), before + delta);
         if (after == before) return;
         s.setCurrentSp(after);
         record(s, c, "COMBAT_SP", "currentSp", before, after);
+        if (delta < 0 && after > 0 && before * 4 >= s.getSpMax() && after * 4 < s.getSpMax() && s.getBombs() != null
+                && BombRules.hasEffect(s.getBombs(), "CREATINA") && !hasCondition(p, "CREATINA_USADA")) {
+            addCondition(e, p, "CREATINA_USADA", ConditionExpiry.END_OF_COMBAT, null, null);
+            int back = rolls.rollInternal(s, "1d4", "Creatina: " + p.getName(), c.userId(), c.role()).getTotal();
+            applySp(e, p, s, back, c);
+            log(e, p.getId(), CombatEventType.ACTION, p.getName() + ": Creatina +" + back + " SP");
+            return; // o restante (exaustão, SP 0) já foi tratado na chamada acima
+        }
         if (after > 0 && p.getExhaustionNd() != null) {
             p.setExhaustionNd(null);
             removeCondition(e, p, EXHAUSTED);
         }
-        if (before > 0 && after == 0) spZero(e, p, s, c);
+        if (floor == 0) {
+            if (before > 0 && after == 0) spZero(e, p, s, c);
+        } else if (after == floor && delta < 0) {
+            unconsciousBySp(e, p); // com piso negativo não há exaustão: só desmaia no piso
+        }
     }
 
     private void spZero(Encounter e, EncounterParticipant p, CharacterSheet s, Ctx c) {
@@ -378,7 +525,8 @@ public class VitalService {
     // ---------- Adrenalina ----------
 
     public void setAdrenaline(EncounterParticipant p, int value) {
-        int v = VitalRules.clampAdrenaline(value);
+        boolean none = sheets.findById(p.getSheetId()).map(s -> traits.mods(s).noAdrenaline()).orElse(false);
+        int v = none ? 0 : VitalRules.clampAdrenaline(value);
         p.setAdrenaline(v);
         if (v < VitalRules.MAX_ADRENALINE) {
             p.setHysteria(null);
@@ -464,22 +612,18 @@ public class VitalService {
                 + (executor.getId().equals(target.getId()) ? "" : " de " + target.getName()));
     }
 
-    /** Fim do Estimulante de Combate: +2 Desgaste Físico e +1 Mental; o SP máximo −25% fica com o Mestre. */
+    /** Fim do Estimulante de Combate (§55): +2 Desgaste Físico (×2 na dose repetida), uma vez. Pré-Treino não paga. */
     public void stimulantCrash(Encounter e, EncounterParticipant p, CharacterSheet s, Ctx c) {
-        int phys = s.getPhysicalFatigue();
-        int ment = s.getMentalFatigue();
-        s.setPhysicalFatigue(phys + 2);
-        s.setMentalFatigue(ment + 1);
-        record(s, c, "COMBAT_STIMULANT", "physicalFatigue", phys, phys + 2);
-        record(s, c, "COMBAT_STIMULANT", "mentalFatigue", ment, ment + 1);
-        int cap = s.getSpMax() * 3 / 4;
-        if (s.getCurrentSp() > cap) {
-            int before = s.getCurrentSp();
-            s.setCurrentSp(cap);
-            record(s, c, "COMBAT_STIMULANT", "currentSp", before, cap);
+        if (s.getBombs() == null) return;
+        for (var bomb : s.getBombs().getFight()) {
+            if (!"ESTIMULANTE".equals(bomb.getKey()) || bomb.isPaid() || !e.getId().equals(bomb.getEncounterId())) continue;
+            bomb.setPaid(true);
+            int before = s.getPhysicalFatigue();
+            s.setPhysicalFatigue(before + 2 * bomb.getFactor());
+            record(s, c, "COMBAT_STIMULANT", "physicalFatigue", before, s.getPhysicalFatigue());
+            log(e, p.getId(), CombatEventType.GM, p.getName() + ": o estimulante passa (+" + 2 * bomb.getFactor()
+                    + " Desgaste Físico)");
         }
-        log(e, p.getId(), CombatEventType.GM, p.getName() + ": o estimulante passa (+2 Desgaste Físico, +1 Mental); "
-                + "SP máximo −25% até o próximo Repouso (aplicar pela ficha)");
     }
 
     // ---------- ciclo do combate ----------
@@ -488,6 +632,7 @@ public class VitalService {
     public void onTurnStart(Encounter e, EncounterParticipant p, CharacterSheet s, Ctx c) {
         syncDissociation(e, p, s);
         if (hasCondition(p, DEAD)) return;
+        traitEvent(e, TraitEvent.TURN_START, p, s, null, null, null, 0, c); // antes do sangramento
         if (s.getOpenWounds() > 0) {
             log(e, p.getId(), CombatEventType.ACTION, p.getName() + " sangra: " + s.getOpenWounds() + " de dano");
             applyHp(e, p, s, -s.getOpenWounds(), new Ctx(c.userId(), c.role(), "Sangramento", false));
@@ -503,7 +648,9 @@ public class VitalService {
         if (has(mine, DEAD)) return;
         if (has(mine, DYING)) deathSave(e, p, s, c);
         if (p.getExhaustionNd() != null && has(mine, EXHAUSTED) && s.getCurrentSp() == 0) exhaustionTest(e, p, s, c);
-        setAdrenaline(p, p.getAdrenaline() + 2);
+        setAdrenaline(p, p.getAdrenaline() + 2
+                + traitQuery(e, Query.Kind.ADRENALINE_GAIN, p, s, null, null, q -> q).parts("ADRENALINE").stream()
+                        .mapToInt(RollPart::value).sum());
         if (VitalRules.crisisByLowHp(s.getCurrentHp(), s.getHpMax())) crisis(e, p);
     }
 
@@ -512,11 +659,20 @@ public class VitalService {
     /** Teste de atributo (1d20 + mod. − Desgaste) contra `nd`, com a vantagem dada; registra na linha do tempo. */
     public boolean attributeTest(Encounter e, EncounterParticipant p, CharacterSheet s, Attribute a, int nd,
                                  String label, int adv, Ctx c) {
-        List<RollPart> hit = new ArrayList<>();
+        return attributeTest(e, p, s, a, nd, label, adv, List.of(), c);
+    }
+
+    /** `extra`: parcelas já calculadas por quem chama (ex.: traços no Escape). */
+    public boolean attributeTest(Encounter e, EncounterParticipant p, CharacterSheet s, Attribute a, int nd,
+                                 String label, int adv, List<RollPart> extra, Ctx c) {
+        List<RollPart> hit = new ArrayList<>(extra);
+        Contribution t = traitQuery(e, Query.Kind.ATTRIBUTE_TEST, p, s, null, null, q -> q.detail(label).attribute(a));
+        hit.addAll(t.parts("HIT"));
+        adv += t.advantage();
         String name = RollProfileService.label(a);
         hit.add(new RollPart("HIT", name, RollRules.modOrZero(s.getAttribute(a)), null, false));
         boolean mentalAttr = a == Attribute.INT || a == Attribute.CHA || a == Attribute.MEN;
-        int pen = CombatRules.fatiguePenalty(mentalAttr ? s.getMentalFatigue() : s.getPhysicalFatigue());
+        int pen = CombatRules.fatiguePenalty(traits.fatiguePoints(s, mentalAttr));
         if (pen > 0) hit.add(new RollPart("HIT", mentalAttr ? "Desgaste Mental" : "Desgaste Físico", -pen, null, false));
         Calc calc = new Calc(RollSourceType.ATTRIBUTE_TEST, null, "Teste de " + name, null, null, 0,
                 RollRules.CRIT_MARGIN, 0, hit, null, List.of());
@@ -531,7 +687,7 @@ public class VitalService {
     /** Desvantagem do próprio corpo num teste de atributo: Envenenado (CON), Congelando (FOR/DES). */
     public int conditionAdvantage(EncounterParticipant p, CharacterSheet s, Attribute a) {
         int adv = 0;
-        if (a == Attribute.DEX && s != null && SheetRules.overloaded(s)) adv--; // Sobrecarregado
+        if (a == Attribute.DEX && s != null && traits.overloaded(s)) adv--; // Sobrecarregado
         if (a == Attribute.CON && hasCondition(p, POISONED)) adv--;
         if ((a == Attribute.STR || a == Attribute.DEX) && hasCondition(p, FREEZING)) adv--;
         return adv;
@@ -552,7 +708,7 @@ public class VitalService {
                         continue;
                     }
                     EnvironmentRules.Level l = EnvironmentRules.level(EnvironmentRules.BURN, level);
-                    int d = rollDamage(s, l.dice(), "Queimando (" + l.label() + "): " + p.getName(), c);
+                    int d = envDamage(e, p, s, rollDamage(s, l.dice(), "Queimando (" + l.label() + "): " + p.getName(), c));
                     log(e, p.getId(), CombatEventType.ACTION, p.getName() + " queima: " + d + " de dano");
                     applyHp(e, p, s, -d, new Ctx(c.userId(), c.role(), "Queimando", false));
                 }
@@ -562,7 +718,7 @@ public class VitalService {
                     conditions.save(k);
                     if (!attributeTest(e, p, s, Attribute.CON, EnvironmentRules.freezeNd(tests), "Congelando",
                             equipment.wears(s, "COLD_GEAR") ? 1 : 0, c)) {
-                        int d = rollDamage(s, EnvironmentRules.FREEZE_DAMAGE, "Congelando: " + p.getName(), c);
+                        int d = envDamage(e, p, s, rollDamage(s, EnvironmentRules.FREEZE_DAMAGE, "Congelando: " + p.getName(), c));
                         int before = s.getPhysicalFatigue();
                         s.setPhysicalFatigue(before + 1);
                         record(s, c, "COMBAT_FREEZE", "physicalFatigue", before, before + 1);
@@ -572,7 +728,7 @@ public class VitalService {
                 }
                 case POISONED -> {
                     EnvironmentRules.Level l = EnvironmentRules.level(EnvironmentRules.POISON, k.getIntensity());
-                    int d = rollDamage(s, l.dice(), "Veneno (" + l.label() + "): " + p.getName(), c);
+                    int d = envDamage(e, p, s, rollDamage(s, l.dice(), "Veneno (" + l.label() + "): " + p.getName(), c));
                     log(e, p.getId(), CombatEventType.ACTION, p.getName() + " sofre o veneno: " + d + (l.sp() ? " de SP" : " de dano"));
                     if (l.sp()) applySp(e, p, s, -d, c);
                     else applyHp(e, p, s, -d, new Ctx(c.userId(), c.role(), "Veneno", false));
@@ -584,7 +740,7 @@ public class VitalService {
                     if (d > 0) applyHp(e, p, s, -d, new Ctx(c.userId(), c.role(), "Dano Persistente", false));
                 }
                 case SUFFOCATING -> {
-                    int d = rollDamage(s, EnvironmentRules.SUFFOCATE_SP, "Sufocando: " + p.getName(), c);
+                    int d = envDamage(e, p, s, rollDamage(s, EnvironmentRules.SUFFOCATE_SP, "Sufocando: " + p.getName(), c));
                     log(e, p.getId(), CombatEventType.ACTION, p.getName() + " sufoca: −" + d + " SP");
                     applySp(e, p, s, -d, c);
                 }
@@ -624,7 +780,7 @@ public class VitalService {
                 applyKp(e, p, s, -1, c);
             }
         } else {
-            int d = rollDamage(s, "1d6", "Estrangulamento respiratório: " + p.getName(), c);
+            int d = envDamage(e, p, s, rollDamage(s, "1d6", "Estrangulamento respiratório: " + p.getName(), c));
             log(e, p.getId(), CombatEventType.ACTION, p.getName() + " perde " + d + " SP (estrangulamento respiratório)");
             int turns = k.getProgress() == null ? 0 : k.getProgress();
             k.setProgress(turns + 1);
@@ -705,12 +861,14 @@ public class VitalService {
         p.setHysteria(null);
         p.setRoundsAtApex(0);
         p.setExhaustionNd(null);
+        p.setTempHp(0);
         int wounds = s.getOpenWounds();
         if (wounds != 0) {
             s.setOpenWounds(0);
             record(s, c, "COMBAT_END", "openWounds", wounds, 0);
         }
         for (CombatCondition k : conds(p)) {
+            if (STIMULATED.equals(k.getConditionKey())) stimulantCrash(e, p, s, c); // §55: o Colateral não se perde
             if (EXHAUSTED.equals(k.getConditionKey()) || DISSOCIATED.equals(k.getConditionKey())
                     || k.getExpiresAt() != ConditionExpiry.MANUAL) {
                 conditions.delete(k);

@@ -1,5 +1,13 @@
 package com.tatakai.manager.combat.service;
 
+import com.tatakai.manager.combat.entity.CombatAction;
+import com.tatakai.manager.trait.plugin.TraitAction;
+import com.tatakai.manager.trait.plugin.ActionCtx;
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import java.util.function.UnaryOperator;
+import com.tatakai.manager.trait.plugin.Contribution;
+import com.tatakai.manager.trait.plugin.Query;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.combat.dto.response.AttackResponse.Option;
 import com.tatakai.manager.combat.dto.response.AttackResponse.TargetResponse;
 import com.tatakai.manager.roll.service.RollProfileService.Calc;
@@ -105,6 +113,7 @@ public class AttackService {
     /** Nota do Agarrado por arma de Enredar (sem ninguém segurando). */
     public static final String ENTANGLED = "ENREDAR";
     /** Catálogos estáticos de armas e equipamentos (só leitura do classpath). */
+    private final TraitRegistry traits;
     private final WeaponCatalog weapons = new WeaponCatalog();
     private final EquipmentCatalog equipment = new EquipmentCatalog();
     private final ConsumableCatalog consumables = new ConsumableCatalog();
@@ -145,7 +154,8 @@ public class AttackService {
                          CharacterSheetRepository sheets, CharacterTechniqueRepository techniques,
                          CampaignMemberRepository members, RollService rolls, RollProfileService profiles,
                          SheetActivityLogService activityLog, ApplicationEventPublisher publisher,
-                         VitalService vital, MartialService martial, CampaignRuleService rules) {
+                         VitalService vital, MartialService martial, CampaignRuleService rules, TraitRegistry traits) {
+        this.traits = traits;
         this.encounters = encounters;
         this.participants = participants;
         this.conditions = conditions;
@@ -254,6 +264,7 @@ public class AttackService {
         PendingAttack a = PendingAttack.builder().encounterId(e.getId()).attackerId(att.getId())
                 .sourceType(req.sourceType()).sourceId(req.sourceId()).variation(req.variation())
                 .basicAttack(req.basicAttack()).actionKind(req.actionKind()).region(req.region()).details(req.details())
+                .traitOptions(traitOptions(e, att, s, req.traitOptions()))
                 .regionPenalty(req.regionPenalty() == null ? 0 : req.regionPenalty()).strikeSide(req.strikeSide())
                 .grip(req.basicAttack() == BasicAttack.AGARRAO ? (req.grip() == null ? GrappleRules.Grip.ARM : req.grip()) : null)
                 .squeeze(Boolean.TRUE.equals(req.squeeze()))
@@ -324,6 +335,12 @@ public class AttackService {
             throw new InvalidCombatException("Ação Menor Ofensiva exige Técnica Rápida, Soco, Mordida, Empurrão ou Golpe Rápido de arma Leve");
         }
         int pa = AttackRules.paCost(a.getActionKind(), slow);
+        CombatAction paAction = a.getActionKind() == AttackActionKind.MAJOR ? CombatAction.MAJOR : CombatAction.MINOR_OFFENSIVE;
+        Integer traitPa = vital.traitQuery(e, Query.Kind.PA_COST, att, s, null, null,
+                q -> q.technique(req.sourceType() == RollSourceType.TECHNIQUE).basic(req.basicAttack())
+                        .sourceId(req.sourceId()).armed(calc.weapon() != null)
+                        .action(paAction)).paOverride();
+        if (traitPa != null) pa = traitPa;
         int sp = calc.spCost(); // já ajustado por Fluxo/Dissociação em withAdrenaline (básico custa 1 SP no perfil)
         if (a.getActionKind() == AttackActionKind.MAJOR) sp += EquipmentRules.majorSp(armorWeight(s)); // Proteção Pesada
         BaseRules.Profile ownBase = profiles.baseProfile(s, att.getActiveBaseId());
@@ -351,7 +368,7 @@ public class AttackService {
         if (att.getPaCurrent() < pa) {
             throw new InvalidCombatException("PA insuficiente: custa " + pa + " e restam " + att.getPaCurrent());
         }
-        if (s.getCurrentSp() < sp) {
+        if (traits.spendableSp(s) < sp) {
             throw new InvalidCombatException("SP insuficiente: custa " + sp + " e restam " + s.getCurrentSp());
         }
         fireCheck(e, s, a, calc, gun, calc.weapon() != null && extendedShot(s, a));
@@ -469,7 +486,7 @@ public class AttackService {
                 if (!master && !userId.equals(ownerUserId(gsh))) {
                     throw new AccessDeniedException("Apenas o Mestre ou o dono do aliado pode reagir por ele");
                 }
-                if (reaction == ReactionType.COUNTER && (ctx.has(g.getId(), STUNNED) || gsh.getCurrentSp() < 1)) {
+                if (reaction == ReactionType.COUNTER && (ctx.has(g.getId(), STUNNED) || traits.spendableSp(gsh) < 1)) {
                     throw new InvalidCombatException(ctx.has(g.getId(), STUNNED) ? "Atordoado não pode Contra-atacar"
                             : "Contra-ataque exige 1 SP");
                 }
@@ -511,7 +528,7 @@ public class AttackService {
         if (reaction == ReactionType.COUNTER && ctx.has(t.getTargetId(), STUNNED)) {
             throw new InvalidCombatException("Atordoado não pode Contra-atacar");
         }
-        if (reaction == ReactionType.COUNTER && ts0.getCurrentSp() < 1) {
+        if (reaction == ReactionType.COUNTER && traits.spendableSp(ts0) < 1) {
             throw new InvalidCombatException("Contra-ataque exige 1 SP");
         }
         t.setReaction(reaction);
@@ -569,7 +586,7 @@ public class AttackService {
         checkModules(e, n, att, s, targetIds.size());
         int sp = ModuleRules.chainSp(calc.spCost());
         if (sp > 0 && ctx.has(att.getId(), "EXAUSTO")) throw new InvalidCombatException("Exausto: sem técnicas");
-        if (s.getCurrentSp() < sp) throw new InvalidCombatException("SP insuficiente: custa " + sp + " e restam " + s.getCurrentSp());
+        if (traits.spendableSp(s) < sp) throw new InvalidCombatException("SP insuficiente: custa " + sp + " e restam " + s.getCurrentSp());
         a.setStatus(AttackStatus.CANCELLED);
         attacks.save(a);
         vital.applySp(e, att, s, -sp, VitalService.Ctx.of(userId, role, "Encadear: " + n.getSourceName()));
@@ -835,9 +852,11 @@ public class AttackService {
                                     + (weapon == null ? 0 : weapon.impact()), 0, atk.critical(),
                             VitalRules.activeHysteria(tp.getAdrenaline(), tp.getHysteria()) == Hysteria.WALL);
                     kp -= helmet(tsh, a.getRegion());
-                    if (kp > 0) vital.applyKp(e, tp, tsh, -kp, vctx);
+                    if (kp > 0) vital.applyKp(e, tp, tsh, -traitKp(e, tp, tsh, kp, a.getRegion()), vctx);
                     martial.fire(e, att, attSheet, "HIT", tp.getId(), moveArt);
+                    hitEvent(e, att, attSheet, tp, tsh, a, atk.total() - 10, vctx);
                     martial.fire(e, tp, tsh, "GOT_HIT", att.getId(), null);
+                    vital.traitEvent(e, TraitEvent.GOT_HIT, tp, tsh, att, attSheet, weapon == null ? "BLUNT" : weapon.damageType(), 0, VitalService.Ctx.of(null, ActorRole.MASTER, "Traço"));
                 }
                 t.setOutcome(AttackOutcome.HIT);
                 t.setMitigationPct(0);
@@ -869,7 +888,7 @@ public class AttackService {
                 t.setReaction(ReactionType.NONE);
             }
             if (t.getReaction() != ReactionType.NONE && !atk.fumble()) {
-                rmsg = reactionRoll(e, a, att, attSheet, reactionBoost(e, rp, rsh, rt, t.getReaction(), weapon, basicOf(a)), rp, rsh,
+                rmsg = reactionRoll(e, a, att, attSheet, reactionBoost(e, rp, rsh, att, attSheet, rt, t.getReaction(), weapon, basicOf(a)), rp, rsh,
                         t.getReaction(), group.size(), ctx, mu, counterCalc, userId, role);
                 t.setReactionRollId(rmsg.id());
                 if (rt != null) {
@@ -950,7 +969,7 @@ public class AttackService {
             }
             if (connects && ModuleRules.has(items, "Montinho")) {
                 int pile = Math.max(0, rolls.rollInternal(attSheet, "1d4", "Montinho: " + att.getName() + " → " + tp.getName(),
-                        userId, role).getTotal() + SheetRules.weightMod(attSheet.getWeightKg()));
+                        userId, role).getTotal() + traits.weightMod(attSheet));
                 if (mu.defender().hasArtNamed("Judô")) pile /= 2;
                 if (mu.defender().hasArtNamed("Entertainment Wrestling")) {
                     pile = Math.max(0, pile - Math.max(2, RollRules.modOrZero(tsh.getCon())));
@@ -962,7 +981,11 @@ public class AttackService {
             boolean grab = a.getBasicAttack() == BasicAttack.AGARRAO && a.getSourceType() == RollSourceType.BASIC_ATTACK;
             int dmg = connects && calc.dice() != null && !(grab && !a.isSqueeze())
                     ? AttackRules.damage(hitDamage, r.mitigationPct(), calejo) : 0;
-            dmg = afterProtection(e, dmg, a, weapon, tp, tsh);
+            boolean dodgeFailed = t.getReaction() == ReactionType.DODGE && r.outcome() == AttackOutcome.HIT
+                    && rmsg != null && !rmsg.fumble();
+            int failedBy = dodgeFailed ? atk.total() - rmsg.total() : 0;
+            dmg = afterProtection(e, dmg, a, weapon, tp, tsh,
+                    q -> dodgeFailed ? q.reaction(ReactionType.DODGE).margin(failedBy) : q);
             if (grab && r.outcome() == AttackOutcome.HIT) grabOn(e, att, attSheet, tp, tsh, a.getGrip());
             if (weapon != null && connects) weaponHit(e, a, weapon, gun, att, attSheet, tp, tsh, atk, vctx);
             if (r.outcome() == AttackOutcome.HIT) basicHit(e, a, att, attSheet, tp, tsh, tpBase, atk, vctx, userId, role);
@@ -1002,6 +1025,7 @@ public class AttackService {
                 } else {
                     vital.applyHp(e, tp, tsh, -dmg, vctx.withCritical(atk.critical()));
                 }
+                if (groin && !groinGuarded) groinStrike(e, tp, tsh, atk.critical(), vctx);
                 if (!groinGuarded && breath == ModuleRules.Breath.BOTH) {
                     int dice = diceTotal(atk);
                     log(e, tp.getId(), "Golpe no Fôlego: −" + dice + " SP em " + tp.getName());
@@ -1017,13 +1041,15 @@ public class AttackService {
                         - (rr != null && rr.absorb() ? 1 : 0) - (tpBase != null && tpBase.continuousAbsorb() ? 1 : 0);
                 kp -= helmet(tsh, a.getRegion());
                 woundsByType(e, weapon, t, r, rsh, tp, tsh, atk, vctx);
-                if (kp > 0) vital.applyKp(e, tp, tsh, -kp, vctx);
+                if (kp > 0) vital.applyKp(e, tp, tsh, -traitKp(e, tp, tsh, kp, a.getRegion()), vctx);
                 if (!groinGuarded && breath != ModuleRules.Breath.SP_ONLY && (permanentInjury(atk, calc)
                         || mutilates(e, items, atk, tp, tsh, userId, role))) {
                     vital.permanentInjury(e, tp, tsh, dmg, a.getRegion(), vctx);
                 }
                 martial.fire(e, att, attSheet, "HIT", tp.getId(), moveArt);
+                    hitEvent(e, att, attSheet, tp, tsh, a, atk.total() - (rmsg == null ? 10 : rmsg.total()), vctx);
                 martial.fire(e, tp, tsh, "GOT_HIT", att.getId(), null);
+                    vital.traitEvent(e, TraitEvent.GOT_HIT, tp, tsh, att, attSheet, weapon == null ? "BLUNT" : weapon.damageType(), 0, VitalService.Ctx.of(null, ActorRole.MASTER, "Traço"));
             }
             if (r.outcome() == AttackOutcome.HIT) {
                 if (fa.hasArtNamed("Sumo")) {
@@ -1062,6 +1088,20 @@ public class AttackService {
                 }
                 dmg += sequenceHit(e, a, items, applied, second, t, rmsg, rsh, weapon, breaksGuard, calejo, att, attSheet,
                         tp, tsh, vctx, userId, role);
+            }
+            if (r.outcome() == AttackOutcome.DEFENDED) {
+                vital.traitEvent(e, TraitEvent.DEFEND_SUCCESS, rp, rsh, att, attSheet, moveKey(a), 0, vctx);
+            } else if (r.outcome() == AttackOutcome.DODGED) {
+                vital.traitEvent(e, TraitEvent.DODGE_SUCCESS, rp, rsh, att, attSheet, moveKey(a), 0, vctx);
+            } else if (r.outcome() == AttackOutcome.COUNTERED) {
+                vital.traitEvent(e, TraitEvent.COUNTER_SUCCESS, rp, rsh, att, attSheet, moveKey(a), 0, vctx);
+            } else if (t.getReaction() == ReactionType.DODGE && r.outcome() == AttackOutcome.HIT && rmsg != null) {
+                vital.traitEvent(e, TraitEvent.DODGE_FAIL, rp, rsh, att, attSheet, moveKey(a),
+                        rmsg.total() - atk.total(), vctx); // margem = reação − ataque
+            }
+            if (r.outcome() == AttackOutcome.MISS || r.outcome() == AttackOutcome.DODGED
+                    || r.outcome() == AttackOutcome.COUNTERED) {
+                vital.traitEvent(e, TraitEvent.MISS, att, attSheet, tp, tsh, moveKey(a), 0, vctx);
             }
             switch (r.outcome()) {
                 case DEFENDED -> martial.fire(e, rp, rsh, "DEFEND_SUCCESS", att.getId(), null);
@@ -1225,6 +1265,11 @@ public class AttackService {
     /** Proteção vestida na região atingida (vale a maior), depois da reação e da Defesa; pode zerar o dano. */
     private int afterProtection(Encounter e, int dmg, PendingAttack a, WeaponCatalog.Def w, EncounterParticipant tp,
                                 CharacterSheet tsh) {
+        return afterProtection(e, dmg, a, w, tp, tsh, UnaryOperator.identity());
+    }
+
+    private int afterProtection(Encounter e, int dmg, PendingAttack a, WeaponCatalog.Def w, EncounterParticipant tp,
+                                CharacterSheet tsh, UnaryOperator<Query.QueryBuilder> reaction) {
         if (dmg <= 0) return dmg;
         String cover = EquipmentRules.coverage(a.getRegion());
         String type = w == null ? "BLUNT" : w.damageType();
@@ -1232,10 +1277,15 @@ public class AttackService {
         List<EquipmentCatalog.Def> worn = equipment.worn(tsh);
         int red = EquipmentRules.best(worn.stream()
                 .map(d -> EquipmentRules.reduction(d.protection(), d.cover(), cover, type, firearm)).toList());
-        if (red <= 0) return dmg;
         int left = Math.max(0, dmg - red);
-        log(e, tp.getId(), "Proteção de " + tp.getName() + " absorve " + (dmg - left) + " de dano");
-        return left;
+        if (left < dmg) log(e, tp.getId(), "Proteção de " + tp.getName() + " absorve " + (dmg - left) + " de dano");
+        int armored = left;
+        Contribution t = vital.traitQuery(e, Query.Kind.INCOMING_DAMAGE, tp, tsh, null, null,
+                q -> reaction.apply(q.damageType(type).raw(armored)
+                        .detail(w != null && w.shooter() ? "RANGED" : null)));
+        int out = Math.max(0, (int) ((armored - t.reduction()) * t.damageFactor()));
+        if (out != armored) log(e, tp.getId(), tp.getName() + ": dano " + armored + " → " + out + " (" + String.join("; ", t.notes()) + ")");
+        return out;
     }
 
     /** Capacete: −1 PQ na Têmpora e na Nuca; Capacete de Treino: −1 PQ na Têmpora; Capacete Fechado: −1 PQ na Têmpora, na Nuca e no Queixo (§50.3). */
@@ -1268,6 +1318,13 @@ public class AttackService {
                               EncounterParticipant tp, CharacterSheet tsh, RollMessage atk, VitalService.Ctx vctx) {
         if (w == null || !("SLASH".equals(w.damageType()) || "PIERCE".equals(w.damageType()))) return;
         if (t.getReaction() == ReactionType.DEFEND && r.mitigationPct() > 0 && defenderWeapon(rsh) != null) return;
+        Contribution tr = vital.traitQuery(e, Query.Kind.OPENS_WOUND, tp, tsh, null, null,
+                q -> q.damageType(w.damageType()).critical(atk.critical())
+                        .raw(atk.damageTotal() == null ? 0 : atk.damageTotal()));
+        if (tr.cancelled()) {
+            log(e, tp.getId(), tp.getName() + " não abre Ferida — " + String.join("; ", tr.notes()));
+            return;
+        }
         int n = w.firearm() && atk.critical() ? 2 : 1;
         log(e, tp.getId(), tp.getName() + " fica com " + n + " Ferida(s) aberta(s) (" + w.name() + ")");
         vital.openWounds(e, tp, tsh, n, vctx);
@@ -1391,7 +1448,7 @@ public class AttackService {
             }
             case ENCONTRAO -> {
                 EffectRules.Effect fx = EffectRules.of("Derrubar").orElseThrow();
-                int nd = atk.total() + SheetRules.weightMod(attSheet.getWeightKg());
+                int nd = atk.total() + traits.weightMod(attSheet);
                 if (!resists(e, tp, tsh, fx, "Derrubar", nd, tpBase, userId, role)) {
                     AssemblyItem it = new AssemblyItem();
                     it.setModule(b.label);
@@ -1531,7 +1588,7 @@ public class AttackService {
         log(e, tp.getId(), tp.getName() + " cai " + (spike ? "cravado" : "arremessado") + ": " + d + " de dano"
                 + (kp > 0 ? " e −" + kp + " PQ" : "") + (dice == null ? " (chão macio)" : ""));
         if (d > 0) vital.applyHp(e, tp, tsh, -d, vctx.withCritical(false));
-        if (kp > 0) vital.applyKp(e, tp, tsh, -kp, vctx);
+        if (kp > 0) vital.applyKp(e, tp, tsh, -traitKp(e, tp, tsh, kp, null), vctx);
     }
 
     /**
@@ -1551,7 +1608,7 @@ public class AttackService {
         int raw = second.damageTotal() == null ? 0 : second.damageTotal() / 2;
         if (hit && ModuleRules.has(items, "Montinho")) {
             int pile = Math.max(0, rolls.rollInternal(attSheet, "1d4", "Montinho (Sequência): " + att.getName() + " → " + tp.getName(),
-                    userId, role).getTotal() + SheetRules.weightMod(attSheet.getWeightKg())) / 2;
+                    userId, role).getTotal() + traits.weightMod(attSheet)) / 2;
             raw += pile;
         }
         int d = hit ? AttackRules.damage(raw, r2.mitigationPct(), calejo) : 0;
@@ -1701,7 +1758,10 @@ public class AttackService {
                 tp.setPaLossNext(tp.getPaLossNext() + pa);
                 log(e, tp.getId(), tp.getName() + " perde " + pa + " PA no próximo turno (" + label + ")");
             }
-            case WOUND, DEEPEN_WOUND -> vital.openWounds(e, tp, tsh, 1, vctx);
+            case WOUND, DEEPEN_WOUND -> {
+                vital.openWounds(e, tp, tsh, 1, vctx);
+                vital.traitEvent(e, TraitEvent.WOUND_OPENED, src, srcSheet, tp, tsh, null, 0, vctx);
+            }
             case CRUSH -> { // prensado contra a superfície: Impacto 1d4+3 e +1 PQ
                 int d = rolls.rollInternal(srcSheet, ModuleRules.CRUSH_DAMAGE, "Esmagar: " + src.getName() + " → "
                         + tp.getName(), userId, role).getTotal() + ModuleRules.CRUSH_FLAT;
@@ -1764,7 +1824,7 @@ public class AttackService {
             hit.add(new RollPart("HIT", "Resiliência (base: " + db.name() + ")", db.resilience(), null, false));
         }
         if (EffectRules.ROOTED.contains(label) && martial.fighter(tp, tsh).hasArtNamed("Sumo")) {
-            int wm = Math.max(0, SheetRules.weightMod(tsh.getWeightKg()));
+            int wm = Math.max(0, traits.weightMod(tsh));
             if (wm > 0) hit.add(new RollPart("HIT", "Preso ao Solo +" + wm, wm, null, false));
         }
         if ("Wrestling".equalsIgnoreCase(moveArt) && tsh.getCurrentSp() < tsh.getSpMax() / 2) {
@@ -1779,6 +1839,10 @@ public class AttackService {
             extraAdv--;
             hit.add(new RollPart("HIT", "Finisher (desvantagem)", 0, null, false));
         }
+        Contribution t = vital.traitQuery(e, Query.Kind.RESIST_EFFECT, tp, tsh, null, null,
+                q -> q.detail(label).attribute(attr));
+        hit.addAll(t.parts("HIT"));
+        extraAdv += t.advantage();
         rc = new Calc(rc.type(), rc.sourceId(), rc.name(), rc.variation(), rc.basic(), rc.spCost(), rc.critMargin(),
                 rc.advantage(), hit, rc.dice(), rc.damage());
         RollMessage res = rolls.rollCalc(tsh, e.getCampaignId(), rc, vital.conditionAdvantage(tp, tsh, attr) + extraAdv,
@@ -1919,7 +1983,7 @@ public class AttackService {
             // Arma de uma mão: sem bônus de guarda; lado não dominante sofre −1 no acerto (Duas Mãos: nenhum modificador)
             InventoryItem wi = weaponItem(s, a, c);
             boolean twoHands = c.weapon().forcesTwoHands() || (wi != null && wi.isTwoHanded() && c.weapon().variable());
-            if (!twoHands && s.getDominance() != Dominance.AMBIDEXTROUS) {
+            if (!twoHands && !traits.ambidextrous(s)) {
                 List<InventoryItem> handWeapons = RollProfileService.inHand(s).stream()
                         .filter(i -> weapons.find(i.getWeaponKey()).map(w -> !w.augment()).orElse(false)).toList();
                 boolean secondHand = handWeapons.size() > 1 && wi != null && handWeapons.get(1).getId().equals(wi.getId());
@@ -1929,7 +1993,7 @@ public class AttackService {
             }
         } else if (side != null && (tech != null || (basic && MartialRules.oneSided(a.getBasicAttack())))) {
             Guard g = MartialRules.effectiveGuard(att.getGuard(), downed);
-            int gh = MartialRules.guardHit(g, side, s.getDominance() == Dominance.AMBIDEXTROUS);
+            int gh = MartialRules.guardHit(g, side, traits.ambidextrous(s));
             if (gh != 0) hit.add(new RollPart("HIT", gh > 0 ? "Guarda: frente +1" : "Guarda invertida: trás −1", gh, null, false));
             if (MartialRules.guardBackDamage(g, side)) {
                 int face = DICE.nextInt(2) + 1;
@@ -1962,7 +2026,7 @@ public class AttackService {
         Guard gd = MartialRules.effectiveGuard(tp.getGuard(), knocked(ctx, tp));
         return MartialRules.incomum(MartialRules.leadFoot(tsh.getDominance(), tp.getGuard()),
                 MartialRules.leadFoot(attSheet.getDominance(), att.getGuard()), gd, ga,
-                attSheet.getDominance() == Dominance.AMBIDEXTROUS, martial.read(attSheet, tp, tsh) > 0);
+                traits.ambidextrous(attSheet), martial.read(attSheet, tp, tsh) > 0);
     }
 
     private RollMessage reactionRoll(Encounter e, PendingAttack a, EncounterParticipant att, CharacterSheet attSheet, Boost boost,
@@ -2017,7 +2081,7 @@ public class AttackService {
         if (ctx.has(tp.getId(), STUNNED) || ctx.has(tp.getId(), PARALYZED)) adv--;
         if (defend && ctx.has(tp.getId(), VitalService.POISONED)) adv--;   // Envenenado: CON
         if (!defend && ctx.has(tp.getId(), VitalService.FREEZING)) adv--;  // Congelando: DES
-        if (reaction == ReactionType.DODGE && SheetRules.overloaded(tsh)) adv--; // Sobrecarregado: Esquiva
+        if (reaction == ReactionType.DODGE && traits.overloaded(tsh)) adv--; // Sobrecarregado: Esquiva
         if (mu.inter().label() != null) hit.add(new RollPart("HIT", mu.inter().label(), 0, null, false));
         if (mu.inter().result() == -1) adv++;
         hit.addAll(boost.parts());
@@ -2076,13 +2140,19 @@ public class AttackService {
         if (sp > 0 && ctx.has(tp.getId(), "EXAUSTO")) {
             throw new InvalidCombatException("Exausto: sem técnicas nem ações com custo de SP");
         }
-        if (tsh.getCurrentSp() < sp) {
+        if (traits.spendableSp(tsh) < sp) {
             throw new InvalidCombatException("SP insuficiente: custa " + sp + " e restam " + tsh.getCurrentSp());
         }
         vital.applySp(e, tp, tsh, -sp, VitalService.Ctx.of(userId, role, "Contra-ataque tardio"));
         RollMessage original = rolls.message(a.getAttackRollId());
         boolean lateSmoke = ctx.has(tp.getId(), "NA_FUMACA") || ctx.has(att.getId(), "NA_FUMACA");
         int lateAdv = (ctx.has(tp.getId(), "DISSOCIADO") ? -1 : 0) + (lateSmoke ? -1 : 0);
+        Contribution late = vital.traitQuery(e, Query.Kind.REACTION, tp, tsh, att, attSheet,
+                q -> q.reaction(ReactionType.COUNTER));
+        List<RollPart> lateHit = new ArrayList<>(calc.hit());
+        lateHit.addAll(late.parts("HIT"));
+        calc = calc.with(calc.spCost(), calc.critMargin(), calc.advantage(), lateHit, calc.damage());
+        lateAdv += late.advantage();
         RollMessage msg = rolls.rollCalc(tsh, e.getCampaignId(), calc, lateAdv,
                 "Contra-ataque tardio: " + tp.getName() + " → " + att.getName(), userId, role);
         t.setLateCounterRollId(msg.id());
@@ -2148,7 +2218,7 @@ public class AttackService {
         ReactionType type = strike ? ReactionType.COUNTER : TechniqueRules.reaction(rt.items()).type();
         if (ctx.has(targetId, VitalService.EXHAUSTED)) return "Exausto: sem técnicas";
         if (type == ReactionType.COUNTER && ctx.has(targetId, STUNNED)) return "Atordoado: sem Contra-ataque";
-        if (sheet.getCurrentSp() < rt.spCost()) return "SP insuficiente (" + sheet.getCurrentSp() + "/" + rt.spCost() + ")";
+        if (traits.spendableSp(sheet) < rt.spCost()) return "SP insuficiente (" + sheet.getCurrentSp() + "/" + rt.spCost() + ")";
         return null;
     }
 
@@ -2215,6 +2285,7 @@ public class AttackService {
 
     /** Reforço da técnica (Esboço: desvantagem), Reforço e Leitura da Preparação ativa (Leitura é consumida). */
     private Boost reactionBoost(Encounter e, EncounterParticipant rp, CharacterSheet rsh,
+                                EncounterParticipant att, CharacterSheet attSheet,
                                 RollProfileService.CoreTechnique rt, ReactionType reaction, WeaponCatalog.Def attackerWeapon,
                                 BasicAttack basic) {
         List<RollPart> parts = new ArrayList<>();
@@ -2256,6 +2327,11 @@ public class AttackService {
                 log(e, rp.getId(), rp.getName() + " lê o golpe (Leitura): vantagem na reação");
             }
         }
+        Encounter e0 = e;
+        Contribution t = vital.traitQuery(e0, Query.Kind.REACTION, rp, rsh, att, attSheet,
+                q -> q.reaction(reaction).basic(basic));
+        parts.addAll(t.parts("HIT"));
+        adv += t.advantage();
         return parts.isEmpty() && adv == 0 ? Boost.NONE : new Boost(parts, adv);
     }
 
@@ -2370,6 +2446,65 @@ public class AttackService {
         return martial.attackType(martial.fighter(att, attSheet), t);
     }
 
+    /** Só passa opção que um traço do atacante oferece agora; o uso limitado é gasto na declaração. */
+    private String traitOptions(Encounter e, EncounterParticipant att, CharacterSheet s, List<String> chosen) {
+        if (chosen == null || chosen.isEmpty()) return null;
+        ActionCtx ctx = ActionCtx.of(vital.actor(att, s), true, true, e.getRound());
+        for (String option : new java.util.LinkedHashSet<>(chosen)) {
+            String[] parts = option.split("[.:]");
+            TraitAction found = traits.actions(ctx, parts[0]).stream()
+                    .filter(x -> x.kind() == TraitAction.Kind.ATTACK_OPTION && x.available()
+                            && x.id().substring(x.id().indexOf('/') + 1).equals(parts[1]))
+                    .findFirst().orElseThrow(() -> new InvalidCombatException("Opção de ataque indisponível: " + option));
+            if (parts.length > 2 && !validChoice(found, parts[2])) {
+                throw new InvalidCombatException("Escolha inválida: " + option);
+            }
+            traits.spendUse(ctx, parts[0], found);
+        }
+        return String.join(",", new java.util.LinkedHashSet<>(chosen));
+    }
+
+    private static boolean validChoice(TraitAction a, String value) {
+        if (a.options().stream().anyMatch(o -> o.id().equals(value))) return true;
+        return a.options().isEmpty() && value.matches("\\d{1,4}") && Integer.parseInt(value) <= a.maxQuantity();
+    }
+
+    /** Ataque Localizado nos Genitais: −5 SP; Vontade ND 14 (crítico falha sozinho); na falha, Vulnerável. */
+    private void groinStrike(Encounter e, EncounterParticipant tp, CharacterSheet tsh, boolean critical, VitalService.Ctx c) {
+        vital.applySp(e, tp, tsh, -5, c);
+        Contribution t = vital.traitQuery(e, Query.Kind.RESIST_EFFECT, tp, tsh, null, null, q -> q.detail("Genitais"));
+        if (t.cancelled()) {
+            log(e, tp.getId(), tp.getName() + " ignora a dor nos Genitais — " + String.join("; ", t.notes()));
+            return;
+        }
+        if (critical || !vital.willTest(e, tp, tsh, 14, "Genitais", c)) {
+            vital.addCondition(e, tp, "VULNERAVEL", ConditionExpiry.END_OF_TARGET_TURN, null, "Genitais");
+        }
+    }
+
+    /** Atributo do acerto, pelo rótulo da parcela que o perfil monta. */
+    private static Attribute hitAttribute(Calc c) {
+        if (c.hit().stream().anyMatch(x -> x.source().startsWith("DES"))) return Attribute.DEX;
+        return c.hit().stream().anyMatch(x -> x.source().startsWith("FOR")) ? Attribute.STR : null;
+    }
+
+    /** Perda de PQ depois dos traços (nunca abaixo de 1). */
+    private int traitKp(Encounter e, EncounterParticipant tp, CharacterSheet tsh, int kp, String region) {
+        Contribution t = vital.traitQuery(e, Query.Kind.INCOMING_DAMAGE, tp, tsh, null, null,
+                q -> q.detail("PQ:" + VitalRules.normalizeRegion(region)).raw(kp));
+        return Math.max(1, kp - t.reduction());
+    }
+
+    /** Identifica o golpe para os traços: id da técnica ou o ataque básico. */
+    private static String moveKey(PendingAttack a) {
+        return a.getSourceType() == RollSourceType.TECHNIQUE ? String.valueOf(a.getSourceId()) : String.valueOf(a.getBasicAttack());
+    }
+
+    private void hitEvent(Encounter e, EncounterParticipant att, CharacterSheet attSheet, EncounterParticipant tp,
+                          CharacterSheet tsh, PendingAttack a, int margin, VitalService.Ctx c) {
+        vital.traitEvent(e, TraitEvent.HIT, att, attSheet, tp, tsh, moveKey(a), margin, c);
+    }
+
     private Calc calcFor(CharacterSheet s, PendingAttack a, boolean downed, EncounterParticipant att, CharacterSheet attSheet) {
         var o = new RollProfileService.Opts(martial.validBase(attSheet, att.getActiveBaseId()), downed, a.getRegion(),
                 a.getRegionPenalty(), attackTypeOf(a, att, attSheet));
@@ -2380,7 +2515,37 @@ public class AttackService {
             c = a.getBasicAttack() == BasicAttack.ARMA ? profiles.weaponOf(s, a.getSourceId(), a.getVariation(), o)
                     : profiles.basic(s, a.getBasicAttack(), o);
         }
-        return withAdrenaline(c, att, attSheet);
+        return withTraits(withAdrenaline(c, att, attSheet), a, att, attSheet);
+    }
+
+    /** Traços no acerto, no dano e no custo de SP do ataque. */
+    private Calc withTraits(Calc c, PendingAttack a, EncounterParticipant att, CharacterSheet s) {
+        Encounter e = encounters.findById(att.getEncounterId()).orElse(null);
+        if (e == null) return c;
+        EncounterParticipant first = a.getId() == null ? null : targets.findByAttackIdIn(List.of(a.getId())).stream()
+                .findFirst().flatMap(t -> participants.findById(t.getTargetId())).orElse(null);
+        CharacterSheet fs = first == null ? null : sheets.findById(first.getSheetId()).orElse(null);
+        UnaryOperator<Query.QueryBuilder> info = q -> q.technique(c.type() == RollSourceType.TECHNIQUE)
+                .basic(c.basic()).sourceId(c.sourceId()).attribute(hitAttribute(c)).preview(a.getId() == null)
+                .armed(c.weapon() != null)
+                .options(a.getTraitOptions() == null ? List.of() : List.of(a.getTraitOptions().split(",")));
+        Contribution toHit = vital.traitQuery(e, Query.Kind.ATTACK_HIT, att, s, first, fs, info);
+        Contribution toDamage = vital.traitQuery(e, Query.Kind.ATTACK_DAMAGE, att, s, first, fs, info);
+        Contribution cost = vital.traitQuery(e, Query.Kind.SP_COST, att, s, first, fs, info);
+        List<RollPart> hit = new ArrayList<>(c.hit());
+        hit.addAll(toHit.parts("HIT"));
+        List<RollPart> damage = new ArrayList<>(c.damage());
+        damage.addAll(toDamage.parts("DAMAGE"));
+        // desconto de traço não zera o golpe
+        int sp = c.spCost() > 0 ? Math.max(cost.spDelta() < 0 ? 1 : 0, c.spCost() + cost.spDelta()) : c.spCost();
+        Calc out = c.with(sp, c.critMargin(), c.advantage() + toHit.advantage(), hit, damage);
+        if (out.dice() == null) return out;
+        RollRules.Dice dice = toDamage.flags().contains("DIE_UP") && a.getBasicAttack() != BasicAttack.ARMA
+                ? RollRules.stepUp(out.dice()) : out.dice();
+        int factor = toDamage.diceFactor();
+        if (factor > 1) dice = new RollRules.Dice(dice.count() * factor, dice.sides(), dice.plus());
+        for (RollRules.Dice extra : toDamage.dice()) dice = dice.with(extra);
+        return dice.equals(out.dice()) ? out : out.withDice(dice);
     }
 
     /** Parcelas nomeadas de Adrenalina/Histeria/Dissociação no Calc (F6c). */
@@ -2398,7 +2563,8 @@ public class AttackService {
         if (h == Hysteria.LIGHTNING) hit.add(new RollPart("HIT", "Relâmpago", 2, null, false));
         if (tier != VitalRules.Tier.NONE) hit.add(new RollPart("HIT", "Adrenalina: Fluxo −1 SP", 0, null, false));
         if (dissociated) hit.add(new RollPart("HIT", "Dissociação: SP ×2, −1 vantagem", 0, null, false));
-        int sp = VitalRules.adjustSp(c.spCost(), tier, dissociated); // único ponto de ajuste de SP (técnica e básico)
+        int sp = VitalRules.adjustSp(c.spCost(), tier, dissociated,
+                c.type() == RollSourceType.TECHNIQUE ? traits.mods(s).techniqueSpDiscount() : 0); // único ponto de ajuste de SP (técnica e básico)
         return c.with(sp, VitalRules.critMargin(tier), c.advantage(), hit, damage);
     }
 

@@ -38,7 +38,14 @@ public record CreateAttackRequest(
         /** Explosivos: alvos no resto do raio, recebem metade do dano sem reagir (§50.1); só com arma de área */
         @Size(max = 20) List<@NotNull UUID> splashTargetIds,
         /** Como foi o ataque (texto livre); vai para o histórico de rolagens */
-        @Size(max = 300) @Pattern(regexp = "^[^<>]*$") String details) {
+        @Size(max = 300) @Pattern(regexp = "^[^<>]*$") String details,
+        /** Opções de ataque de traço: CHAVE.ID ou CHAVE.ID:quantidade */
+        @jakarta.validation.constraints.Size(max = 10) List<@jakarta.validation.constraints.Pattern(
+                regexp = "^[A-Z0-9_]+\\.[A-Z0-9_]+(:[A-Z0-9_]{1,20})?$") String> traitOptions) {
+
+    public CreateAttackRequest(UUID attackerId, RollSourceType sourceType, UUID sourceId, String variation, BasicAttack basicAttack, AttackActionKind actionKind, List<@NotNull UUID> targetIds, String region, Integer regionPenalty, StrikeSide strikeSide, com.tatakai.manager.combat.service.rules.GrappleRules.Grip grip, Boolean squeeze, Double runMeters, Boolean surface, Double distanceM, List<@NotNull UUID> splashTargetIds, String details) {
+        this(attackerId, sourceType, sourceId, variation, basicAttack, actionKind, targetIds, region, regionPenalty, strikeSide, grip, squeeze, runMeters, surface, distanceM, splashTargetIds, details, null);
+    }
 
     public CreateAttackRequest(UUID attackerId, RollSourceType sourceType, UUID sourceId, String variation,
                                BasicAttack basicAttack, AttackActionKind actionKind, List<UUID> targetIds,

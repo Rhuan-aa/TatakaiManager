@@ -49,6 +49,10 @@ public final class ChangeSummary {
             case ADD_INJURY -> "Adicionar ferimento" + (c.injury() == null ? "" : ": " + c.injury().region());
             case TREAT_INJURY -> "Tratar ferimento";
             case REMOVE_INJURY -> "Remover ferimento";
+            case SET_PRESSURE -> "Definir Pressão: " + nz(v);
+            case END_BOMB_ENTRY -> "Encerrar Ciclo ou efeito de bomba";
+            case RESOLVE_BOMB_PENDING -> "Resolver escolha de bomba: " + c.field();
+            case ADJUST_LIMITER -> "Limitador " + ATTR.getOrDefault(String.valueOf(c.field()), RES.getOrDefault(String.valueOf(c.field()), "?")) + " " + signed(v);
             case SET_MISSING_PART -> (Boolean.TRUE.equals(c.missing()) ? "Marcar parte perdida: " : "Restaurar parte: ") + c.bodyPart();
         };
     }

@@ -61,6 +61,10 @@ public class PendingAttack {
     @Column(length = 300)
     private String details;
 
+    /** Opções de ataque de traço escolhidas, separadas por vírgula. */
+    @Column(name = "trait_options", length = 500)
+    private String traitOptions;
+
     @Column(name = "region_penalty", nullable = false)
     private int regionPenalty;
 

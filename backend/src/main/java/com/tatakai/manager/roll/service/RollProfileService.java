@@ -1,5 +1,10 @@
 package com.tatakai.manager.roll.service;
 
+import java.util.Set;
+import com.tatakai.manager.trait.plugin.Actor;
+import com.tatakai.manager.trait.plugin.Contribution;
+import com.tatakai.manager.trait.plugin.Query;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.catalog.entity.ArtBase;
 import com.tatakai.manager.catalog.entity.ArtTechnique;
 import com.tatakai.manager.catalog.entity.AssemblyItem;
@@ -92,12 +97,14 @@ public class RollProfileService {
     public static final int BASIC_SP_COST = 1;
 
     /** Catálogo estático de armas (só leitura do classpath). */
+    private final TraitRegistry traits;
     private final WeaponCatalog weapons = new WeaponCatalog();
     private final CharacterTechniqueRepository techniqueRepository;
     private final MartialArtRepository martialArtRepository;
 
     public RollProfileService(CharacterTechniqueRepository techniqueRepository,
-                              MartialArtRepository martialArtRepository) {
+                              MartialArtRepository martialArtRepository, TraitRegistry traits) {
+        this.traits = traits;
         this.techniqueRepository = techniqueRepository;
         this.martialArtRepository = martialArtRepository;
     }
@@ -153,7 +160,13 @@ public class RollProfileService {
             }
             case ATTRIBUTE_TEST -> {
                 if (req.attribute() == null) throw new InvalidRollException("Informe o atributo");
-                yield attribute(sheet, req.attribute());
+                Calc test = attribute(sheet, req.attribute());
+                // fora de combate: sem participante nem auras
+                Contribution t = traits.modify(Query.of(Query.Kind.ATTRIBUTE_TEST, new Actor(null, sheet, Set.of()), null)
+                        .attribute(req.attribute()).build(), List.of());
+                List<RollPart> hit = new ArrayList<>(test.hit());
+                hit.addAll(t.parts("HIT"));
+                yield test.with(test.spCost(), test.critMargin(), test.advantage() + t.advantage(), hit, test.damage());
             }
             case CUSTOM -> throw new InvalidRollException("Tipo de rolagem inválido para teste");
         };
@@ -192,7 +205,7 @@ public class RollProfileService {
         WeaponCatalog.Def weapon = armed == null ? null : weapons.find(armed.getWeaponKey()).orElse(null);
 
         ModuleRules.AltAttribute alt = ModuleRules.altAttribute(items);
-        int weight = SheetRules.weightMod(sheet.getWeightKg());
+        int weight = traits.weightMod(sheet);
         List<RollPart> hit = new ArrayList<>(alt != null && alt.test() && alt.attribute() != Attribute.DEX
                 ? List.of(part("HIT", label(alt.attribute()) + " (Atributo Alternativo)",
                         o.attackerDowned() ? SheetRules.half(RollRules.modOrZero(sheet.getAttribute(alt.attribute())))
@@ -361,7 +374,7 @@ public class RollProfileService {
         List<RollPart> damage = new ArrayList<>();
         if (!b.noStrength()) damage.add(part("DAMAGE", "FOR", RollRules.modOrZero(sheet.getStr())));
         if (b.flatDamage != 0) damage.add(part("DAMAGE", b.label, b.flatDamage));
-        if (b == BasicAttack.PISAO) damage.add(part("DAMAGE", "Peso", SheetRules.weightMod(sheet.getWeightKg())));
+        if (b == BasicAttack.PISAO) damage.add(part("DAMAGE", "Peso", traits.weightMod(sheet)));
         if (b == BasicAttack.SOCO) damage.addAll(augment(sheet)); // soqueira/tufa endurecem o punho
         damage.addAll(baseDamage(base, o));
         int e = b.noStrength() ? 0 : RollRules.strengthExtra(sheet.getStr(), false);
@@ -375,7 +388,7 @@ public class RollProfileService {
         hit.add(part("HIT", label(a), RollRules.modOrZero(sheet.getAttribute(a))));
         FatigueBand track = switch (a) {
             case STR, DEX, CON -> physical(sheet);
-            case INT, CHA, MEN -> SheetRules.fatigueBand(sheet.getMentalFatigue());
+            case INT, CHA, MEN -> SheetRules.fatigueBand(traits.fatiguePoints(sheet, true));
             case TAL -> FatigueBand.RESTED;
         };
         boolean mental = a == Attribute.INT || a == Attribute.CHA || a == Attribute.MEN;
@@ -485,7 +498,7 @@ public class RollProfileService {
             if (w.small()) hit.add(part("HIT", "Arremesso (Pequena)", -1));
             else adv--;
         }
-        if (w.heavyStr() != null && sheet.getStr() < w.heavyStr()) {
+        if (w.heavyStr() != null && sheet.getStr() < w.heavyStr() && !traits.mods(sheet).ignoresHeavy()) {
             adv--;
             hit.add(part("HIT", "Pesada: Força " + w.heavyStr() + " (desvantagem)", 0));
         }
@@ -616,8 +629,8 @@ public class RollProfileService {
         return (int) bonuses.stream().filter(b::equals).count();
     }
 
-    private static FatigueBand physical(CharacterSheet s) {
-        return SheetRules.fatigueBand(s.getPhysicalFatigue());
+    private FatigueBand physical(CharacterSheet s) {
+        return SheetRules.fatigueBand(traits.fatiguePoints(s, false));
     }
 
     private static List<RollPart> attackHit(CharacterSheet s, Opts o) {

@@ -205,3 +205,8 @@ export async function moveItem(sheetId, itemId, { location, containerId = null, 
   const { data } = await client.patch(`/character-sheets/${sheetId}/inventory/${itemId}/location`, { location, containerId, swapWithId });
   return data;
 }
+
+export async function runTraitAction(sheetId, characterTraitId, body) {
+  const { data } = await client.post(`/character-sheets/${sheetId}/traits/${characterTraitId}/use`, body);
+  return data;
+}

@@ -34,7 +34,7 @@ class RollProfileServiceTest {
     @Test
     @DisplayName("Ataques básicos desarmados (inclusive Empurrão/Agarrão) custam 1 SP no perfil")
     void basicosDesarmadosCustamUmSp() {
-        var service = new RollProfileService(techniqueRepository, martialArtRepository);
+        var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         CharacterSheet sheet = sheet();
         for (BasicAttack b : BasicAttack.values()) {
             if (!b.unarmed()) continue;
@@ -47,7 +47,7 @@ class RollProfileServiceTest {
     @Test
     @DisplayName("Ataque com arma custa 1 SP")
     void armaCustaUmSp() {
-        var service = new RollProfileService(techniqueRepository, martialArtRepository);
+        var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         CharacterSheet sheet = sheet();
         InventoryItem garrafa = InventoryItem.builder().id(UUID.randomUUID()).sheet(sheet).name("Garrafa")
                 .quantity(1).weaponKey("GARRAFA").location(ItemLocation.HAND).build();

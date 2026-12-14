@@ -1,5 +1,7 @@
 package com.tatakai.manager.build.service;
 
+import com.tatakai.manager.trait.service.TraitRegistry;
+import com.tatakai.manager.trait.plugin.TraitEvent;
 import com.tatakai.manager.sheet.dto.response.SheetUpdateMessage.SheetEvent;
 import com.tatakai.manager.build.service.rules.BuildRules.AttributeLayer;
 
@@ -60,6 +62,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -88,6 +91,7 @@ public class CharacterBuildService {
     private final SheetActivityLogService activityLog;
     private final ApplicationEventPublisher events;
     private final CharacterSheetService sheetService;
+    private final TraitRegistry traits;
 
     // ponytail: CharacterSheetService entra no fim do construtor só para o toResponseFor do submit (sem ciclo).
     public CharacterBuildService(CharacterBuildRepository buildRepository,
@@ -98,7 +102,8 @@ public class CharacterBuildService {
                                  RollService rollService,
                                  SheetActivityLogService activityLog,
                                  ApplicationEventPublisher events,
-                                 CharacterSheetService sheetService) {
+                                 CharacterSheetService sheetService, TraitRegistry traits) {
+        this.traits = traits;
         this.buildRepository = buildRepository;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
@@ -192,6 +197,7 @@ public class CharacterBuildService {
         s.setBodyType(req.bodyType());
         s.setDominance(req.dominance());
         s.setHeightM(req.heightM());
+        c.state().setManualWeightKg(req.weightKg());
         if (req.weightKg() != null) {
             s.setWeightKg(req.weightKg());
         } else {
@@ -311,11 +317,18 @@ public class CharacterBuildService {
             return finish(c, "SET_TRAIT_TABLE", req.rarity().name());
         }
         int size = tableDie(req.rarity()).equals("1d10") ? 10 : 20;
-        if (ids.size() != size || new HashSet<>(ids).size() != size) {
-            throw new InvalidBuildStepException("A tabela precisa de exatamente " + size + " traços diferentes");
-        }
         Map<UUID, TraitDefinition> byId = pool(c.campaignId()).stream()
                 .collect(Collectors.toMap(TraitDefinition::getId, t -> t, (a, b) -> a));
+        Set<UUID> ofRarity = byId.values().stream().filter(t -> t.getRarity() == req.rarity())
+                .map(TraitDefinition::getId).collect(Collectors.toSet());
+        // com menos traços que o dado a tabela repete, mas precisa conter todos eles
+        boolean repeats = !ofRarity.isEmpty() && ofRarity.size() < size;
+        if (ids.size() != size || (!repeats && new HashSet<>(ids).size() != size)) {
+            throw new InvalidBuildStepException("A tabela precisa de exatamente " + size + " traços diferentes");
+        }
+        if (repeats && !new HashSet<>(ids).containsAll(ofRarity)) {
+            throw new InvalidBuildStepException("A tabela precisa conter todos os traços da raridade");
+        }
         for (UUID id : ids) {
             TraitDefinition t = byId.get(id);
             if (t == null || t.getRarity() != req.rarity()) {
@@ -624,6 +637,11 @@ public class CharacterBuildService {
                 && st.isFreePointsConfirmed())) {
             throw new InvalidBuildStepException("Há passos não confirmados");
         }
+        for (TraitSlot s : st.getTraitSlots()) {
+            if (s.getTraitId() != null && catalog.findTrait(s.getTraitId()).isEmpty()) {
+                throw new InvalidBuildStepException("O traço " + s.getTraitName() + " não existe mais no catálogo");
+            }
+        }
         Gains g = gains(st);
         long wantedTraits = st.getTraitSlots().size();
         if (g.traits().size() != wantedTraits || g.clans().size() != st.getClanIds().size()) {
@@ -635,6 +653,9 @@ public class CharacterBuildService {
         CharacterSheet s = c.sheet();
         for (Attribute a : Attribute.values()) {
             s.setAttribute(a, layers.get(a).finalValue());
+        }
+        if (c.state().getManualWeightKg() == null) { // peso inicial pela fórmula, com a CON bruta final (já limitado pelo tipo corporal)
+            s.setWeightKg(Math.round(SheetRules.initialWeight(s.getHeightM(), s.getBodyType(), s.getCon()) * 10) / 10.0);
         }
         BuildRules.ResourceMaxes res = BuildRules.resources(layers.get(Attribute.CON).finalValue(), g.all());
         s.setHpMax(res.hpMax());
@@ -649,7 +670,7 @@ public class CharacterBuildService {
         s.getTraits().removeIf(t -> t.getAcquiredIn() == TraitAcquisition.INITIAL_BUILD);
         s.getClans().clear();
         for (TraitDefinition t : g.traits()) {
-            s.getTraits().add(CharacterTrait.builder().sheet(s).traitId(t.getId()).traitVersion(t.getVersion())
+            s.getTraits().add(CharacterTrait.builder().sheet(s).traitKey(t.getKey()).traitId(t.getId()).traitVersion(t.getVersion())
                     .name(t.getName()).rarity(t.getRarity()).category(t.getCategory())
                     .description(t.getDescription()).buildGains(t.getBuildGains())
                     .acquiredIn(TraitAcquisition.INITIAL_BUILD).gainsApplied(true).build());
@@ -658,6 +679,7 @@ public class CharacterBuildService {
             s.getClans().add(CharacterClan.builder().sheet(s).clanId(cl.getId()).clanVersion(cl.getVersion())
                     .name(cl.getName()).buildGains(cl.getBuildGains()).build());
         }
+        traits.sheetEvent(TraitEvent.BUILD_SUBMITTED, s, 0, null, layers.get(Attribute.STR).traitFlat());
         BuildStatus before = s.getBuildStatus();
         s.setBuildStatus(BuildStatus.PENDING_APPROVAL);
         CharacterSheet saved = sheetRepository.save(s);
@@ -736,7 +758,17 @@ public class CharacterBuildService {
         };
     }
 
-    /** Resolve o slot pela tabela do jogador (se houver) ou pelo catálogo; sem traço, repetido ou Lendário 20 sem tabela, fica pendente. */
+    private static String rarityPlural(TraitRarity r) {
+        return switch (r) {
+            case COMMON -> "Comuns";
+            case RARE -> "Raros";
+            case EPIC -> "Épicos";
+            case LEGENDARY -> "Lendários";
+            case DIVINE -> "Divinos";
+        };
+    }
+
+    /** Resolve o slot pela tabela do jogador (se houver) ou pelo catálogo; sem traço ou repetido, fica pendente. */
     private void resolveByTable(TraitSlot slot, List<TraitDefinition> cat, Set<UUID> used,
                                 Map<TraitRarity, List<UUID>> tables) {
         slot.setTraitId(null);
@@ -749,16 +781,24 @@ public class CharacterBuildService {
             UUID id = roll != null && roll >= 1 && roll <= table.size() ? table.get(roll - 1) : null;
             match = cat.stream().filter(t -> t.getId().equals(id)).findFirst();
         } else {
-            match = cat.stream()
-                    .filter(t -> t.getRarity() == slot.getRarity() && roll != null && roll.equals(t.getRollNumber()))
-                    .findFirst();
+            List<TraitDefinition> numbered = cat.stream()
+                    .filter(t -> t.getRarity() == slot.getRarity() && t.getRollNumber() != null)
+                    .sorted(Comparator.comparing(TraitDefinition::getRollNumber))
+                    .toList();
+            int die = tableDie(slot.getRarity()).equals("1d10") ? 10 : 20;
+            // menos traços que o dado: o resultado é contado em ciclo sobre os que existem
+            if (roll != null && !numbered.isEmpty() && numbered.size() < die) {
+                match = Optional.of(numbered.get((roll - 1) % numbered.size()));
+            } else {
+                match = numbered.stream().filter(t -> t.getRollNumber().equals(roll)).findFirst();
+            }
         }
-        if (!custom && slot.getRarity() == TraitRarity.LEGENDARY && Integer.valueOf(20).equals(roll)) {
-            pending(slot, "Lendário 20: escolha a reposição \"X\" (ou o Mestre manda rerrolar)");
-        } else if (match.isEmpty()) {
+        if (match.isEmpty()) {
             pending(slot, custom ? "Traço da sua tabela fora do pool: escolha outro" : "Nenhum traço no catálogo para esta rolagem");
         } else if (used.contains(match.get().getId())) {
-            pending(slot, "Traço repetido: escolha outro da raridade");
+            boolean left = cat.stream().anyMatch(t -> t.getRarity() == slot.getRarity() && !used.contains(t.getId()));
+            pending(slot, left ? "Traço repetido: escolha outro da raridade"
+                    : "Não há mais traços " + rarityPlural(slot.getRarity()) + " disponíveis: o Mestre escolhe outro traço");
         } else {
             slot.setTraitId(match.get().getId());
             slot.setTraitName(match.get().getName());

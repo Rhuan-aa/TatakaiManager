@@ -43,6 +43,15 @@ public class CharacterTrait {
 
     private String name;
 
+    @Column(name = "trait_key", length = 40)
+    private String traitKey;
+
+    /** Contadores e escolhas do plugin. Nunca mutar em lugar: usar setState(new HashMap<>(…)). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "state", columnDefinition = "jsonb default '{}'")
+    @Builder.Default
+    private java.util.Map<String, Integer> state = new java.util.HashMap<>();
+
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
     private TraitRarity rarity;

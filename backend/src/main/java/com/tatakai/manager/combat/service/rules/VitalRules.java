@@ -49,6 +49,13 @@ public final class VitalRules {
         return tier != Tier.NONE && c > 0 ? c - 1 : c;
     }
 
+    /** Com desconto de traço: custo nunca abaixo de 1, e a Dissociação dobra o que sobrou. */
+    public static int adjustSp(int cost, Tier tier, boolean dissociated, int traitDiscount) {
+        if (traitDiscount <= 0 || cost <= 0) return adjustSp(cost, tier, dissociated);
+        int c = Math.max(1, cost - (tier != Tier.NONE ? 1 : 0) - traitDiscount);
+        return dissociated ? c * 2 : c;
+    }
+
     public static int critMargin(Tier tier) {
         return tier == Tier.APEX ? 19 : RollRules.CRIT_MARGIN;
     }

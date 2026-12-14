@@ -211,9 +211,10 @@ class CombatServiceTest {
         service = new CombatService(encounters, participants, conditions, timeline, sheets, arts, campaignNpcs,
                 members, rolls, activityLog, new ConditionCatalog(), publisher, pendingAttacks,
                 new com.tatakai.manager.combat.service.VitalService(participants, conditions, timeline, activityLog, rolls,
-                        new ConditionCatalog(), org.mockito.Mockito.mock(com.tatakai.manager.roll.service.RollProfileService.class)),
+                        new ConditionCatalog(), org.mockito.Mockito.mock(com.tatakai.manager.roll.service.RollProfileService.class), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), org.mockito.Mockito.mock(com.tatakai.manager.sheet.repository.CharacterSheetRepository.class)),
                 new com.tatakai.manager.combat.service.MartialService(arts, martialArts, techniqueRepo, rivals, counterRepo,
-                        new com.tatakai.manager.catalog.service.ArtCounterCatalog(), timeline), profiles, ruleService);
+                        new com.tatakai.manager.catalog.service.ArtCounterCatalog(), timeline), profiles, ruleService,
+                new com.tatakai.manager.sheet.service.BombService(rolls, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
     }
 
     private int initA = 10, initB = 10;
@@ -1393,7 +1394,146 @@ class CombatServiceTest {
     }
 
     @Test
-    @DisplayName("§43/§44: Kit de Manutenção repara arma danificada, Creatina recupera SP com < 25%, Tala remove Aleijado")
+    @DisplayName("§55: Analgésico em combate esconde 2 de Desgaste Físico (antes: gastava o item sem efeito)")
+    void analgesicInCombat() {
+        EncounterParticipant[] p = started();
+        InventoryItem pill = InventoryItem.builder().id(UUID.randomUUID()).sheet(sheetA).name("Analgésico").quantity(1)
+                .consumableKey("ANALGESICO").location(ItemLocation.HAND).build();
+        sheetA.getInventory().add(pill);
+        sheetA.setPhysicalFatigue(3);
+        p[0].setPaCurrent(10);
+        service.act(enc.getId(), new CombatActionRequest(p[0].getId(), CombatAction.USE_ITEM, null, null, null, null,
+                null, null, null, null, null, pill.getId(), null), player.getId());
+        assertThat(sheetA.getPhysicalFatigue()).isEqualTo(1);
+        assertThat(com.tatakai.manager.sheet.service.rules.DoseRules.count(sheetA.getDoses(), "ANALGESICO")).isEqualTo(1);
+    }
+
+    private InventoryItem held(String key, int qty) {
+        InventoryItem i = InventoryItem.builder().id(UUID.randomUUID()).sheet(sheetA).name(key).quantity(qty)
+                .consumableKey(key).location(ItemLocation.HAND).build();
+        sheetA.getInventory().add(i);
+        return i;
+    }
+
+    private void use(EncounterParticipant by, InventoryItem i, UUID target, String option) {
+        service.act(enc.getId(), new CombatActionRequest(by.getId(), CombatAction.USE_ITEM, null, null, null, target,
+                null, null, null, null, option, i.getId(), null), player.getId());
+    }
+
+    @Test
+    @DisplayName("§55: Saquinho de Pó só registra e gasta (não é o Giz)")
+    void chalkBagOnlyLogs() {
+        EncounterParticipant[] p = started();
+        InventoryItem bag = held("SAQUINHO_PO", 1);
+        p[0].setPaCurrent(10);
+        use(p[0], bag, null, null);
+        assertThat(cList).noneMatch(c -> "GIZ_MAGNESIO".equals(c.getConditionKey()));
+        assertThat(sheetA.getInventory()).doesNotContain(bag);
+    }
+
+    @Test
+    @DisplayName("§55: Tala é Ação Maior mesmo em si")
+    void splintOnSelfIsMajor() {
+        EncounterParticipant[] p = started();
+        p[0].setPaCurrent(10);
+        use(p[0], held("TALA", 1), null, null);
+        assertThat(p[0].getPaCurrent()).isEqualTo(7);
+    }
+
+    @Test
+    @DisplayName("§55: Dose aplicada em aliado vai para a ficha do alvo")
+    void doseOnAllyGoesToTargetSheet() {
+        EncounterParticipant[] p = started();
+        p[1].setTeam(p[0].getTeam());
+        p[0].setPaCurrent(10);
+        use(p[0], held("ENERGETICO", 1), p[1].getId(), null);
+        assertThat(com.tatakai.manager.sheet.service.rules.DoseRules.count(npcSheet.getDoses(), "ENERGETICO")).isEqualTo(1);
+        assertThat(com.tatakai.manager.sheet.service.rules.DoseRules.count(sheetA.getDoses(), "ENERGETICO")).isZero();
+    }
+
+    @Test
+    @DisplayName("§55: Kit de Cutman em combate: HP, Feridas, Meio-Cego e Desorientado, com aviso do intervalo")
+    void cutmanOptions() {
+        EncounterParticipant[] p = started();
+        org.mockito.Mockito.lenient().when(rolls.rollInternal(any(), anyString(), anyString(), any(), any()))
+                .thenAnswer(x -> Roll.builder().total(7).build());
+        InventoryItem kit = held("KIT_CUTMAN", 5);
+        assertThatThrownBy(() -> { p[0].setPaCurrent(10); use(p[0], kit, null, null); })
+                .hasMessageContaining("Escolha o efeito");
+        cond(p[0], "MEIO_CEGO", ConditionExpiry.MANUAL, null, null);
+        cond(p[0], "DESORIENTADO", ConditionExpiry.MANUAL, null, null);
+        sheetA.setOpenWounds(2);
+        sheetA.setCurrentHp(10);
+        for (String option : List.of("HALF_BLIND", "DISORIENTED", "WOUNDS", "HP")) {
+            p[0].setPaCurrent(10);
+            use(p[0], kit, null, option);
+        }
+        assertThat(cList).noneMatch(c -> java.util.Set.of("MEIO_CEGO", "DESORIENTADO").contains(c.getConditionKey()));
+        assertThat(sheetA.getOpenWounds()).isZero();
+        assertThat(sheetA.getCurrentHp()).isEqualTo(17);
+        assertThat(kit.getQuantity()).isEqualTo(1);
+        assertThat(eventList).anyMatch(ev -> ev.getText().contains("intervalo entre rounds"));
+    }
+
+    @Test
+    @DisplayName("§55: Pré-Treino estimula e registra a Dose; Adrenalina Sintética sobe para 5; Anfetamina +2/+2")
+    void preWorkoutAndFightBombsImmediate() {
+        EncounterParticipant[] p = started();
+        p[0].setPaCurrent(10);
+        use(p[0], held("PRE_TREINO", 1), null, null);
+        assertThat(cList).anyMatch(c -> "ESTIMULADO".equals(c.getConditionKey()));
+        assertThat(com.tatakai.manager.sheet.service.rules.DoseRules.count(sheetA.getDoses(), "PRE_TREINO")).isEqualTo(1);
+        p[0].setAdrenaline(1);
+        p[0].setPaCurrent(10);
+        use(p[0], held("ADRENALINA_SINTETICA", 1), null, null);
+        assertThat(p[0].getAdrenaline()).isEqualTo(5);
+        int initiative = p[0].getInitiative();
+        p[0].setPaCurrent(10);
+        use(p[0], held("ANFETAMINA", 1), null, null);
+        assertThat(p[0].getAdrenaline()).isEqualTo(7);
+        assertThat(p[0].getInitiative()).isEqualTo(initiative + 2);
+        assertThat(com.tatakai.manager.sheet.service.rules.DoseRules.initiativeBonus(sheetA.getDoses())).isZero();
+    }
+
+    @Test
+    @DisplayName("§55: Bomba de Luta gera risco e Pressão no fim do combate; tomada antes entra no início")
+    void fightBombResolvedAtEnd() {
+        sheetA.setDoses(new ArrayList<>(List.of(new com.tatakai.manager.sheet.entity.DoseEntry("ANFETAMINA", 1, 0, false))));
+        com.tatakai.manager.sheet.service.rules.BombRules.of(sheetA).getFight().add(
+                com.tatakai.manager.sheet.entity.BombState.FightBomb.builder().key("ANFETAMINA").factor(1).build());
+        org.mockito.Mockito.lenient().when(rolls.rollInternal(any(), anyString(), anyString(), any(), any(),
+                org.mockito.ArgumentMatchers.anyInt(), any()))
+                .thenAnswer(x -> Roll.builder().total("1d20".equals(x.getArgument(1)) ? 20 : 3).build());
+        EncounterParticipant[] p = started();
+        assertThat(p[0].getAdrenaline()).isEqualTo(4); // +2 da Anfetamina, +2 do início do turno
+        assertThat(sheetA.getBombs().getFight()).singleElement().extracting("encounterId").isEqualTo(enc.getId());
+        p[0].setPaCurrent(10);
+        use(p[0], held("ESTIMULANTE", 1), null, null);
+        service.end(enc.getId(), master.getId());
+        assertThat(sheetA.getBombs().getFight()).isEmpty();
+        assertThat(sheetA.getBombs().getPressure()).isEqualTo(6);
+        assertThat(sheetA.getPhysicalFatigue()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("§55: Sangue Turbinado soma +2 no Respirar")
+    void turboBloodBreath() {
+        EncounterParticipant[] p = started();
+        sheetA.setSpMax(40);
+        sheetA.setCurrentSp(5);
+        p[0].setPaCurrent(10);
+        act(p[0], CombatAction.BREATHE, null, player.getId());
+        int plain = sheetA.getCurrentSp() - 5;
+        com.tatakai.manager.sheet.service.rules.BombRules.of(sheetA).getCycles().add(
+                com.tatakai.manager.sheet.entity.BombState.Cycle.builder().key("SANGUE_TURBINADO").daysLeft(7).build());
+        sheetA.setCurrentSp(5);
+        p[0].setPaCurrent(10);
+        act(p[0], CombatAction.BREATHE, null, player.getId());
+        assertThat(sheetA.getCurrentSp() - 5).isEqualTo(plain + 2);
+    }
+
+    @Test
+    @DisplayName("§43/§44: Kit de Manutenção repara arma danificada, Tala remove Aleijado")
     void toolsAndConsumablesSplintCreatineAndMaintenanceKit() {
         EncounterParticipant[] p = started();
         p[0].setPaCurrent(10);
@@ -1411,24 +1551,6 @@ class CombatServiceTest {
 
         assertThat(faca.isDamaged()).isFalse();
         assertThat(sheetA.getInventory()).doesNotContain(kit);
-
-        // 2) CREATINA recupera SP quando currentSp está abaixo de 25% do spMax e adiciona CREATINA_USADA
-        InventoryItem creatina = InventoryItem.builder().id(UUID.randomUUID()).sheet(sheetA).name("Creatina")
-                .quantity(1).consumableKey("CREATINA").location(ItemLocation.HAND).build();
-        sheetA.getInventory().add(creatina);
-        sheetA.setSpMax(20);
-        sheetA.setCurrentSp(4); // 4 * 4 = 16 < 20 (< 25%)
-        p[0].setPaCurrent(10);
-        org.mockito.Mockito.lenient().when(rolls.rollInternal(any(), anyString(), anyString(), any(), any()))
-                .thenAnswer(x -> com.tatakai.manager.roll.entity.Roll.builder().total(3).build());
-
-        service.act(enc.getId(),
-                new CombatActionRequest(p[0].getId(), CombatAction.USE_ITEM, null, null, null, null, null, null, null, null, null,
-                        creatina.getId(), null), player.getId());
-
-        assertThat(sheetA.getCurrentSp()).isEqualTo(7); // 4 + 3
-        assertThat(cList).anyMatch(c -> c.getParticipantId().equals(p[0].getId()) && "CREATINA_USADA".equals(c.getConditionKey()));
-        assertThat(sheetA.getInventory()).doesNotContain(creatina);
 
         // 3) TALA remove a condição "ALEIJADO" do participante aliado
         p[1].setTeam(p[0].getTeam());

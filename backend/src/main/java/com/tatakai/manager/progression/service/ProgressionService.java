@@ -1,5 +1,7 @@
 package com.tatakai.manager.progression.service;
 
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.campaign.entity.CampaignMember;
 import com.tatakai.manager.campaign.entity.Role;
 import com.tatakai.manager.campaign.repository.CampaignMemberRepository;
@@ -66,6 +68,7 @@ import java.util.UUID;
 @Service
 public class ProgressionService {
 
+    private final TraitRegistry traits;
     private final CharacterSheetRepository sheetRepository;
     private final CampaignMemberRepository memberRepository;
     private final CharacterArtRepository characterArtRepository;
@@ -89,7 +92,8 @@ public class ProgressionService {
                               OvercomeDistributionRepository overcomeRepository,
                               CharacterInstinctRepository instinctRepository, TimeSkipRepository timeSkipRepository,
                               RivalRepository rivalRepository, CatalogService catalogService, SheetActivityLogService activityLog,
-                              ApplicationEventPublisher events) {
+                              ApplicationEventPublisher events, TraitRegistry traits) {
+        this.traits = traits;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
         this.characterArtRepository = characterArtRepository;
@@ -174,6 +178,7 @@ public class ProgressionService {
             KeikenRank after = ProgressionRules.keiken(s.getFightExperience());
             if (after != before) log(c, "KEIKEN_UP", "keiken", before, after, null);
             if (p.rival() != null) meetRival(c, p.rival());
+            traits.sheetEvent(TraitEvent.FIGHT_RECORDED, s, 0, p.classification().name(), 0);
             out.add(finish(c, "FIGHT"));
         }
         return out;
@@ -365,7 +370,7 @@ public class ProgressionService {
         return lines;
     }
 
-    private static Map<String, Integer> limiters(CharacterSheet s) {
+    private Map<String, Integer> limiters(CharacterSheet s) {
         Map<String, Integer> adj = s.getLimiterAdjustments() == null ? Map.of() : s.getLimiterAdjustments();
         Map<String, Integer> out = new HashMap<>();
         for (String t : ProgressionRules.ATTRIBUTE_TARGETS) {
@@ -375,6 +380,7 @@ public class ProgressionService {
         }
         out.put("HP", SheetRules.statusLimiter(ResourceType.HP, s.getTal(), s.getBodyType(), adj.getOrDefault("HP", 0) - SheetRules.injuryHp(s.getInjuries())));
         out.put("SP", SheetRules.statusLimiter(ResourceType.SP, s.getTal(), s.getBodyType(), adj.getOrDefault("SP", 0) - SheetRules.injurySpLimiter(s.getInjuries())));
+        traits.mods(s).noLimiter().forEach(k -> out.computeIfPresent(k, (key, v) -> Integer.MAX_VALUE));
         return out;
     }
 

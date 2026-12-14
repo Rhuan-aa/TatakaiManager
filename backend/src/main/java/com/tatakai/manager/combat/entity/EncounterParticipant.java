@@ -147,4 +147,14 @@ public class EncounterParticipant {
     /** Não nulo = Exausto-consciente: ND do próximo teste de Vontade. */
     @Column(name = "exhaustion_nd")
     private Integer exhaustionNd;
+
+    /** HP temporário: o dano consome antes do HP; some no fim do combate. */
+    @jakarta.persistence.Column(name = "temp_hp", nullable = false, columnDefinition = "integer not null default 0")
+    private int tempHp;
+
+    /** Estado dos plugins de traço neste combate. Nunca mutar em lugar. */
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @jakarta.persistence.Column(name = "trait_state", columnDefinition = "jsonb default '{}'")
+    @lombok.Builder.Default
+    private java.util.Map<String, Integer> traitState = new java.util.HashMap<>();
 }

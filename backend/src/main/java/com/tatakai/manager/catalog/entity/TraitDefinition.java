@@ -49,6 +49,15 @@ public class TraitDefinition {
 
     private boolean upgradable;
 
+    /** Chave do plugin; só traço global. */
+    private String key;
+
+    /** Hash da entrada do traits.json que gravou este documento. */
+    private String seedHash;
+
+    /** Saiu do catálogo base: some das listas, mas continua achável por id. */
+    private boolean retired;
+
     private int version;
 
     private Instant updatedAt;

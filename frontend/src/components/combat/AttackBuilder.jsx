@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { traitActions } from './traitActions';
 import { getRollProfiles } from '../../api/rolls';
 import { useWeapons } from '../ui/useCatalog';
 import { BASIC_HINT, LOCALIZED_REGIONS, GRIP_LABEL, SIDED_BASICS, STRIKE_SIDE_LABEL } from './combatLabels';
@@ -46,6 +47,7 @@ export default function AttackBuilder({ participant: p, participants, initialKin
   const [surface, setSurface] = useState(false);
   const [distance, setDistance] = useState('');
   const weapons = useWeapons();
+  const [traitPicks, setTraitPicks] = useState({}); // optionKey -> escolha ('' = marcada sem escolha)
 
   useEffect(() => {
     let active = true;
@@ -130,6 +132,8 @@ export default function AttackBuilder({ participant: p, participants, initialKin
       ...(mods.includes('Ímpeto') && run > 0 ? { runMeters: run } : {}),
       ...(wallable ? { surface } : {}),
       ...(ranged && distance !== '' ? { distanceM: Number(distance) } : {}),
+      ...(Object.keys(traitPicks).length > 0
+        ? { traitOptions: Object.entries(traitPicks).map(([k, v]) => (v === '' ? k : `${k}:${v}`)) } : {}),
     });
   }
 
@@ -226,6 +230,39 @@ export default function AttackBuilder({ participant: p, participants, initialKin
             <p className="caption">
               {weaponHint(weapon)}{ammoStock != null ? ` · Munição: ${ammoStock}` : ''}
             </p>
+          )}
+          {traitActions(p, 'ATTACK_OPTION').length > 0 && (
+            <fieldset className="space-y-1">
+              <legend className="caption">Traços neste ataque</legend>
+              {traitActions(p, 'ATTACK_OPTION').map((a) => {
+                const k = a.optionKey;
+                const on = k in traitPicks;
+                const first = a.options?.[0]?.id ?? (a.maxQuantity ? 1 : '');
+                return (
+                  <div key={k} className="flex flex-wrap items-center gap-2 text-xs">
+                    <label className="flex items-center gap-1">
+                      <input type="checkbox" checked={on} disabled={!a.available}
+                        onChange={() => setTraitPicks((cur) => {
+                          const { [k]: had, ...rest } = cur;
+                          return had === undefined ? { ...rest, [k]: first } : rest;
+                        })} />
+                      {a.label}{a.maxUses ? ` (${a.usesLeft}/${a.maxUses})` : ''}{!a.available && a.reason ? ` — ${a.reason}` : ''}
+                    </label>
+                    {on && a.options?.length > 0 && (
+                      <select className="field !mt-0 !w-auto !py-0.5" aria-label={`Opção de ${a.label}`} value={traitPicks[k]}
+                        onChange={(e) => setTraitPicks({ ...traitPicks, [k]: e.target.value })}>
+                        {a.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                      </select>
+                    )}
+                    {on && !a.options?.length && a.maxQuantity > 0 && (
+                      <input type="number" min={1} max={a.maxQuantity} className="field !mt-0 !w-20 !py-0.5"
+                        aria-label={`Quantidade de ${a.label}`} value={traitPicks[k]}
+                        onChange={(e) => setTraitPicks({ ...traitPicks, [k]: Number(e.target.value) })} />
+                    )}
+                  </div>
+                );
+              })}
+            </fieldset>
           )}
           <fieldset className="space-y-2">
             <legend className="caption">

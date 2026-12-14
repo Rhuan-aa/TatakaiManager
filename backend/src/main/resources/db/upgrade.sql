@@ -331,6 +331,7 @@ CREATE TABLE IF NOT EXISTS public.character_sheets (
     dominance character varying(20),
     name character varying(100),
     doses jsonb DEFAULT '[]'::jsonb,
+    bombs jsonb,
     limiter_adjustments jsonb,
     limiter_carry jsonb,
     missing_parts jsonb DEFAULT '[]'::jsonb
@@ -385,6 +386,8 @@ ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS name character vary
 ALTER TABLE public.character_sheets ALTER COLUMN name DROP NOT NULL;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS doses jsonb DEFAULT '[]'::jsonb;
 ALTER TABLE public.character_sheets ALTER COLUMN doses DROP NOT NULL;
+ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS bombs jsonb;
+ALTER TABLE public.character_sheets ALTER COLUMN bombs DROP NOT NULL;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS limiter_adjustments jsonb;
 ALTER TABLE public.character_sheets ALTER COLUMN limiter_adjustments DROP NOT NULL;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS limiter_carry jsonb;
@@ -459,6 +462,8 @@ CREATE TABLE IF NOT EXISTS public.character_traits (
     name character varying(255),
     build_gains jsonb
 );
+ALTER TABLE public.character_traits ADD COLUMN IF NOT EXISTS trait_key character varying(40);
+ALTER TABLE public.character_traits ADD COLUMN IF NOT EXISTS state jsonb DEFAULT '{}';
 ALTER TABLE public.character_traits ADD COLUMN IF NOT EXISTS gains_applied boolean;
 ALTER TABLE public.character_traits ALTER COLUMN gains_applied DROP NOT NULL;
 ALTER TABLE public.character_traits ADD COLUMN IF NOT EXISTS trait_version integer;
@@ -579,6 +584,8 @@ CREATE TABLE IF NOT EXISTS public.encounter_participants (
     name character varying(100) NOT NULL,
     attackers_this_round jsonb
 );
+ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS trait_state jsonb DEFAULT '{}';
+ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS temp_hp integer DEFAULT 0 NOT NULL;
 ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS adrenaline integer DEFAULT 0 NOT NULL;
 ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS damage_this_turn integer DEFAULT 0 NOT NULL;
 ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS death_failures integer DEFAULT 0 NOT NULL;
@@ -1813,3 +1820,4 @@ EXCEPTION WHEN others THEN RAISE WARNING 'public.character_traits fkt54d0prmpt3p
 END $$;
 
 COMMIT;
+ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS trait_options character varying(500);

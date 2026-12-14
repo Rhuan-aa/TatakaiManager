@@ -304,4 +304,37 @@ class SheetExportServiceTest {
         verify(sheetRepository).save(cap.capture());
         assertThat(cap.getValue().getWounds()).isEmpty();
     }
+
+    @Test
+    @DisplayName("exportar e importar preserva a chave do traço")
+    void exportImportPreservaTraitKey() throws Exception {
+        sheet.setTraits(new ArrayList<>(List.of(com.tatakai.manager.sheet.entity.CharacterTrait.builder()
+                .sheet(sheet).name("Ossagem").traitKey("OSSAGEM").build())));
+        byte[] bytes = mapper.writeValueAsBytes(service.export(sheet.getId(), playerUser.getId()));
+        var global = com.tatakai.manager.catalog.entity.TraitDefinition.builder().id(UUID.randomUUID())
+                .name("Ossagem").key("OSSAGEM").build();
+        lenient().when(traitCatalog.findFirstByName("Ossagem")).thenReturn(Optional.of(global));
+
+        service.importSheet(campaign.getId(), bytes, "kaito.tatakai.json", otherUser.getId());
+
+        ArgumentCaptor<CharacterSheet> cap = ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheetRepository).save(cap.capture());
+        assertThat(cap.getValue().getTraits()).extracting("traitKey").containsExactly("OSSAGEM");
+    }
+
+    @Test
+    void importNaoConfiaNaChaveDoArquivo() throws Exception {
+        sheet.setTraits(new ArrayList<>(List.of(com.tatakai.manager.sheet.entity.CharacterTrait.builder()
+                .sheet(sheet).name("Ossagem").traitKey("FISICO_PERFEITO").build())));
+        byte[] bytes = mapper.writeValueAsBytes(service.export(sheet.getId(), playerUser.getId()));
+        var homonym = com.tatakai.manager.catalog.entity.TraitDefinition.builder().id(UUID.randomUUID())
+                .name("Ossagem").campaignId(UUID.randomUUID()).build();
+        lenient().when(traitCatalog.findFirstByName("Ossagem")).thenReturn(Optional.of(homonym));
+
+        service.importSheet(campaign.getId(), bytes, "kaito.tatakai.json", otherUser.getId());
+
+        ArgumentCaptor<CharacterSheet> cap = ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheetRepository).save(cap.capture());
+        assertThat(cap.getValue().getTraits()).extracting("traitKey").containsOnlyNulls();
+    }
 }

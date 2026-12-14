@@ -30,7 +30,10 @@ public record EncounterResponse(UUID id, UUID campaignId, String name, Encounter
                                       List<ArtRef> bases, List<TechRef> preparations,
                                       /** Itens ligados ao catálogo (armas, proteções, consumíveis, §42–§44): todos para
                                        *  Mestre e dono; para os outros, só o que está em mãos ou vestido. */
-                                      List<InventoryItemResponse> gear) {
+                                      List<InventoryItemResponse> gear,
+                                      /** Traços (só Mestre e dono). */
+                                      List<com.tatakai.manager.trait.dto.TraitView> traits,
+                                      int tempHp) {
     }
 
     /** Técnica de núcleo Preparação disponível (dono/Mestre), para a Ação Preparada (§38). */
@@ -44,7 +47,7 @@ public record EncounterResponse(UUID id, UUID campaignId, String name, Encounter
     }
 
     public record Resources(int currentHp, int hpMax, int currentSp, int spMax, int currentKp, int kpMax,
-                        int physicalFatigue, int mentalFatigue) {
+                        int physicalFatigue, int mentalFatigue, int pressure) {
     }
 
     public record ConditionResponse(UUID id, String key, String name, ConditionExpiry expiresAt,

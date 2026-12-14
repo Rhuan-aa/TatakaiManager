@@ -31,6 +31,7 @@ import com.tatakai.manager.sheet.dto.response.CharacterSheetResponse;
 import com.tatakai.manager.sheet.dto.response.SheetUpdateMessage;
 import com.tatakai.manager.sheet.entity.ActivityCategory;
 import com.tatakai.manager.sheet.entity.ActorRole;
+import com.tatakai.manager.sheet.entity.Attribute;
 import com.tatakai.manager.sheet.entity.BodyType;
 import com.tatakai.manager.sheet.entity.CharacterSheet;
 import com.tatakai.manager.sheet.entity.CharacterSheetVisibility;
@@ -108,7 +109,8 @@ class CharacterSheetServiceTest {
     void setUp() {
         service = new CharacterSheetService(sheetRepository, memberRepository, visibilityRepository,
                 activityLog, events, campaignNpcRepository, npcVisibilityRepository, npcRepository, userRepository,
-                ruleService, catalogService, buildRepository, imageRepository, rollService);
+                ruleService, catalogService, buildRepository, imageRepository, rollService,
+                new com.tatakai.manager.sheet.service.BombService(rollService, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Mesa").build();
         masterUser = user("Mestre");
         playerUser = user("Ana");
@@ -432,6 +434,27 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("ADJUST_LIMITER soma e subtrai do limitador de atributo e de recurso")
+    void gm_adjustLimiter() {
+        int str = service.get(sheet.getId(), masterUser.getId()).derived().limiters().get(Attribute.STR);
+
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.ADJUST_LIMITER, "STR", 5), masterUser.getId());
+        CharacterSheetResponse r = service.applyGmAdjustment(sheet.getId(), gm(GmAction.ADJUST_LIMITER, "STR", -8),
+                masterUser.getId());
+        assertThat(r.derived().limiters().get(Attribute.STR)).isEqualTo(str - 3);
+
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.ADJUST_LIMITER, "KP", 2), masterUser.getId());
+        assertThat(sheet.getLimiterAdjustments()).containsEntry("KP", 2);
+
+        for (String field : new String[]{"TAL", "XYZ"}) {
+            assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), gm(GmAction.ADJUST_LIMITER, field, 1),
+                    masterUser.getId())).isInstanceOf(InvalidCharacterSheetException.class);
+        }
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), gm(GmAction.ADJUST_LIMITER, "STR", 0),
+                masterUser.getId())).isInstanceOf(InvalidCharacterSheetException.class);
+    }
+
+    @Test
     @DisplayName("SET_MAX sobe o atual somente se estava cheio")
     void gm_setMax_raisesCurrentOnlyIfFull() {
         service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_MAX, "SP", 20), masterUser.getId());
@@ -747,12 +770,14 @@ class CharacterSheetServiceTest {
     }
 
     @Test
-    @DisplayName("§54: Termogênico repetido no dia dobra o Colateral (+1, depois +2 Desgaste Mental)")
-    void dose_thermogenicDoubles() {
+    @DisplayName("§55: item de Treino 2× no mesmo dia é recusado e não é gasto")
+    void dose_trainingItemTwiceRejected() {
         var item = give("TERMOGENICO", 2);
         service.useConsumable(sheet.getId(), item.getId(), null, playerUser.getId());
-        service.useConsumable(sheet.getId(), item.getId(), null, playerUser.getId());
-        assertThat(sheet.getMentalFatigue()).isEqualTo(3);
+        assertThatThrownBy(() -> service.useConsumable(sheet.getId(), item.getId(), null, playerUser.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
+        assertThat(item.getQuantity()).isEqualTo(1);
+        assertThat(sheet.getMentalFatigue()).isEqualTo(1);
     }
 
     @Test
@@ -775,5 +800,35 @@ class CharacterSheetServiceTest {
                 .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
         assertThatThrownBy(() -> service.useConsumable(sheet.getId(), kit.getId(), "HP", otherUser.getId()))
                 .isInstanceOf(com.tatakai.manager.shared.exception.AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("§55: Ciclo e Anfetamina pela ficha; Mestre define a Pressão, encerra e resolve; id desconhecido 404")
+    void bombsFromSheetAndGmActions() {
+        var cycle = give("CICLO_LEVE", 1);
+        service.useConsumable(sheet.getId(), cycle.getId(), "DEX", playerUser.getId());
+        assertThat(sheet.getBombs().getCycles()).singleElement().extracting("choice").isEqualTo("DEX");
+        assertThat(sheet.getInventory()).doesNotContain(cycle);
+
+        var pill = give("ANFETAMINA", 1);
+        service.useConsumable(sheet.getId(), pill.getId(), null, playerUser.getId());
+        assertThat(sheet.getBombs().getFight()).singleElement().extracting("encounterId").isNull();
+
+        service.applyGmAdjustment(sheet.getId(), new com.tatakai.manager.sheet.dto.request.GmAdjustmentRequest(
+                com.tatakai.manager.sheet.entity.GmAction.SET_PRESSURE, null, 6, "semanas fora", null, null, null),
+                masterUser.getId());
+        assertThat(sheet.getBombs().getPressure()).isEqualTo(6);
+
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(),
+                new com.tatakai.manager.sheet.dto.request.GmAdjustmentRequest(
+                        com.tatakai.manager.sheet.entity.GmAction.END_BOMB_ENTRY, null, null, "x", null, null,
+                        UUID.randomUUID()), masterUser.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.SheetEntryNotFoundException.class);
+
+        sheet.getBombs().getPending().add(new com.tatakai.manager.sheet.entity.BombState.Pending(UUID.randomUUID(), "DISTENSAO"));
+        service.applyGmAdjustment(sheet.getId(), new com.tatakai.manager.sheet.dto.request.GmAdjustmentRequest(
+                com.tatakai.manager.sheet.entity.GmAction.RESOLVE_BOMB_PENDING, "STR", null, "narrador", null, null,
+                sheet.getBombs().getPending().get(0).getId()), masterUser.getId());
+        assertThat(sheet.getBombs().getPending()).isEmpty();
     }
 }

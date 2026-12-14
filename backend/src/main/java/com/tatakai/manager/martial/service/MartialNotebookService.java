@@ -1,5 +1,9 @@
 package com.tatakai.manager.martial.service;
 
+import com.tatakai.manager.trait.plugin.TraitEvent;
+import java.util.List;
+import com.tatakai.manager.trait.plugin.TraitMods;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import com.tatakai.manager.campaign.entity.CampaignMember;
 import com.tatakai.manager.campaign.entity.Role;
 import com.tatakai.manager.campaign.repository.CampaignMemberRepository;
@@ -55,6 +59,7 @@ public class MartialNotebookService {
     /** Rascunhos do Caderno usam os tetos de Arte Criada. */
     private static final ArtCategory DRAFT_CATEGORY = ArtCategory.CREATED;
 
+    private final TraitRegistry traits;
     private final CharacterSheetRepository sheetRepository;
     private final CampaignMemberRepository memberRepository;
     private final CharacterArtRepository characterArtRepository;
@@ -74,7 +79,8 @@ public class MartialNotebookService {
                                   CharacterArtRepository characterArtRepository,
                                   CharacterTechniqueRepository techniqueRepository,
                                   NotebookDraftRepository draftRepository, ForgeRepository forgeRepository,
-                                  SheetActivityLogService activityLog, ApplicationEventPublisher events) {
+                                  SheetActivityLogService activityLog, ApplicationEventPublisher events, TraitRegistry traits) {
+        this.traits = traits;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
         this.characterArtRepository = characterArtRepository;
@@ -95,8 +101,9 @@ public class MartialNotebookService {
     @Transactional
     public NotebookResponse create(UUID sheetId, NotebookDraftRequest req, UUID requesterId) {
         Ctx c = load(sheetId, requesterId);
-        if (draftRepository.findBySheetIdOrderByCreatedAt(sheetId).size() >= MAX_DRAFTS) {
-            throw new InvalidCharacterSheetException("O Caderno comporta no máximo " + MAX_DRAFTS + " rascunhos");
+        int maxDrafts = MAX_DRAFTS + traits.mods(c.sheet()).notebookSlotsBonus();
+        if (draftRepository.findBySheetIdOrderByCreatedAt(sheetId).size() >= maxDrafts) {
+            throw new InvalidCharacterSheetException("O Caderno comporta no máximo " + maxDrafts + " rascunhos");
         }
         NotebookDraft d = NotebookDraft.builder().sheet(c.sheet()).status(NotebookStatus.DRAFT).build();
         fill(d, req);
@@ -117,7 +124,7 @@ public class MartialNotebookService {
     public NotebookResponse delete(UUID sheetId, UUID draftId, UUID requesterId) {
         Ctx c = load(sheetId, requesterId);
         NotebookDraft d = draft(c, draftId);
-        if (forgeRepository.findBySheetIdAndCompletedAtIsNull(sheetId).filter(f -> f.getDraftId().equals(d.getId())).isPresent()) {
+        if (openForges(sheetId).stream().anyMatch(f -> f.getDraftId().equals(d.getId()))) {
             throw new InvalidCharacterSheetException("O rascunho está na Forja; abandone a Forja antes");
         }
         draftRepository.delete(d);
@@ -156,10 +163,12 @@ public class MartialNotebookService {
     public NotebookResponse startForge(UUID sheetId, ForgeStartRequest req, UUID requesterId) {
         Ctx c = load(sheetId, requesterId);
         CharacterSheet s = c.sheet();
-        if (forgeRepository.findBySheetIdAndCompletedAtIsNull(sheetId).isPresent()) {
+                NotebookDraft d = draft(c, req.draftId());
+        TraitMods mods = traits.mods(c.sheet());
+        List<Forge> open = openForges(sheetId);
+        if (open.size() >= mods.forgeSlots() || open.stream().anyMatch(f -> f.getDraftId().equals(d.getId()))) {
             throw new InvalidCharacterSheetException("Já há uma Forja em andamento");
         }
-        NotebookDraft d = draft(c, req.draftId());
         if (d.getStatus() != NotebookStatus.APPROVED) {
             throw new InvalidCharacterSheetException("Só rascunho aprovado pelo Mestre vai à Forja");
         }
@@ -174,7 +183,7 @@ public class MartialNotebookService {
         if (ProgressionRules.keiken(s.getFightExperience()).compareTo(need) < 0) {
             throw new InvalidCharacterSheetException("Keiken insuficiente para forjar nesta graduação (" + need + ")");
         }
-        int required = 3 * check(d).finalComplexity();
+        int required = (int) Math.ceil(mods.forgeCostFactor() * check(d).finalComplexity());
         forgeRepository.save(Forge.builder().sheet(s).draftId(d.getId()).name(d.getName())
                 .requiredPoints(required).accumulatedPoints(0).build());
         return finish(c, "FORGE_START", null, d.getName() + " (0/" + required + ")");
@@ -183,7 +192,8 @@ public class MartialNotebookService {
     @Transactional
     public NotebookResponse abandonForge(UUID sheetId, UUID requesterId) {
         Ctx c = master(sheetId, requesterId);
-        Forge f = forgeRepository.findBySheetIdAndCompletedAtIsNull(sheetId).orElseThrow(SheetEntryNotFoundException::new);
+        // ponytail: com duas Forjas, abandona a mais antiga (a que recebe as sessões); escolher exigiria id na rota
+        Forge f = openForges(sheetId).stream().findFirst().orElseThrow(SheetEntryNotFoundException::new);
         forgeRepository.delete(f);
         return finish(c, "FORGE_ABANDON", f.getName(), null);
     }
@@ -193,7 +203,8 @@ public class MartialNotebookService {
      * técnica/base avulsa em Esboço e consome o rascunho. Devolve o texto do resultado, ou null sem Forja em andamento.
      */
     public String applySession(CharacterSheet s) {
-        Forge f = forgeRepository.findBySheetIdAndCompletedAtIsNull(s.getId()).orElse(null);
+        // sessões vão para a Forja mais antiga
+        Forge f = openForges(s.getId()).stream().findFirst().orElse(null);
         if (f == null) return null;
         f.setAccumulatedPoints(Math.min(f.getRequiredPoints(),
                 f.getAccumulatedPoints() + MasteryRules.trainingGain(s.getTal())));
@@ -207,12 +218,15 @@ public class MartialNotebookService {
             techniqueRepository.save(CharacterTechnique.builder().sheet(s).kind(d.getKind()).name(d.getName())
                     .graduation(d.getGraduation()).complexity(check.finalComplexity())
                     .trainingPoints(check.trainingPoints()).trainingProgress(check.trainingPoints())
-                    .state(TechniqueState.ACTIVE).mastery(Mastery.SKETCH).masteryPoints(0)
+                    .state(TechniqueState.ACTIVE)
+                    .mastery(traits.sheetEvent(TraitEvent.TRAINING_GAIN, s, 0, "FORGE_DONE", 0) > 0
+                            ? Mastery.STANDARD : Mastery.SKETCH)
+                    .masteryPoints(0)
                     .techniqueAssembly(d.getTechnique()).baseAssembly(d.getBase()) // a forjada guarda a montagem
                     .bonuses(new ArrayList<>()).build());
             draftRepository.delete(d);
         }
-        return "Forja concluída: " + f.getName() + " (Esboço)";
+        return "Forja concluída: " + f.getName();
     }
 
     // ---------------------------------------------------------------- apoio
@@ -272,14 +286,18 @@ public class MartialNotebookService {
         return response(s);
     }
 
+    private List<Forge> openForges(UUID sheetId) {
+        return forgeRepository.findBySheetIdAndCompletedAtIsNullOrderByStartedAt(sheetId);
+    }
+
     private NotebookResponse response(CharacterSheet s) {
         var drafts = draftRepository.findBySheetIdOrderByCreatedAt(s.getId()).stream()
                 .map(d -> new NotebookResponse.Draft(d.getId(), d.getKind(), d.getName(), d.getGraduation(),
                         d.getTechnique(), d.getBase(), d.getStatus(), d.getReviewNote(), check(d), d.getCreatedAt()))
                 .toList();
-        var forge = forgeRepository.findBySheetIdAndCompletedAtIsNull(s.getId())
+        var forges = openForges(s.getId()).stream()
                 .map(f -> new NotebookResponse.ForgeView(f.getId(), f.getDraftId(), f.getName(), f.getRequiredPoints(),
-                        f.getAccumulatedPoints(), f.getStartedAt())).orElse(null);
-        return new NotebookResponse(drafts, forge);
+                        f.getAccumulatedPoints(), f.getStartedAt())).toList();
+        return new NotebookResponse(drafts, forges.isEmpty() ? null : forges.get(0), forges);
     }
 }

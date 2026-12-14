@@ -34,7 +34,20 @@ public record CombatActionRequest(
         /** Ação genérica que pede rolagem: expressão NdM+K, validada e rolada no servidor */
         @Size(max = 40) String rollExpression,
         /** Teste de Vontade: dificuldade (ND) 1..40; padrão 12 */
-        @Min(1) @Max(40) Integer nd) {
+        @Min(1) @Max(40) Integer nd,
+        /** Ação TRAIT: o botão que o plugin do traço declarou (o custo vem do plugin, nunca daqui) */
+        @Size(max = 60) @Pattern(regexp = "^[A-Z0-9_]*$") String traitKey,
+        @Size(max = 120) @Pattern(regexp = "^[A-Z0-9_/]*$") String traitAction,
+        @Size(max = 40) @Pattern(regexp = "^[A-Z0-9_]*$") String option,
+        @Min(0) @Max(99) Integer quantity) {
+
+    public CombatActionRequest(UUID participantId, CombatAction action, Integer spCost, Boolean slow, String label,
+                               UUID targetParticipantId, Guard guard, UUID baseId, Boolean medical, UUID techniqueId,
+                               String variation, UUID itemId, Boolean twoHanded, Integer paCost, String rollExpression,
+                               Integer nd) {
+        this(participantId, action, spCost, slow, label, targetParticipantId, guard, baseId, medical, techniqueId,
+                variation, itemId, twoHanded, paCost, rollExpression, nd, null, null, null, null);
+    }
 
     public CombatActionRequest(UUID participantId, CombatAction action, Integer spCost, Boolean slow, String label,
                                UUID targetParticipantId, Guard guard, UUID baseId, Boolean medical, UUID techniqueId,

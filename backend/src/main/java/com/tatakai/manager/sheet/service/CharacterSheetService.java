@@ -1,5 +1,6 @@
 package com.tatakai.manager.sheet.service;
 
+import com.tatakai.manager.trait.plugin.TraitMods;
 import com.tatakai.manager.sheet.entity.ItemLocation;
 import com.tatakai.manager.sheet.service.rules.InventoryRules;
 import com.tatakai.manager.sheet.dto.request.MoveItemRequest;
@@ -7,8 +8,8 @@ import com.tatakai.manager.sheet.dto.request.AddWoundRequest;
 import com.tatakai.manager.sheet.entity.WoundMark;
 import com.tatakai.manager.sheet.dto.response.WoundMarkResponse;
 import com.tatakai.manager.sheet.service.rules.WoundRules;
+import com.tatakai.manager.sheet.service.rules.BombRules;
 import com.tatakai.manager.sheet.service.rules.DoseRules;
-import com.tatakai.manager.sheet.entity.DoseEntry;
 import com.tatakai.manager.roll.service.RollService;
 import com.tatakai.manager.sheet.entity.BodyPart;
 import com.tatakai.manager.sheet.dto.response.SheetUpdateMessage.SheetEvent;
@@ -94,9 +95,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tatakai.manager.sheet.entity.SheetImageKind;
 import com.tatakai.manager.sheet.repository.SheetImageRepository;
 
+import com.tatakai.manager.trait.dto.TraitView;
+import com.tatakai.manager.trait.plugin.Actor;
+import com.tatakai.manager.trait.plugin.Coverage;
+import com.tatakai.manager.trait.service.TraitRegistry;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -128,6 +134,8 @@ public class CharacterSheetService {
     /** Catálogo estático (só leitura do classpath): instanciado aqui para não mexer no construtor. */
     private final SheetImageRepository imageRepository;
     private final RollService rollService;
+    private final BombService bombs;
+    private final TraitRegistry traitRegistry;
     private final WeaponCatalog weaponCatalog = new WeaponCatalog();
     private final EquipmentCatalog equipmentCatalog = new EquipmentCatalog();
     private final ConsumableCatalog consumableCatalog = new ConsumableCatalog();
@@ -145,7 +153,11 @@ public class CharacterSheetService {
                                  CatalogService catalogService,
                                  CharacterBuildRepository buildRepository,
                                  SheetImageRepository imageRepository,
-                                 RollService rollService) {
+                                 RollService rollService,
+                                 BombService bombs,
+                                 TraitRegistry traitRegistry) {
+        this.traitRegistry = traitRegistry;
+        this.bombs = bombs;
         this.rollService = rollService;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
@@ -445,47 +457,25 @@ public class CharacterSheetService {
             throw new InvalidCharacterSheetException(item.getName() + " não tem uso pela ficha");
         }
         if (item.getQuantity() <= 0) throw new InvalidCharacterSheetException(item.getName() + " acabou");
-        List<DoseEntry> doses = s.getDoses() == null ? List.of() : s.getDoses();
-        int factor = DoseRules.factor(doses, key);
         String result;
-        switch (key) {
-            case DoseRules.ANALGESICO -> {
-                int m = Math.min(2, s.getPhysicalFatigue());
-                s.setPhysicalFatigue(s.getPhysicalFatigue() - m);
-                doses = DoseRules.take(doses, key, m);
-                result = "ignora " + m + " de Desgaste Físico até o Repouso";
-            }
-            case DoseRules.POMADA -> {
-                if (s.getPhysicalFatigue() <= 0) throw new InvalidCharacterSheetException("Sem Desgaste Físico para tratar");
-                s.setPhysicalFatigue(s.getPhysicalFatigue() - 1);
-                doses = DoseRules.take(doses, key, 0);
-                result = "−1 Desgaste Físico";
-            }
-            case DoseRules.TERMOGENICO -> {
-                s.setMentalFatigue(s.getMentalFatigue() + factor);
-                doses = DoseRules.take(doses, key, 0);
-                result = "+" + factor + " Desgaste Mental; desvantagem em Iniciativa até o Repouso";
-            }
-            case DoseRules.KIT_CUTMAN -> {
-                if ("WOUNDS".equals(option)) {
-                    if (s.getOpenWounds() <= 0) throw new InvalidCharacterSheetException("Não há Feridas abertas");
-                    s.setOpenWounds(0);
-                    result = "Feridas fechadas";
-                } else {
-                    int hp = rollService.rollInternal(s, "2d6", "Kit de Cutman: HP", requesterId, a.role()).getTotal();
-                    int effMax = SheetRules.effectiveHpMax(s.getHpMax(), s.getInjuries());
-                    s.setCurrentHp(Math.min(effMax, s.getCurrentHp() + hp));
-                    result = "+" + hp + " HP";
-                }
-            }
-            default -> { // CALMANTE, ENERGETICO: efeito no Repouso / no próximo combate
-                doses = DoseRules.take(doses, key, 0);
-                result = DoseRules.CALMANTE.equals(key) ? "o próximo Repouso remove +1 Desgaste Mental"
-                        : "+1 Iniciativa e +1 Adrenalina no próximo combate";
-            }
+        if (consumableCatalog.find(key).map(d -> "CYCLE".equals(d.effect())).orElse(false)) {
+            result = bombs.startCycle(s, key, option, requesterId, a.role());
+        } else if ("CREATINA".equals(key)) {
+            result = bombs.openCreatine(s);
+        } else if (!DoseRules.KIT_CUTMAN.equals(key)) {
+            int factor = DoseRules.factor(s.getDoses(), key);
+            result = DoseRules.apply(s, key, traitRegistry.mods(s));
+            if (DoseRules.ANFETAMINA.equals(key)) bombs.takeFight(s, key, null, factor); // risco no fim da luta
+        } else if ("WOUNDS".equals(option)) {
+            if (s.getOpenWounds() <= 0) throw new InvalidCharacterSheetException("Não há Feridas abertas");
+            s.setOpenWounds(0);
+            result = "Feridas fechadas";
+        } else {
+            int hp = rollService.rollInternal(s, "2d6", "Kit de Cutman: HP", requesterId, a.role()).getTotal();
+            int effMax = SheetRules.effectiveHpMax(s.getHpMax(), s.getInjuries());
+            s.setCurrentHp(Math.min(effMax, s.getCurrentHp() + hp));
+            result = "+" + hp + " HP";
         }
-        if (DoseRules.DOSES.contains(key) && factor > 1) result += " (dose repetida: Colateral dobrado)";
-        s.setDoses(new ArrayList<>(doses));
         item.setQuantity(item.getQuantity() - 1);
         if (item.getQuantity() <= 0) s.getInventory().remove(item);
         CharacterSheet saved = sheetRepository.save(s);
@@ -514,6 +504,9 @@ public class CharacterSheetService {
     // ---------------------------------------------------------------- ajustes do Mestre
 
     private record Change(ActivityCategory category, String field, Object before, Object after) {}
+
+    /** TAL não tem limitador. */
+    private static final Set<String> LIMITER_KEYS = Set.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP");
 
     private Change applyAction(CharacterSheet s, GmAdjustmentRequest req) {
         ActivityCategory gm = ActivityCategory.GM_ADJUSTMENT;
@@ -593,6 +586,18 @@ public class CharacterSheetService {
                 s.setAttribute(a, v);
                 return new Change(gm, a.name(), before, v);
             }
+            case ADJUST_LIMITER -> {
+                String key = req.field();
+                if (key == null || !LIMITER_KEYS.contains(key)) throw new InvalidCharacterSheetException("Limitador inválido");
+                int v = requireValue(req);
+                if (v == 0) throw new InvalidCharacterSheetException("Informe quanto somar ou subtrair");
+                Map<String, Integer> adj = s.getLimiterAdjustments() == null
+                        ? new HashMap<>() : new HashMap<>(s.getLimiterAdjustments());
+                int before = adj.getOrDefault(key, 0);
+                adj.put(key, before + v);
+                s.setLimiterAdjustments(adj); // mapa novo: o jsonb só é regravado se a referência mudar
+                return new Change(gm, "limiter:" + key, before, before + v);
+            }
             case SET_OPEN_WOUNDS -> {
                 int v = requireValue(req);
                 if (v < 0) throw new InvalidCharacterSheetException("O valor não pode ser negativo");
@@ -606,6 +611,19 @@ public class CharacterSheetService {
                 PermanentInjury injury = addInjury(s, p, p.bodyPart());
                 return new Change(gm, "injury", null,
                         p.type() + "/" + p.severity() + "/" + p.region() + " (-" + injury.getHpMaxReduction() + " HP)");
+            }
+            case SET_PRESSURE -> {
+                int before = BombRules.of(s).getPressure();
+                bombs.setPressure(s, requireValue(req));
+                return new Change(gm, "pressure", before, s.getBombs().getPressure());
+            }
+            case END_BOMB_ENTRY -> {
+                bombs.endEntry(s, req.targetId(), null);
+                return new Change(gm, "bomb:" + req.targetId(), null, "encerrado");
+            }
+            case RESOLVE_BOMB_PENDING -> {
+                bombs.resolvePending(s, req.targetId(), req.field());
+                return new Change(gm, "bomb:" + req.targetId(), null, req.field());
             }
             case SET_MISSING_PART -> {
                 if (req.bodyPart() == null) throw new InvalidCharacterSheetException("Informe a parte do corpo");
@@ -685,7 +703,7 @@ public class CharacterSheetService {
                     throw new InvalidCharacterSheetException("A ficha já possui este traço");
                 }
                 // RN-TRAIT-01: depois da construção, só os efeitos valem (ganhos não são aplicados)
-                s.getTraits().add(CharacterTrait.builder().sheet(s).traitId(t.getId())
+                s.getTraits().add(CharacterTrait.builder().sheet(s).traitId(t.getId()).traitKey(t.getKey())
                         .traitVersion(t.getVersion()).name(t.getName()).rarity(t.getRarity())
                         .category(t.getCategory()).description(t.getDescription()).buildGains(t.getBuildGains())
                         .acquiredIn(TraitAcquisition.CAMPAIGN).gainsApplied(false).build());
@@ -1036,6 +1054,8 @@ public class CharacterSheetService {
         CampaignMember m = s.getCampaignMember(); // null em ficha de NPC
         boolean npc = s.isNpcSheet();
         int effMax = SheetRules.effectiveHpMax(s.getHpMax(), s.getInjuries());
+        TraitMods traitMods = traitRegistry.mods(s);
+        Set<String> noLimiter = traitMods.noLimiter();
         Map<String, Integer> adj = s.getLimiterAdjustments() == null ? Map.of() : s.getLimiterAdjustments();
 
         Map<Attribute, Integer> attributes = null;
@@ -1053,21 +1073,22 @@ public class CharacterSheetService {
                 bands.put(a, SheetRules.band(v));
                 if (a != Attribute.TAL) {
                     int red = SheetRules.injuryLimiter(s.getInjuries(), a);
-                    if (showRadar) limiters.put(a, SheetRules.attributeLimiter(a, s.getTal(), s.getBodyType(), red,
+                    if (showRadar && !noLimiter.contains(a.name())) limiters.put(a, SheetRules.attributeLimiter(a, s.getTal(), s.getBodyType(), red,
                             adj.getOrDefault(a.name(), 0)));
                 }
             }
             if (s.isCombatReady()) derived = new SheetDerived(mods, bands, showRadar ? limiters : null,
-                    !showRadar || !showHp ? null : SheetRules.statusLimiter(ResourceType.HP, s.getTal(), s.getBodyType(),
+                    !showRadar || !showHp || noLimiter.contains("HP") ? null : SheetRules.statusLimiter(ResourceType.HP, s.getTal(), s.getBodyType(),
                             adj.getOrDefault("HP", 0) - SheetRules.injuryHp(s.getInjuries())),
-                    !showRadar || !showSp ? null : SheetRules.statusLimiter(ResourceType.SP, s.getTal(), s.getBodyType(),
+                    !showRadar || !showSp || noLimiter.contains("SP") ? null : SheetRules.statusLimiter(ResourceType.SP, s.getTal(), s.getBodyType(),
                             adj.getOrDefault("SP", 0) - SheetRules.injurySpLimiter(s.getInjuries())),
                     !showRadar || !showKp ? null : SheetRules.statusLimiter(ResourceType.KP, s.getTal(), s.getBodyType(),
                             adj.getOrDefault("KP", 0)),
-                    SheetRules.weightMod(s.getWeightKg()), SheetRules.carryKg(s.getStr()),
+                    SheetRules.weightMod(s.getWeightKg()),
+                    (int) Math.round(SheetRules.carryKg(s.getStr()) * traitMods.carryFactor()),
                     showHp ? criticalState(s, effMax) : null,
                     SheetRules.carriedKg(s.getInventory()),
-                    SheetRules.loadState(SheetRules.carriedKg(s.getInventory()), SheetRules.carryKg(s.getStr())));
+                    SheetRules.loadState(SheetRules.carriedKg(s.getInventory()), (int) Math.round(SheetRules.carryKg(s.getStr()) * traitMods.carryFactor())));
         }
 
         SheetResources resources = null;
@@ -1080,9 +1101,9 @@ public class CharacterSheetService {
                     showKp ? s.getCurrentKp() : null, showHp ? s.getOpenWounds() : null);
         }
         if (showFatigue) {
-            fatigue = new SheetFatigue(s.getPhysicalFatigue(), SheetRules.fatigueBand(s.getPhysicalFatigue()),
-                    s.getMentalFatigue(), SheetRules.fatigueBand(s.getMentalFatigue()),
-                    s.getDoses() == null ? List.of() : List.copyOf(s.getDoses()));
+            fatigue = new SheetFatigue(s.getPhysicalFatigue(), SheetRules.fatigueBand(traitRegistry.fatiguePoints(s, false)),
+                    s.getMentalFatigue(), SheetRules.fatigueBand(traitRegistry.fatiguePoints(s, true)),
+                    s.getDoses() == null ? List.of() : List.copyOf(s.getDoses()), s.getBombs());
         }
         if (showHp && showSp && showKp && !npcOff) {
             int el = s.getFightExperience();
@@ -1102,10 +1123,19 @@ public class CharacterSheetService {
 
         // traços/clãs: ocultos quando a seção TRAITS está oculta; ficha de NPC só para o Mestre
         boolean showTraits = !hidden.contains(SheetSection.TRAITS); // NPC: o Mestre libera a seção (§51.8)
+        Map<UUID, TraitView> views = new HashMap<>();
+        if (showTraits) {
+            traitRegistry.views(new Actor(null, s, Set.of()), false, privileged, 0).forEach(v -> views.put(v.id(), v));
+        }
         List<CharacterTraitResponse> traits = showTraits ? s.getTraits().stream()
-                .map(t -> new CharacterTraitResponse(t.getId(), t.getTraitId(), t.getTraitVersion(), t.getName(),
+                .map(t -> {
+                    TraitView v = views.get(t.getId());
+                    return new CharacterTraitResponse(t.getId(), t.getTraitId(), t.getTraitVersion(), t.getName(),
                         t.getRarity(), t.getCategory(), t.getDescription(), t.getAcquiredIn(), t.isGainsApplied(),
-                        t.isGainsApplied() ? t.getBuildGains() : null))
+                        t.isGainsApplied() ? t.getBuildGains() : null, t.getTraitKey(),
+                            v == null ? Coverage.TEXT : v.coverage(), v == null ? null : v.note(),
+                            v == null ? List.of() : v.counters(), v == null ? List.of() : v.actions());
+                })
                 .toList() : null;
         boolean showClans = npc ? !hidden.contains(SheetSection.CLANS) : showTraits;
         List<CharacterClanResponse> clans = showClans ? s.getClans().stream()

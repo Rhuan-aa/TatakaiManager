@@ -78,7 +78,9 @@ class TrainingServiceTest {
     void setUp() {
         service = new TrainingService(bookingRepository, sheetRepository, memberRepository, entryRepository,
                 techniqueRepository, characterArtRepository, techniqueService, notebookService, rollService,
-                activityLog, events);
+                activityLog, events,
+                new com.tatakai.manager.sheet.service.BombService(rollService, activityLog,
+                        org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         Campaign campaign = Campaign.builder().id(UUID.randomUUID()).build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         CampaignMember m = CampaignMember.builder().id(UUID.randomUUID()).campaign(campaign).user(player)
@@ -221,5 +223,61 @@ class TrainingServiceTest {
         ts.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.TIMESKIP);
         service.processUpTo(ts, (short) 3);
         assertThat(sheet.getPhysicalFatigue()).isEqualTo(1);
+    }
+
+    private com.tatakai.manager.sheet.entity.BombState.Cycle cycle(String key) {
+        var c = com.tatakai.manager.sheet.entity.BombState.Cycle.builder().id(UUID.randomUUID()).key(key).daysLeft(30).build();
+        com.tatakai.manager.sheet.service.rules.BombRules.of(sheet).getCycles().add(c);
+        return c;
+    }
+
+    @Test
+    @DisplayName("§55: Ciclo dá 1 Pleno extra por alvo; marca que treinou")
+    void extraFullOncePerCycle() {
+        ts.setVenue(TrainingVenue.COMMON_GYM);
+        var c = cycle("CICLO_PESADO");
+        for (short day = 1; day <= 5; day++) book(day, (short) 1, SoloActivityType.TREINO, "STR", null);
+
+        for (short day = 2; day <= 6; day++) {
+            sheet.setPhysicalFatigue(0); // isola o limite semanal do Desgaste
+            service.processUpTo(ts, day);
+        }
+
+        assertThat(entries).extracting(TrainingEntry::isFull).containsExactly(true, true, true, true, false);
+        assertThat(c.getExtraUsed()).containsExactly("STR");
+        assertThat(c.isTrained()).isTrue();
+        assertThat(c.getDaysLeft()).isEqualTo(25);
+    }
+
+    @Test
+    @DisplayName("§55: Distensão bloqueia o treino do atributo")
+    void distensionBlocksTraining() {
+        com.tatakai.manager.sheet.service.rules.BombRules.of(sheet).getEffects().add(
+                com.tatakai.manager.sheet.entity.BombState.Effect.builder().id(UUID.randomUUID()).kind("DISTENSAO")
+                        .target("STR").daysLeft(14).build());
+        book((short) 1, (short) 1, SoloActivityType.TREINO, "STR", null);
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).singleElement().satisfies(e -> {
+            assertThat(e.getStatus()).isEqualTo(TrainingEntryStatus.LOST);
+            assertThat(e.getNote()).contains("Distensão");
+        });
+    }
+
+    @Test
+    @DisplayName("§55: Pré-Treino piora o Repouso um grau e cobra +1 Desgaste Mental; só o Tratado efetivo acelera a queda")
+    void preWorkoutWorsensRest() {
+        sheet.setMentalFatigue(4);
+        sheet.setDoses(new ArrayList<>(List.of(new com.tatakai.manager.sheet.entity.DoseEntry("PRE_TREINO", 1, 0, false))));
+        com.tatakai.manager.sheet.service.rules.BombRules.of(sheet).setPressure(5);
+        book((short) 1, (short) 1, SoloActivityType.REPOUSO, null, RestQuality.TREATED);
+
+        service.processUpTo(ts, (short) 2);
+
+        // Confortável: −1 Mental; Colateral +1 → 4
+        assertThat(sheet.getMentalFatigue()).isEqualTo(4);
+        assertThat(sheet.getBombs().getCleanDays()).isEqualTo(1);
+        assertThat(sheet.getBombs().getTreatedDays()).isZero();
     }
 }

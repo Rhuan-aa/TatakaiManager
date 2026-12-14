@@ -67,6 +67,12 @@ public final class TrainingRules {
         return train(target, tal, bt, nthToday, fullsThisWeek, kpIndex, band, venue, false);
     }
 
+    /** Plenos por semana e alvo físico: local, Estação portátil, bônus de Ciclo/Abstinência, Teto de 4 (§55). */
+    public static int fullLimit(TrainingVenue venue, boolean portableKit, FatigueBand band, int bonus) {
+        int base = weeklyFullLimit(venue) + (venue == TrainingVenue.FIELD && portableKit ? 1 : 0) + bonus;
+        return Math.max(1, Math.min(4, base) - (band == FatigueBand.DRAINED ? 1 : 0));
+    }
+
     /**
      * Um treino de atributo/recurso. `nthToday`: 1-based no dia e alvo (Sobrecarga); `fullsThisWeek`: Plenos já
      * feitos na semana neste alvo; `band`: faixa de Desgaste do tipo antes do treino; `portableKit`: se há Estação portátil para o
@@ -74,6 +80,11 @@ public final class TrainingRules {
      */
     public static Outcome train(String target, int tal, BodyType bt, int nthToday, int fullsThisWeek, int kpIndex,
                                 FatigueBand band, TrainingVenue venue, boolean portableKit) {
+        return train(target, tal, bt, nthToday, fullsThisWeek, kpIndex, band, venue, portableKit, 0);
+    }
+
+    public static Outcome train(String target, int tal, BodyType bt, int nthToday, int fullsThisWeek, int kpIndex,
+                                FatigueBand band, TrainingVenue venue, boolean portableKit, int bonus) {
         if (band == FatigueBand.COLLAPSE) return new Outcome(0, false, 0, true, "Colapso: treino bloqueado");
         boolean mental = isMental(target);
         int fatigue = nthToday == 2 ? 2 : 1;
@@ -82,12 +93,7 @@ public final class TrainingRules {
         int gain = baseGain(target, tal, bt, kpIndex);
         boolean full = true;
         if (!mental) {
-            int baseLimit = weeklyFullLimit(venue);
-            if (venue == TrainingVenue.FIELD && portableKit) {
-                baseLimit += 1;
-            }
-            int limit = baseLimit - (band == FatigueBand.DRAINED ? 1 : 0);
-            full = fullsThisWeek < Math.max(1, limit);
+            full = fullsThisWeek < fullLimit(venue, portableKit, band, bonus);
         } else if (band == FatigueBand.DRAINED) {
             gain = Math.max(0, gain - 1);
         }
@@ -103,6 +109,19 @@ public final class TrainingRules {
             if (before <= top && after > top) return top - before;
         }
         return gain;
+    }
+
+    /** Qualidade com Kit e traço (não somam): traço sobe até Confortável, ou força Tratado. */
+    public static RestQuality restQuality(RestQuality q, boolean firstAidKit, int traitSteps, boolean traitTreated) {
+        if (traitTreated) return RestQuality.TREATED;
+        RestQuality kit = firstAidKit && (q == RestQuality.SIMPLE || q == RestQuality.COMFORTABLE) ? RestQuality.TREATED : q;
+        int up = Math.min(q.ordinal() + traitSteps, RestQuality.COMFORTABLE.ordinal());
+        return up > kit.ordinal() ? RestQuality.values()[up] : kit;
+    }
+
+    /** Dado do Repouso subido `steps` passos (d6→d8→d10→d12). */
+    public static int restDie(RestQuality q, int steps) {
+        return Math.min(12, restDie(q) + 2 * steps);
     }
 
     public static int restDie(RestQuality q) {

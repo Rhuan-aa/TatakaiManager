@@ -64,7 +64,7 @@ public final class CombatRules {
             case STANCH -> 3;
             case MOVE -> 1;
             case MINOR_OFFENSIVE, DISENGAGE, STAND_UP -> 2;
-            case FREE, WILL_TEST -> 0;
+            case FREE, WILL_TEST, TRAIT -> 0; // TRAIT: o custo vem do plugin
         };
     }
 

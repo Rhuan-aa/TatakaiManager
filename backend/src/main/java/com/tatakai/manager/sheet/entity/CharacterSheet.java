@@ -166,6 +166,11 @@ public class CharacterSheet {
     @Builder.Default
     private List<DoseEntry> doses = new ArrayList<>();
 
+    /** Bombas e Pressão (§55); nulo = nunca usou. Ler por BombRules.of. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "bombs", columnDefinition = "jsonb")
+    private BombState bombs;
+
     @PrePersist
     void onCreate() {
         Instant now = Instant.now();

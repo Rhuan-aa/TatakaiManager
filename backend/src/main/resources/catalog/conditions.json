@@ -293,7 +293,7 @@
     "key": "ESTIMULADO",
     "name": "Estimulante de Combate",
     "effect": "Imune a Desorientado e Atordoado; +2 em Testes de Vontade",
-    "exit": "3 rodadas; depois +2 Desgaste Físico, +1 Mental e SP máximo −25% até o Repouso",
+    "exit": "3 rodadas; Estimulante de Combate: +2 Desgaste Físico ao fim",
     "defaultExpiresAt": "COUNTER",
     "stack": "RENEW"
   },

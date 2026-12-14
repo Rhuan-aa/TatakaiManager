@@ -87,7 +87,7 @@ class CharacterTechniqueServiceTest {
     @BeforeEach
     void setUp() {
         service = new CharacterTechniqueService(sheetRepository, memberRepository, campaignNpcRepository,
-                characterArtRepository, techniqueRepository, martialArtRepository, activityLog, events, npcVisibilityRepository);
+                characterArtRepository, techniqueRepository, martialArtRepository, activityLog, events, npcVisibilityRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);

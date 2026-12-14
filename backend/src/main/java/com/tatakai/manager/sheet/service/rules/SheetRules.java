@@ -130,7 +130,16 @@ public final class SheetRules {
 
     /** Sobrecarregado ou pior: Movimentação pela metade e desvantagem em DES e Esquiva. */
     public static boolean overloaded(CharacterSheet s) {
-        return loadState(carriedKg(s.getInventory()), carryKg(s)) != LoadState.FREE;
+        return overloaded(s, 1);
+    }
+
+    /** `factor`: multiplicador de carga vindo de traços (1 = neutro). */
+    public static boolean overloaded(CharacterSheet s, double factor) {
+        return loadState(carriedKg(s.getInventory()), carryKg(s, factor)) != LoadState.FREE;
+    }
+
+    public static int carryKg(CharacterSheet s, double factor) {
+        return (int) Math.round(carryKg(s) * factor);
     }
 
     public static int carryKg(CharacterSheet s) {

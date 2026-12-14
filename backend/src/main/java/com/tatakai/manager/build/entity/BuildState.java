@@ -15,6 +15,8 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 public class BuildState {
+    /** Peso digitado pelo jogador; null = calculado pela fórmula (RN-ATR-08) com a CON final, no envio. */
+    private Double manualWeightKg;
     private Integer traitCountRoll;
     private List<TraitSlot> traitSlots = new ArrayList<>();
     private boolean traitsConfirmed;

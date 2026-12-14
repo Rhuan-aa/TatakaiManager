@@ -84,7 +84,7 @@ class ProgressionServiceTest {
     @BeforeEach
     void setUp() {
         service = new ProgressionService(sheetRepository, memberRepository, characterArtRepository, fightRepository,
-                overcomeRepository, instinctRepository, timeSkipRepository, rivalRepository, catalogService, activityLog, events);
+                overcomeRepository, instinctRepository, timeSkipRepository, rivalRepository, catalogService, activityLog, events, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);

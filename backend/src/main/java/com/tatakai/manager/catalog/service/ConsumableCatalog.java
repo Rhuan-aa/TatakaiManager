@@ -16,11 +16,12 @@ public class ConsumableCatalog {
 
     /**
      * use: SELF (Ação Menor em si), ALLY (Ação Maior em aliado), OFFENSIVE (Ação Menor ofensiva num alvo), AMMO (munição, §50.2), NONE (fora de
-     * combate). effect: STANCH, STANCH_HEAL, WAKE_KP, SP_1D6, GRIP_CHALK, PEPPER, STIMULANT; null = o Mestre aplica.
+     * combate), MAJOR (Ação Maior em si ou aliado). effect: ver CombatService.useItem; null = o Mestre aplica.
+     * risk: Dado de Risco das Bombas (§55).
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Def(String key, String name, String group, String use, String effect, String text, boolean dose,
-                      String price, String access) {}
+                      String price, String access, String risk) {}
 
     private List<Def> defs;
 

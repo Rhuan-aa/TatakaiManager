@@ -196,7 +196,7 @@ public class SheetExportService {
                 data,
                 traits ? s.getTraits().stream().map(t -> new TraitData(t.getTraitId(), t.getTraitVersion(), t.getName(),
                         t.getRarity(), t.getCategory(), t.getDescription(), t.getBuildGains(), t.getAcquiredIn(),
-                        t.isGainsApplied())).toList() : null,
+                        t.isGainsApplied(), t.getTraitKey())).toList() : null,
                 traits ? s.getClans().stream().map(c -> new ClanData(c.getClanId(), c.getClanVersion(), c.getName(),
                         c.getBuildGains())).toList() : null,
                 arts, loose,
@@ -297,7 +297,7 @@ public class SheetExportService {
                 }
                 s.getTraits().add(CharacterTrait.builder().sheet(s)
                         .traitId(found.map(TraitDefinition::getId).orElse(t.traitId())).traitVersion(t.traitVersion())
-                        .name(t.name()).rarity(t.rarity()).category(t.category()).description(t.description())
+                        .name(t.name()).traitKey(trustedKey(found, t)).rarity(t.rarity()).category(t.category()).description(t.description())
                         .buildGains(t.buildGains()).acquiredIn(t.acquiredIn()).gainsApplied(t.gainsApplied()).build());
             }
         }
@@ -397,6 +397,12 @@ public class SheetExportService {
     }
 
     /** Procura no catálogo pelo id do arquivo e, se não achar, pelo nome. */
+    /** A chave do arquivo não vale: só a do traço global, ativo e de mesmo nome dá mecânica. */
+    private static String trustedKey(java.util.Optional<TraitDefinition> found, TraitData t) {
+        return found.filter(d -> d.getCampaignId() == null && !d.isRetired() && d.getName().equalsIgnoreCase(t.name()))
+                .map(TraitDefinition::getKey).orElse(null);
+    }
+
     private static <T> java.util.Optional<T> byIdOrName(java.util.function.Function<UUID, java.util.Optional<T>> byId,
                                                          java.util.function.Function<String, java.util.Optional<T>> byName,
                                                          UUID id, String name) {
