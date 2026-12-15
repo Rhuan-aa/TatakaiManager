@@ -49,6 +49,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +67,7 @@ class TrainingServiceTest {
     @Mock private RollService rollService;
     @Mock private SheetActivityLogService activityLog;
     @Mock private ApplicationEventPublisher events;
+    @Mock private com.tatakai.manager.npc.repository.NpcRepository npcRepository;
 
     private TrainingService service;
     private final List<TrainingEntry> entries = new ArrayList<>();
@@ -80,7 +82,7 @@ class TrainingServiceTest {
                 techniqueRepository, characterArtRepository, techniqueService, notebookService, rollService,
                 activityLog, events,
                 new com.tatakai.manager.sheet.service.BombService(rollService, activityLog,
-                        org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+                        org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), npcRepository);
         Campaign campaign = Campaign.builder().id(UUID.randomUUID()).build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         CampaignMember m = CampaignMember.builder().id(UUID.randomUUID()).campaign(campaign).user(player)
@@ -111,6 +113,138 @@ class TrainingServiceTest {
         TimeSkipDay d = TimeSkipDay.builder().id(UUID.randomUUID()).timeSkip(ts).dayNumber(day).build();
         bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber(slot)
                 .soloActivityType(type).trainingTarget(target).restQuality(q).idlePointCost((short) 1).build());
+    }
+
+    private com.tatakai.manager.martial.entity.CharacterTechnique lessonTechnique(
+            com.tatakai.manager.martial.entity.TechniqueState state) {
+        var t = com.tatakai.manager.martial.entity.CharacterTechnique.builder().id(UUID.randomUUID()).sheet(sheet)
+                .name("Soco Reto").state(state).trainingPoints(10).build();
+        lenient().when(techniqueRepository.findById(t.getId())).thenReturn(Optional.of(t));
+        lenient().when(techniqueService.applyTraining(eq(t), org.mockito.ArgumentMatchers.anyInt())).thenReturn("ok");
+        return t;
+    }
+
+    private void lessonWith(com.tatakai.manager.npc.entity.Didactics didactics,
+                            com.tatakai.manager.martial.entity.CharacterTechnique t) {
+        UUID npcId = UUID.randomUUID();
+        lenient().when(npcRepository.findById(npcId)).thenReturn(Optional.of(
+                com.tatakai.manager.npc.entity.Npc.builder().id(npcId).didactics(didactics).build()));
+        TimeSkipDay d = TimeSkipDay.builder().id(UUID.randomUUID()).timeSkip(ts).dayNumber((short) 1).build();
+        bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber((short) 1)
+                .npcId(npcId).soloActivityType(SoloActivityType.TREINO).trainingTarget("TECHNIQUE")
+                .techniqueId(t.getId()).idlePointCost((short) 1).build());
+    }
+
+    private com.tatakai.manager.martial.entity.CharacterArt senseiSetup(
+            com.tatakai.manager.npc.entity.Didactics didactics, com.tatakai.manager.catalog.entity.Graduation npcGrad, UUID[] npcOut) {
+        UUID artId = UUID.randomUUID();
+        var ca = com.tatakai.manager.martial.entity.CharacterArt.builder().id(UUID.randomUUID()).sheet(sheet).artId(artId)
+                .artName("Boxe").graduation(com.tatakai.manager.catalog.entity.Graduation.BEGINNER)
+                .status(com.tatakai.manager.martial.entity.CharacterArtStatus.ACTIVE).build();
+        lenient().when(characterArtRepository.findById(ca.getId())).thenReturn(Optional.of(ca));
+        lenient().when(techniqueService.applyGraduationTraining(eq(ca), org.mockito.ArgumentMatchers.anyInt())).thenReturn("ok");
+        UUID npcId = UUID.randomUUID();
+        npcOut[0] = npcId;
+        lenient().when(npcRepository.findById(npcId)).thenReturn(Optional.of(
+                com.tatakai.manager.npc.entity.Npc.builder().id(npcId).name("Mestre Ko").didactics(didactics).build()));
+        CharacterSheet npcSheet = CharacterSheet.builder().id(UUID.randomUUID()).npcId(npcId).build();
+        lenient().when(sheetRepository.findByNpcId(npcId)).thenReturn(Optional.of(npcSheet));
+        lenient().when(characterArtRepository.findBySheetIdOrderByCreatedAt(npcSheet.getId())).thenReturn(List.of(
+                com.tatakai.manager.martial.entity.CharacterArt.builder().id(UUID.randomUUID()).sheet(npcSheet).artId(artId)
+                        .graduation(npcGrad).status(com.tatakai.manager.martial.entity.CharacterArtStatus.ACTIVE).build()));
+        return ca;
+    }
+
+    private void senseiBooking(com.tatakai.manager.martial.entity.CharacterArt ca, UUID npcId, short day) {
+        TimeSkipDay d = TimeSkipDay.builder().id(UUID.randomUUID()).timeSkip(ts).dayNumber(day).build();
+        bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber((short) 1)
+                .npcId(npcId).npcName("Mestre Ko").soloActivityType(SoloActivityType.TREINO).trainingTarget("GRADUATION")
+                .characterArtId(ca.getId()).idlePointCost((short) 1).build());
+    }
+
+    @Test
+    @DisplayName("Sensei: instrutor Educador de graduação superior rende 2 pontos e fica marcado para esta graduação")
+    void sensei_educator_givesTwo() {
+        UUID[] npc = new UUID[1];
+        var ca = senseiSetup(com.tatakai.manager.npc.entity.Didactics.EDUCATOR,
+                com.tatakai.manager.catalog.entity.Graduation.INTERMEDIATE, npc);
+        senseiBooking(ca, npc[0], (short) 1);
+
+        service.processUpTo(ts, (short) 2);
+
+        verify(techniqueService).applyGraduationTraining(ca, 2);
+        assertThat(ca.getSenseiNpcIds()).containsExactly(npc[0]);
+    }
+
+    @Test
+    @DisplayName("Sensei: graduação do instrutor igual à do aluno não rende (treino perdido)")
+    void sensei_notSuperior_lost() {
+        UUID[] npc = new UUID[1];
+        var ca = senseiSetup(com.tatakai.manager.npc.entity.Didactics.SAGE,
+                com.tatakai.manager.catalog.entity.Graduation.BEGINNER, npc);
+        senseiBooking(ca, npc[0], (short) 1);
+
+        service.processUpTo(ts, (short) 2);
+
+        org.mockito.Mockito.verify(techniqueService, org.mockito.Mockito.never())
+                .applyGraduationTraining(eq(ca), org.mockito.ArgumentMatchers.anyInt());
+        assertThat(entries.get(0).getStatus()).isEqualTo(TrainingEntryStatus.LOST);
+    }
+
+    @Test
+    @DisplayName("Sensei: mesmo instrutor só vale uma vez por graduação; Sem Aptidão não oferece")
+    void sensei_secondUse_and_noAptitude_lost() {
+        UUID[] npc = new UUID[1];
+        var ca = senseiSetup(com.tatakai.manager.npc.entity.Didactics.SAGE,
+                com.tatakai.manager.catalog.entity.Graduation.MASTER, npc);
+        ca.getSenseiNpcIds().add(npc[0]);
+        senseiBooking(ca, npc[0], (short) 1);
+        UUID[] npc2 = new UUID[1];
+        var ca2 = senseiSetup(com.tatakai.manager.npc.entity.Didactics.NONE,
+                com.tatakai.manager.catalog.entity.Graduation.MASTER, npc2);
+        senseiBooking(ca2, npc2[0], (short) 1);
+
+        service.processUpTo(ts, (short) 2);
+
+        org.mockito.Mockito.verify(techniqueService, org.mockito.Mockito.never())
+                .applyGraduationTraining(any(), org.mockito.ArgumentMatchers.anyInt());
+        assertThat(entries).allMatch(e -> e.getStatus() == TrainingEntryStatus.LOST);
+    }
+
+    @Test
+    @DisplayName("Didática: aula de Educador soma +1 ao aprender técnica em treino")
+    void lesson_educator_addsOne() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, t);
+
+        service.processUpTo(ts, (short) 2);
+
+        verify(techniqueService).applyTraining(t, com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()) + 1);
+    }
+
+    @Test
+    @DisplayName("Didática: maestria de técnica já aprendida não recebe o bônus")
+    void lesson_mastery_noBonus() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, t);
+
+        service.processUpTo(ts, (short) 2);
+
+        verify(techniqueService).applyTraining(t, com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()));
+    }
+
+    @Test
+    @DisplayName("Didática: Sem Aptidão rola 1d100 no servidor (77 → +1) e registra a rolagem")
+    void lesson_none_rollsD100() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.NONE, t);
+        when(rollService.rollInternal(eq(sheet), eq("1d100"), anyString(), any(), any()))
+                .thenReturn(Roll.builder().total(77).build());
+
+        service.processUpTo(ts, (short) 2);
+
+        verify(techniqueService).applyTraining(t, com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()) + 1);
+        assertThat(entries.get(0).getNote()).contains("77");
     }
 
     @Test

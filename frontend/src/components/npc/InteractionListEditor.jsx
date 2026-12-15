@@ -1,5 +1,5 @@
 // Tipos de interação predefinidos. "Outro" libera um campo para tipo personalizado.
-const PREDEFINED_TYPES = ['Treino', 'Sparring', 'Negociação', 'Aprendizado'];
+const PREDEFINED_TYPES = ['Treino', 'Sparring', 'Negociação', 'Aprendizado', 'Diálogo', 'Aula', 'Sensei'];
 
 /**
  * Editor das interações de um NPC: cada entrada tem tipo (dropdown, com "Outro"
@@ -13,7 +13,12 @@ export default function InteractionListEditor({ items, onChange }) {
 
   function changeType(index, selected) {
     // "Outro" limpa o tipo para o usuário digitar um valor livre
-    update(index, 'type', selected === 'Outro' ? '' : selected);
+    // "Diálogo" é a conversa rápida do slot extra: sugere custo 0
+    onChange(items.map((it, i) => (i === index ? {
+      ...it,
+      type: selected === 'Outro' ? '' : selected,
+      ...(selected === 'Diálogo' ? { idlePointCost: 0 } : {}),
+    } : it)));
   }
 
   function add() {
@@ -102,8 +107,8 @@ export default function InteractionListEditor({ items, onChange }) {
                 className="mt-2 w-full field text-sm"
               />
             )}
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={item.description}
               onChange={(e) => update(i, 'description', e.target.value)}
               placeholder="Descrição (opcional)"

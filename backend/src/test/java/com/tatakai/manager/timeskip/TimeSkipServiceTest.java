@@ -51,6 +51,7 @@ class TimeSkipServiceTest {
     @Mock private BookingRepository bookingRepository;
     @Mock private InteractionLogRepository logRepository;
     @Mock private com.tatakai.manager.timeskip.repository.TimeSkipSubmissionRepository submissionRepository;
+    @Mock private com.tatakai.manager.timeskip.repository.TimeSkipActivityRepository activityRepository;
 
     private TimeSkipService service;
 
@@ -65,7 +66,7 @@ class TimeSkipServiceTest {
     void setUp() {
         service = new TimeSkipService(timeSkipRepository, campaignRepository, memberRepository,
                 bookingRepository, logRepository, trainingService,
-                org.mockito.Mockito.mock(com.tatakai.manager.sheet.repository.CharacterSheetRepository.class), events, submissionRepository);
+                org.mockito.Mockito.mock(com.tatakai.manager.sheet.repository.CharacterSheetRepository.class), events, submissionRepository, activityRepository);
         master = User.builder().id(UUID.randomUUID()).name("Mestre").build();
         player = User.builder().id(UUID.randomUUID()).name("Player").build();
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Aether").master(master).build();
@@ -74,6 +75,45 @@ class TimeSkipServiceTest {
     private void mockMaster(boolean isMaster) {
         when(memberRepository.existsByCampaignIdAndUserIdAndRole(
                 campaign.getId(), master.getId(), Role.MASTER)).thenReturn(isMaster);
+    }
+
+    private TimeSkip createAndCapture(CreateTimeSkipRequest req) {
+        when(campaignRepository.findById(campaign.getId())).thenReturn(Optional.of(campaign));
+        mockMaster(true);
+        when(timeSkipRepository.existsByCampaignIdAndStatus(campaign.getId(), TimeSkipStatus.ACTIVE))
+                .thenReturn(false);
+        when(timeSkipRepository.save(any(TimeSkip.class))).thenAnswer(inv -> {
+            TimeSkip ts = inv.getArgument(0);
+            ts.setId(UUID.randomUUID());
+            return ts;
+        });
+        service.create(campaign.getId(), master.getId(), req);
+        ArgumentCaptor<TimeSkip> captor = ArgumentCaptor.forClass(TimeSkip.class);
+        verify(timeSkipRepository).save(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("TimeSkip comum sem pontos informados: 2 por dia (14 por semana, regra do livro)")
+    void create_timeSkipMode_defaultsToTwoSlotsPerDay() {
+        TimeSkip ts = createAndCapture(new CreateTimeSkipRequest("Temporada", (short) 7));
+        assertThat(ts.getSlotsPerDay()).isEqualTo((short) 2);
+    }
+
+    @Test
+    @DisplayName("Período Ocioso sem pontos informados: 4 por dia (dia normal)")
+    void create_idlePeriod_defaultsToFourSlotsPerDay() {
+        TimeSkip ts = createAndCapture(new CreateTimeSkipRequest("Dia", (short) 1,
+                com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD));
+        assertThat(ts.getSlotsPerDay()).isEqualTo((short) 4);
+    }
+
+    @Test
+    @DisplayName("TimeSkip comum aceita pontos por dia configurados")
+    void create_timeSkipMode_keepsConfiguredSlotsPerDay() {
+        TimeSkip ts = createAndCapture(new CreateTimeSkipRequest("Temporada", (short) 7,
+                com.tatakai.manager.timeskip.entity.TimeSkipMode.TIMESKIP, (short) 3));
+        assertThat(ts.getSlotsPerDay()).isEqualTo((short) 3);
     }
 
     @Test
@@ -198,6 +238,36 @@ class TimeSkipServiceTest {
         verify(logRepository).deleteByBookingIn(bookings);
         verify(bookingRepository).deleteAll(bookings);
         verify(timeSkipRepository).delete(ts);
+    }
+
+    @Test
+    @DisplayName("Exclusão: apaga as atividades customizadas antes do TimeSkip (FK sem cascade)")
+    void delete_withCustomActivities_removesActivitiesBeforeTimeSkip() {
+        TimeSkip ts = TimeSkip.builder()
+                .id(UUID.randomUUID()).campaign(campaign).name("Com atividade")
+                .totalDays((short) 3).status(TimeSkipStatus.ACTIVE).build();
+        when(timeSkipRepository.findById(ts.getId())).thenReturn(Optional.of(ts));
+        mockMaster(true);
+        when(bookingRepository.findByTimeSkipDay_TimeSkipId(ts.getId())).thenReturn(List.of());
+        List<com.tatakai.manager.timeskip.entity.TimeSkipActivity> acts = List.of(
+                com.tatakai.manager.timeskip.entity.TimeSkipActivity.builder().id(UUID.randomUUID()).name("Festival").build());
+        when(activityRepository.findByTimeSkipIdOrderByCreatedAt(ts.getId())).thenReturn(acts);
+
+        service.delete(ts.getId(), master.getId());
+
+        org.mockito.InOrder order = inOrder(activityRepository, timeSkipRepository);
+        order.verify(activityRepository).deleteAll(acts);
+        order.verify(timeSkipRepository).delete(ts);
+    }
+
+    @Test
+    @DisplayName("TimeSkip Especial: Período Ocioso com vários dias gera N dias de 4 slots")
+    void create_idlePeriod_multipleDays_generatesNDaysWithFourSlots() {
+        TimeSkip ts = createAndCapture(new CreateTimeSkipRequest("Especial", (short) 5,
+                com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD));
+        assertThat(ts.getDays()).hasSize(5);
+        assertThat(ts.getSlotsPerDay()).isEqualTo((short) 4);
+        assertThat(ts.getMode()).isEqualTo(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
     }
 
     @Test

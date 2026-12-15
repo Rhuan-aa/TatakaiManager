@@ -205,6 +205,7 @@ public class CharacterTechniqueService {
         Graduation before = ca.getGraduation();
         ca.setGraduation(next);
         ca.setGraduationPoints(0);
+        ca.setSenseiNpcIds(new java.util.ArrayList<>());
         grantBases(c.sheet(), ca, art, next, next);
         return finish(c, "GRADUATE", "art:" + ca.getArtName(), before, next);
     }
@@ -222,10 +223,15 @@ public class CharacterTechniqueService {
 
     /** Treino de graduação vindo do TimeSkip: 1 ponto, sem TAL (§7.7). Devolve o texto, ou null se não rendeu. */
     public String applyGraduationTraining(CharacterArt ca) {
+        return applyGraduationTraining(ca, 1);
+    }
+
+    /** Treino de graduação com `points` pontos (Sensei: 2 ou 3). */
+    public String applyGraduationTraining(CharacterArt ca, int points) {
         if (ca.getStatus() != CharacterArtStatus.ACTIVE || ProgressionRules.nextGraduation(ca.getGraduation()) == null) {
             return null;
         }
-        ca.setGraduationPoints(ca.getGraduationPoints() + 1);
+        ca.setGraduationPoints(ca.getGraduationPoints() + points);
         return "graduação " + ca.getGraduationPoints();
     }
 

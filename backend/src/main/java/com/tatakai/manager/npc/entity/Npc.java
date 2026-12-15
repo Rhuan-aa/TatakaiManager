@@ -58,6 +58,12 @@ public class Npc {
 
     private Instant createdAt;
 
+    /** Didática como instrutor; nulo vale {@link Didactics#NONE}. */
+    private Didactics didactics;
+
+    /** Temperamento do NPC (nota do Mestre; o jogador não vê). */
+    private String temperament;
+
     /** Arte marcial do catálogo (opcional, ficha simples) e a graduação em que o NPC a domina. */
     private UUID martialArtId;
 

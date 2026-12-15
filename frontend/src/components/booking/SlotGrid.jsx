@@ -1,3 +1,4 @@
+import { DIDACTICS_LABEL } from '../npc/DidacticsFields';
 import { useCallback, useEffect, useState } from 'react';
 import { listBookings, createBooking, cancelBooking } from '../../api/bookings';
 import { listSheets } from '../../api/characterSheets';
@@ -13,7 +14,7 @@ import Icon from '../ui/Icon';
 
 const SLOTS = [1, 2, 3, 4];
 const SLOTS_PER_DAY = 4;
-// Slot extra do dia: aceita somente ações de custo zero, uma por jogador por dia
+// Slot extra do dia: ações de custo zero, uma por jogador por dia (no Período Ocioso, só conversa rápida com NPC)
 const EXTRA_SLOT = 5;
 const COLUMNS = [...SLOTS, EXTRA_SLOT];
 
@@ -114,6 +115,8 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [activeCell, setActiveCell] = useState(null);
   const [soloForm, setSoloForm] = useState(emptySoloForm);
   const [myTechniques, setMyTechniques] = useState([]);
+  const [lessonTech, setLessonTech] = useState('');
+  const [senseiArt, setSenseiArt] = useState('');
   const [myArts, setMyArts] = useState([]);
 
   // Técnicas da minha ficha (alvo de treino). Sem ficha: lista vazia.
@@ -281,7 +284,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
 
   useWebSocket(campaignId, handleSlotUpdate);
 
-  async function handleBook(npc, slot, interactionName) {
+  async function handleBook(npc, slot, interactionName, extra = {}) {
     setActionError('');
     setActiveCell(null);
     try {
@@ -290,6 +293,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
         dayNumber: day,
         slotNumber: slot,
         interactionName,
+        ...extra,
       });
       setBookings((prev) => ({
         ...prev,
@@ -440,16 +444,34 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
       }
       return activeCell === cellId ? (
         <div className="flex flex-col gap-1">
+          {interactions.some((it) => it.type === 'Aula') && (
+            <select className="field text-xs" value={lessonTech} onChange={(e) => setLessonTech(e.target.value)}
+              aria-label="Técnica a aprender na aula">
+              <option value="">Aula: escolha a técnica…</option>
+              {myTechniques.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          )}
+          {interactions.some((it) => it.type === 'Sensei') && (
+            <select className="field text-xs" value={senseiArt} onChange={(e) => setSenseiArt(e.target.value)}
+              aria-label="Arte a graduar com o Sensei">
+              <option value="">Sensei: escolha a arte…</option>
+              {myArts.map((a) => <option key={a.id} value={a.id}>{a.artName}</option>)}
+            </select>
+          )}
           {interactions.map((it, idx) => (
             <button
               key={idx}
               type="button"
-              onClick={() => handleBook(npc, slot, it.name)}
+              disabled={(it.type === 'Aula' && !lessonTech) || (it.type === 'Sensei' && !senseiArt)}
+              onClick={() => handleBook(npc, slot, it.name,
+                it.type === 'Aula' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }
+                  : it.type === 'Sensei' ? { trainingTarget: 'GRADUATION', characterArtId: senseiArt } : {})}
               title={it.description || undefined}
               className="btn-primary px-2 py-1 text-xs"
             >
               {it.type ? `[${it.type}] ` : ''}
               {it.name} · {it.idlePointCost} pts de ócio
+              {(it.type === 'Aula' || it.type === 'Sensei') && npc.didactics ? ` · ${DIDACTICS_LABEL[npc.didactics]}` : ''}
             </button>
           ))}
           <button
@@ -487,9 +509,9 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     const cellId = `solo:${slot}`;
     const isExtra = slot === EXTRA_SLOT;
     // Tipos fixos custam 1 ponto (cabem em qualquer slot 1-4, nunca no extra);
-    // atividades customizadas dependem do custo e do espaço restante do dia
+    // atividades customizadas dependem do custo e do espaço restante do dia; o extra é só de NPC
     const fixedOptions = isExtra ? [] : SOLO_TYPES;
-    const customOptions = customActivities.filter((a) => fits(slot, a.idlePointCost));
+    const customOptions = isExtra && timeSkip.mode === 'IDLE_PERIOD' ? [] : customActivities.filter((a) => fits(slot, a.idlePointCost));
     const canOpenForm =
       (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraToday);
 
@@ -578,7 +600,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               type="button"
               onClick={() => {
                 setActiveCell(cellId);
-                // No slot extra só há atividades customizadas de custo zero
+                // No extra só há atividades customizadas de custo zero (e nenhuma no Período Ocioso, que é só de NPC)
                 setSoloForm({
                   ...emptySoloForm(),
                   option: isExtra ? `${CUSTOM_OPTION_PREFIX}${customOptions[0].id}` : `${FIXED_OPTION_PREFIX}TREINO`,
@@ -595,7 +617,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 isExtra && usedExtraToday
                   ? 'Você já usou o slot extra deste dia'
                   : isExtra
-                    ? 'O slot extra aceita apenas ações de custo zero'
+                    ? (timeSkip.mode === 'IDLE_PERIOD' ? 'O slot extra do Período Ocioso aceita apenas conversa rápida com NPC' : 'O slot extra aceita apenas ações de custo zero')
                     : 'Nenhuma atividade cabe nos slots restantes do dia'
               }
             >
@@ -683,7 +705,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 <th
                   key={slot}
                   className={`slot-th ${slot === EXTRA_SLOT ? 'is-extra' : ''}`}
-                  title={slot === EXTRA_SLOT ? 'Slot extra: uma ação de custo zero por dia' : undefined}
+                  title={slot === EXTRA_SLOT ? (timeSkip.mode === 'IDLE_PERIOD' ? 'Slot extra: uma conversa rápida com NPC (custo zero) por dia' : 'Slot extra: uma ação de custo zero por dia') : undefined}
                 >
                   {slotLabel(slot)}
                 </th>

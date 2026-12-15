@@ -521,35 +521,37 @@ class BookingServiceTest {
         verify(bookingRepository, never()).save(any());
     }
 
+    private CreateBookingRequest extraDialogueReq() {
+        return new CreateBookingRequest(aldric.getId(), (short) 3, TimeSkipDay.EXTRA_SLOT_NUMBER, "Conversa",
+                null, null, null, null, null, null, null);
+    }
+
     @Test
-    @DisplayName("Slot extra: ação de custo zero agendada no slot extra com sucesso")
+    @DisplayName("Slot extra: interação de NPC de custo zero agendada no slot extra com sucesso")
     void book_zeroCost_inExtraSlot_success() {
-        TimeSkipActivity festival = TimeSkipActivity.builder().id(UUID.randomUUID())
-                .timeSkip(activeSkip).name("Festival da colheita")
-                .description("Participar do festival da vila").idlePointCost((short) 0).build();
+        aldric.getInteractions().add(new NpcInteraction("Diálogo", "Conversa", "Papo rápido", (short) 0));
         mockPlayerMember();
         when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
         when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
                 .thenReturn(Optional.of(day3));
-        when(timeSkipActivityRepository.findByIdAndTimeSkipId(festival.getId(), activeSkip.getId()))
-                .thenReturn(Optional.of(festival));
+        mockVisibleAssociation();
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
         when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
                 day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(false);
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(
-                day3.getId(), player.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId()))
+                .thenReturn(java.util.List.of());
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        BookingResponse res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
-                customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, festival.getId()));
+        BookingResponse res = service.book(campaign.getId(), activeSkip.getId(), player.getId(), extraDialogueReq());
 
         assertThat(res.slotNumber()).isEqualTo(TimeSkipDay.EXTRA_SLOT_NUMBER);
         assertThat(res.idlePointCost()).isEqualTo((short) 0);
     }
 
     @Test
-    @DisplayName("Slot extra: jogador só pode usar o slot extra uma vez por dia (400)")
-    void book_secondExtraSlotSameDay_rejected() {
+    @DisplayName("Slot extra: Período Ocioso: atividade customizada de custo zero não entra no slot extra (400)")
+    void book_customZeroCostActivity_inExtraSlot_idlePeriod_rejected() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
         TimeSkipActivity festival = TimeSkipActivity.builder().id(UUID.randomUUID())
                 .timeSkip(activeSkip).name("Festival da colheita")
                 .description("Participar do festival da vila").idlePointCost((short) 0).build();
@@ -560,14 +562,119 @@ class BookingServiceTest {
         when(timeSkipActivityRepository.findByIdAndTimeSkipId(festival.getId(), activeSkip.getId()))
                 .thenReturn(Optional.of(festival));
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
-        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
-                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(true);
 
         assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(),
                 customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, festival.getId())))
-                .isInstanceOf(InvalidBookingException.class);
+                .isInstanceOf(InvalidBookingException.class)
+                .hasMessageContaining("NPC");
 
         verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Slot extra: TimeSkip comum: atividade customizada de custo zero segue aceita no slot extra")
+    void book_customZeroCostActivity_inExtraSlot_timeSkip_accepted() {
+        TimeSkipActivity festival = TimeSkipActivity.builder().id(UUID.randomUUID())
+                .timeSkip(activeSkip).name("Festival da colheita")
+                .description("Participar do festival da vila").idlePointCost((short) 0).build();
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        when(timeSkipActivityRepository.findByIdAndTimeSkipId(festival.getId(), activeSkip.getId()))
+                .thenReturn(Optional.of(festival));
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+
+        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
+                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(false);
+        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(day3.getId(), player.getId()))
+                .thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        BookingResponse res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, festival.getId()));
+
+        assertThat(res.slotNumber()).isEqualTo(TimeSkipDay.EXTRA_SLOT_NUMBER);
+    }
+
+    @Test
+    @DisplayName("Slot extra: jogador só pode usar o slot extra uma vez por dia (400)")
+    void book_secondExtraSlotSameDay_rejected() {
+        aldric.getInteractions().add(new NpcInteraction("Diálogo", "Conversa", "Papo rápido", (short) 0));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
+                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), extraDialogueReq()))
+                .isInstanceOf(InvalidBookingException.class)
+                .hasMessageContaining("já usou");
+
+        verify(bookingRepository, never()).save(any());
+    }
+
+    private CreateBookingRequest lessonReq(String target, UUID techniqueId) {
+        return new CreateBookingRequest(aldric.getId(), (short) 3, (short) 1, "Aula de técnica", null, null, null,
+                target, techniqueId, null, null);
+    }
+
+    private void mockLessonEnv() {
+        aldric.getInteractions().add(new NpcInteraction("Aula", "Aula de técnica", "Ensino", (short) 1));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+    }
+
+    @Test
+    @DisplayName("Didática: interação \"Aula\" exige técnica a ensinar (400)")
+    void book_lesson_withoutTechnique_rejected() {
+        mockLessonEnv();
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), lessonReq(null, null)))
+                .isInstanceOf(InvalidBookingException.class)
+                .hasMessageContaining("técnica");
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Sensei: interação \"Sensei\" exige a arte a graduar (400)")
+    void book_sensei_withoutArt_rejected() {
+        aldric.getInteractions().add(new NpcInteraction("Sensei", "Treino sob mestre", "Ensino", (short) 1));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        var r = new CreateBookingRequest(aldric.getId(), (short) 3, (short) 1, "Treino sob mestre", null, null, null,
+                "GRADUATION", null, null, null);
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), r))
+                .isInstanceOf(InvalidBookingException.class).hasMessageContaining("arte");
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Didática: \"Aula\" guarda TREINO + técnica no booking com NPC")
+    void book_lesson_storesTrainingTarget() {
+        mockLessonEnv();
+        UUID techniqueId = UUID.randomUUID();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.book(campaign.getId(), activeSkip.getId(), player.getId(), lessonReq("TECHNIQUE", techniqueId));
+
+        org.mockito.ArgumentCaptor<Booking> cap = org.mockito.ArgumentCaptor.forClass(Booking.class);
+        verify(bookingRepository).save(cap.capture());
+        assertThat(cap.getValue().getSoloActivityType()).isEqualTo(com.tatakai.manager.timeskip.entity.SoloActivityType.TREINO);
+        assertThat(cap.getValue().getTrainingTarget()).isEqualTo("TECHNIQUE");
+        assertThat(cap.getValue().getTechniqueId()).isEqualTo(techniqueId);
     }
 
     @Test

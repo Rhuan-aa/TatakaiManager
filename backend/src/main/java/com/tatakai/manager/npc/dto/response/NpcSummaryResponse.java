@@ -20,5 +20,6 @@ public record NpcSummaryResponse(
         List<NpcInteractionDto> interactions,
         UUID sheetId, // null se o NPC não tem ficha
         boolean bookable, // false = fora da Agenda (só ficha/combate)
-        boolean combatReady // ficha com atributos/recursos preenchidos (§51.8)
+        boolean combatReady, // ficha com atributos/recursos preenchidos (§51.8)
+        com.tatakai.manager.npc.entity.Didactics didactics // quem ensina melhor (escolha de professor)
 ) {}

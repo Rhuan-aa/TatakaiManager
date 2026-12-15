@@ -37,6 +37,10 @@ import java.util.UUID;
 @Service
 public class TimeSkipService {
 
+    /** Pontos por dia de um TimeSkip comum: 14 pontos de rotina por semana = 2 por dia. */
+    private static final short TIMESKIP_SLOTS_PER_DAY = 2;
+
+
     private final TimeSkipRepository timeSkipRepository;
     private final CampaignRepository campaignRepository;
     private final CampaignMemberRepository memberRepository;
@@ -48,6 +52,7 @@ public class TimeSkipService {
 
     private final ApplicationEventPublisher events;
     private final TimeSkipSubmissionRepository submissionRepository;
+    private final com.tatakai.manager.timeskip.repository.TimeSkipActivityRepository activityRepository;
 
     public TimeSkipService(TimeSkipRepository timeSkipRepository,
                            CampaignRepository campaignRepository,
@@ -57,8 +62,10 @@ public class TimeSkipService {
                            TrainingService trainingService,
                            com.tatakai.manager.sheet.repository.CharacterSheetRepository sheetRepository,
                            ApplicationEventPublisher events,
-                           TimeSkipSubmissionRepository submissionRepository) {
+                           TimeSkipSubmissionRepository submissionRepository,
+                           com.tatakai.manager.timeskip.repository.TimeSkipActivityRepository activityRepository) {
         this.submissionRepository = submissionRepository;
+        this.activityRepository = activityRepository;
         this.events = events;
         this.sheetRepository = sheetRepository;
         this.trainingService = trainingService;
@@ -80,13 +87,18 @@ public class TimeSkipService {
             throw new ActiveTimeSkipExistsException();
         }
 
+        com.tatakai.manager.timeskip.entity.TimeSkipMode mode = req.mode() != null
+                ? req.mode() : com.tatakai.manager.timeskip.entity.TimeSkipMode.TIMESKIP;
+        // Livro: dia comum = 4 pontos de ócio; timeskip = 14 pontos de rotina por semana (2 por dia)
+        short defaultSlots = mode == com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD
+                ? TimeSkipDay.SLOTS_PER_DAY : TIMESKIP_SLOTS_PER_DAY;
         TimeSkip timeSkip = TimeSkip.builder()
                 .campaign(campaign)
                 .name(req.name())
                 .totalDays(req.totalDays())
                 .status(TimeSkipStatus.ACTIVE)
-                .slotsPerDay(req.slotsPerDay() != null ? req.slotsPerDay() : TimeSkipDay.SLOTS_PER_DAY)
-                .mode(req.mode() != null ? req.mode() : com.tatakai.manager.timeskip.entity.TimeSkipMode.TIMESKIP)
+                .slotsPerDay(req.slotsPerDay() != null ? req.slotsPerDay() : defaultSlots)
+                .mode(mode)
                 .build();
         timeSkip.generateDays();
 
@@ -120,7 +132,7 @@ public class TimeSkipService {
 
     /**
      * Exclui um TimeSkip por completo (ex.: criado por engano). Só o Mestre da campanha.
-     * Remove em cascata os agendamentos do TimeSkip e os logs vinculados a eles; os dias
+     * Remove em cascata os agendamentos do TimeSkip, os logs vinculados a eles, os envios e as atividades customizadas; os dias
      * são removidos por orphanRemoval ao apagar o TimeSkip.
      */
     @Transactional
@@ -135,6 +147,8 @@ public class TimeSkipService {
             bookingRepository.deleteAll(bookings);
         }
         submissionRepository.deleteAll(submissionRepository.findByTimeSkipId(timeSkipId));
+        // a FK de time_skip_activities não tem ON DELETE CASCADE no banco gerado pelo Hibernate
+        activityRepository.deleteAll(activityRepository.findByTimeSkipIdOrderByCreatedAt(timeSkipId));
         timeSkipRepository.delete(timeSkip);
         events.publishEvent(new CampaignUpdateMessage(timeSkip.getCampaign().getId(), "TIMESKIP", timeSkipId));
     }

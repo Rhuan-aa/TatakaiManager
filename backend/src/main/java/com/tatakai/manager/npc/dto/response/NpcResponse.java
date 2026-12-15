@@ -21,5 +21,8 @@ public record NpcResponse(
         /** Id da ficha digital do NPC (null se o NPC não tem ficha). */
         UUID sheetId,
         /** false = ficha leve (sem atributos/recursos): ainda não serve para combate. */
-        boolean combatReady
+        boolean combatReady,
+        com.tatakai.manager.npc.entity.Didactics didactics,
+        /** Só o dono/Mestre recebe; o jogador vê nulo. */
+        String temperament
 ) {}

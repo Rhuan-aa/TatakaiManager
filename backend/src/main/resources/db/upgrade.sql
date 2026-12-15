@@ -1821,3 +1821,4 @@ END $$;
 
 COMMIT;
 ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS trait_options character varying(500);
+ALTER TABLE public.character_arts ADD COLUMN IF NOT EXISTS sensei_npc_ids jsonb DEFAULT '[]';

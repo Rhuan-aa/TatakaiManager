@@ -11,12 +11,12 @@ import { RARITY, compareTraits } from '../ui/rarity';
  */
 export const EditCtx = createContext(null);
 
-const EMPTY = { attrs: {}, max: {}, el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
+const EMPTY = { attrs: {}, max: {}, lims: {}, el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
 const noop = () => {};
 
 function controls(draft, setDraft, readOnly) {
   if (readOnly) {
-    return { draft, readOnly: true, setAttr: noop, setMax: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
+    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
       dropAdded: noop, toggleRemove: noop, addItem: noop, dropItem: noop, toggleRemoveItem: noop, reset: noop };
   }
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -25,6 +25,7 @@ function controls(draft, setDraft, readOnly) {
     readOnly: false,
     setAttr: (k, v) => setDraft((d) => ({ ...d, attrs: { ...d.attrs, [k]: v } })),
     setMax: (k, v) => setDraft((d) => ({ ...d, max: { ...d.max, [k]: v } })),
+    setLimiter: (k, v) => setDraft((d) => ({ ...d, lims: { ...d.lims, [k]: v } })),
     setEl: (v) => setDraft((d) => ({ ...d, el: v })),
     setPs: (v) => setDraft((d) => ({ ...d, ps: v })),
     setMoney: (v) => setDraft((d) => ({ ...d, money: v })),
@@ -51,11 +52,12 @@ export function readOnlyCtl(sheet, changes) {
 
 /** Pedido salvo → rascunho, para desenhar as alterações no lugar de cada campo. */
 export function draftFrom(sheet, changes) {
-  const d = { ...EMPTY, attrs: {}, max: {}, add: [], remove: [], addItems: [], removeItems: [] };
+  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, add: [], remove: [], addItems: [], removeItems: [] };
   const p = sheet.progress ?? {};
   for (const c of changes) {
     if (c.action === 'SET_ATTRIBUTE') d.attrs[c.field] = c.value;
     else if (c.action === 'SET_MAX') d.max[c.field] = c.value;
+    else if (c.action === 'ADJUST_LIMITER') d.lims[c.field] = (limiterBefore(sheet, c.field) ?? 0) + c.value;
     else if (c.action === 'GRANT_FIGHT_EXPERIENCE') d.el = (p.fightExperience ?? 0) + c.value;
     else if (c.action === 'ADJUST_OVERCOME_POINTS') d.ps = (p.pendingOvercomePoints ?? 0) + c.value;
     else if (c.action === 'ADJUST_MONEY') d.money = (sheet.money ?? 0) + c.value;
@@ -65,6 +67,42 @@ export function draftFrom(sheet, changes) {
     else if (c.action === 'REMOVE_ITEM') d.removeItems.push(c.targetId);
   }
   return d;
+}
+
+/** Limitadores editáveis: chave do servidor → rótulo. TAL não tem limitador. */
+export const LIMITER_FIELDS = [
+  ['STR', 'FOR'], ['DEX', 'DES'], ['CON', 'CON'], ['INT', 'INT'], ['CHA', 'CAR'], ['MEN', 'MEN'],
+  ['HP', 'HP'], ['SP', 'SP'], ['KP', 'PQ'],
+];
+
+/** Limitador calculado hoje (já com ajustes); null quando um traço o anula ou a seção está oculta. */
+export function limiterBefore(sheet, key) {
+  const d = sheet.derived;
+  if (!d) return null;
+  if (key === 'HP') return d.hpLimiter ?? null;
+  if (key === 'SP') return d.spLimiter ?? null;
+  if (key === 'KP') return d.kpLimiter ?? null;
+  return d.limiters?.[key] ?? null;
+}
+
+/** Campos do limitador no Modo edição; limitador anulado por traço fica travado. */
+export function LimiterEditor({ sheet, ctl }) {
+  return (
+    <div className="grid grid-cols-3 gap-2 text-xs uppercase">
+      {LIMITER_FIELDS.map(([key, label]) => {
+        const before = limiterBefore(sheet, key);
+        return (
+          <div key={key} className="flex flex-col gap-0.5">
+            <span className="font-bold">{label}</span>
+            {before == null
+              ? <span className="opacity-60" title="Anulado por um traço">sem limitador</span>
+              : <EditField label={`Limitador ${label}`} min={0} before={before} after={ctl.draft.lims[key] ?? before}
+                  onChange={(n) => ctl.setLimiter(key, n)} readOnly={ctl.readOnly} />}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /** Diferenças entre a ficha e o rascunho, já no formato dos ajustes do Mestre. */
@@ -77,6 +115,11 @@ export function buildChanges(sheet, draft, reason) {
   const base = { HP: sheet.resources?.hpMax, SP: sheet.resources?.spMax, KP: sheet.resources?.kpMax };
   for (const [k, v] of Object.entries(draft.max)) {
     if (v !== base[k]) push({ action: 'SET_MAX', field: k, value: v });
+  }
+  // O jogador digita o limitador final; o servidor guarda só o ajuste (delta) sobre o calculado
+  for (const [k, v] of Object.entries(draft.lims)) {
+    const before = limiterBefore(sheet, k);
+    if (before != null && v !== before) push({ action: 'ADJUST_LIMITER', field: k, value: v - before });
   }
   const elDelta = draft.el == null ? 0 : draft.el - sheet.progress.fightExperience;
   if (elDelta > 0) push({ action: 'GRANT_FIGHT_EXPERIENCE', value: elDelta });
@@ -100,9 +143,10 @@ export function changedParts(sheet, ctl) {
   const attrs = Object.entries(d.attrs).some(([k, v]) => v !== sheet.attributes?.[k]);
   const resources = Object.entries(d.max).some(([k, v]) => v !== base[k])
     || (d.el != null && d.el !== p.fightExperience) || (d.ps != null && d.ps !== p.pendingOvercomePoints);
+  const limiters = Object.entries(d.lims).some(([k, v]) => v !== limiterBefore(sheet, k));
   const traits = d.add.length > 0 || d.remove.length > 0;
   const inventory = d.addItems.length > 0 || d.removeItems.length > 0 || (d.money != null && d.money !== sheet.money);
-  return { attrs, resources, traits, inventory, overview: attrs || resources || traits };
+  return { attrs, resources, limiters, traits, inventory, overview: attrs || resources || limiters || traits };
 }
 
 /** Selo "alterado" para títulos de bloco. */

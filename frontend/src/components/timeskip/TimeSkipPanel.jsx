@@ -22,6 +22,12 @@ const inputClass = 'field';
 
 const SUB_LABEL = { PENDING: 'Aguardando', APPROVED: 'Aprovado', REJECTED: 'Recusado' };
 
+/** Rótulo do tipo: Período Ocioso (1 dia), TimeSkip Especial (N dias, cada um como Período Ocioso) ou TimeSkip (Normal). */
+function kindLabel(t) {
+  if (t.mode !== 'IDLE_PERIOD') return 'TimeSkip';
+  return t.totalDays > 1 ? 'TimeSkip Especial' : 'Período Ocioso';
+}
+
 export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSkipId }) {
   const toast = useToast();
   const [timeSkips, setTimeSkips] = useState([]);
@@ -30,7 +36,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(null);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: '', totalDays: 1, mode: 'IDLE_PERIOD', slotsPerDay: 4 });
+  const [form, setForm] = useState({ name: '', totalDays: 1, kind: 'IDLE', slotsPerDay: 4 });
   const [createError, setCreateError] = useState('');
   const [createFields, setCreateFields] = useState({});
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -116,21 +122,18 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
       return;
     }
     try {
+      // Período Ocioso = 1 dia; TimeSkip Normal = regras do livro (semanal); Especial = N dias, cada um como Período Ocioso
       const created = await createTimeSkip(campaignId, {
         name: form.name,
-        totalDays: form.mode === 'IDLE_PERIOD' ? 1 : Number(form.totalDays),
-        mode: form.mode,
+        totalDays: form.kind === 'IDLE' ? 1 : Number(form.totalDays),
+        mode: form.kind === 'NORMAL' ? 'TIMESKIP' : 'IDLE_PERIOD',
         slotsPerDay: Number(form.slotsPerDay),
       });
       setTimeSkips((prev) => [...prev, created]);
       setSelectedId(created.id);
       setCreating(false);
-      setForm({ name: '', totalDays: 1, mode: 'IDLE_PERIOD', slotsPerDay: 4 });
-      toast(
-        form.mode === 'IDLE_PERIOD'
-          ? `Período Ocioso "${created.name}" criado.`
-          : `TimeSkip "${created.name}" criado.`
-      );
+      setForm({ name: '', totalDays: 1, kind: 'IDLE', slotsPerDay: 4 });
+      toast(`${kindLabel(created)} "${created.name}" criado.`);
     } catch (err) {
       const parsed = parseApiError(err);
       setCreateError(parsed.message);
@@ -172,7 +175,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
     try {
       const updated = await closeTimeSkip(selected.id);
       upsert(updated);
-      toast('TimeSkip encerrado.');
+      toast(`${kindLabel(selected)} encerrado.`);
     } catch (err) {
       setError(parseApiError(err).message);
     }
@@ -189,7 +192,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
         return remaining;
       });
       setConfirmingDelete(false);
-      toast('TimeSkip excluído.');
+      toast(`${kindLabel(selected)} excluído.`);
     } catch (err) {
       setError(parseApiError(err).message);
     } finally {
@@ -229,7 +232,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                 <span
                   className={`caption ${isIdle ? '' : 'bg-[var(--ink)] text-[var(--paper)]'}`}
                 >
-                  {isIdle ? 'Ócio' : 'TimeSkip'}
+                  {kindLabel(t)}
                 </span>
                 <span>{t.name}</span>
                 {t.status === 'CLOSED' && (
@@ -244,7 +247,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
             <button
               type="button"
               onClick={() => {
-                setForm({ name: 'Dia Ocioso', totalDays: 1, mode: 'IDLE_PERIOD', slotsPerDay: 4 });
+                setForm({ name: 'Dia Ocioso', totalDays: 1, kind: 'IDLE', slotsPerDay: 4 });
                 setCreating(true);
               }}
               className="btn-primary px-3 py-1.5 text-sm"
@@ -254,7 +257,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
             <button
               type="button"
               onClick={() => {
-                setForm({ name: '', totalDays: 7, mode: 'TIMESKIP', slotsPerDay: 4 });
+                setForm({ name: '', totalDays: 7, kind: 'NORMAL', slotsPerDay: 2 });
                 setCreating(true);
               }}
               className="btn-secondary px-3 py-1.5 text-sm"
@@ -273,32 +276,28 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
           className="panel mt-4 p-4"
           noValidate
         >
+          <h3 className="panel-title mb-3">{form.kind === 'IDLE' ? 'Novo Período Ocioso (um dia)' : 'Novo TimeSkip'}</h3>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="w-full sm:w-64">
-              <label htmlFor="ts-mode" className="block text-sm font-bold uppercase text-[var(--text)]">
-                Tipo de período
-              </label>
-              <select
-                id="ts-mode"
-                value={form.mode}
-                onChange={(e) => {
-                  const newMode = e.target.value;
-                  setForm((p) => ({
-                    ...p,
-                    mode: newMode,
-                    totalDays: newMode === 'IDLE_PERIOD' ? (p.totalDays === 7 ? 1 : p.totalDays) : (p.totalDays === 1 ? 7 : p.totalDays),
-                    name:
-                      newMode === 'IDLE_PERIOD' && (!p.name || p.name === '')
-                        ? 'Dia Ocioso'
-                        : p.name,
-                  }));
-                }}
-                className={inputClass}
-              >
-                <option value="IDLE_PERIOD">Período Ocioso — um único dia (pontos de ócio configuráveis)</option>
-                <option value="TIMESKIP">TimeSkip — Salto temporal (fora de cena / semanas)</option>
-              </select>
-            </div>
+            {form.kind !== 'IDLE' && (
+              <div className="w-full sm:w-72">
+                <label htmlFor="ts-kind" className="block text-sm font-bold uppercase text-[var(--text)]">
+                  Tipo de TimeSkip
+                </label>
+                <select
+                  id="ts-kind"
+                  value={form.kind}
+                  onChange={(e) => {
+                    const kind = e.target.value;
+                    // Normal: livro (14 pontos por semana = 2 por dia); Especial: cada dia vale um Período Ocioso (4 pontos)
+                    setForm((p) => ({ ...p, kind, slotsPerDay: kind === 'NORMAL' ? 2 : 4 }));
+                  }}
+                  className={inputClass}
+                >
+                  <option value="NORMAL">Normal — regras do livro (semanal, 2 pontos/dia, envio p/ aprovação)</option>
+                  <option value="SPECIAL">Especial — cada dia funciona como um Período Ocioso (4 pontos/dia)</option>
+                </select>
+              </div>
+            )}
             <div className="flex-1">
               <label htmlFor="ts-name" className="block text-sm font-bold uppercase text-[var(--text)]">
                 Nome
@@ -315,10 +314,9 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                 <p className="mt-1 text-xs text-[var(--accent)]">{createFields.name}</p>
               )}
             </div>
-            {form.mode === 'IDLE_PERIOD' ? (
               <div className="w-full sm:w-28">
                 <label htmlFor="ts-points" className="block text-sm font-bold uppercase text-[var(--text)]">
-                  Pontos de ócio
+                  {form.kind === 'IDLE' ? 'Pontos de ócio' : 'Pontos/dia'}
                 </label>
                 <input
                   id="ts-points"
@@ -330,12 +328,12 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                   onChange={(e) => setForm((p) => ({ ...p, slotsPerDay: e.target.value }))}
                   className={inputClass}
                 />
-                <p className="hint mt-1">Padrão 4. Use mais para um TimeSkip em que cada dia vale um período maior. O slot extra (custo 0) continua existindo.</p>
+                <p className="hint mt-1">{form.kind === 'NORMAL' ? 'Padrão 2 por dia (14 por semana, regra do livro).' : 'Padrão 4 (dia comum).'} O slot extra (custo 0) continua existindo.</p>
                 {createFields.slotsPerDay && (
                   <p className="mt-1 text-xs text-[var(--accent)]">{createFields.slotsPerDay}</p>
                 )}
               </div>
-            ) : (
+            {form.kind !== 'IDLE' && (
             <div className="w-full sm:w-28">
               <label htmlFor="ts-days" className="block text-sm font-bold uppercase text-[var(--text)]">
                 Dias
@@ -391,7 +389,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                 <button
                   type="button"
                   onClick={() => {
-                    setForm({ name: 'Dia Ocioso', totalDays: 1, mode: 'IDLE_PERIOD', slotsPerDay: 4 });
+                    setForm({ name: 'Dia Ocioso', totalDays: 1, kind: 'IDLE', slotsPerDay: 4 });
                     setCreating(true);
                   }}
                   className="btn-primary px-3 py-1.5 text-sm"
@@ -401,7 +399,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                 <button
                   type="button"
                   onClick={() => {
-                    setForm({ name: '', totalDays: 7, mode: 'TIMESKIP', slotsPerDay: 4 });
+                    setForm({ name: '', totalDays: 7, kind: 'NORMAL', slotsPerDay: 2 });
                     setCreating(true);
                   }}
                   className="btn-secondary px-3 py-1.5 text-sm"
@@ -419,7 +417,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
               <span
                 className={`caption ${selected.mode === 'IDLE_PERIOD' ? '' : 'bg-[var(--ink)] text-[var(--paper)]'}`}
               >
-                {selected.mode === 'IDLE_PERIOD' ? 'Período Ocioso' : 'TimeSkip'}
+                {kindLabel(selected)}
               </span>
               <h2 className="title-stamp text-2xl">
                 {selected.name}
@@ -431,7 +429,9 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
               )}
             </div>
             <p className="text-xs text-[var(--muted)] font-medium">
-              {selected.mode === 'IDLE_PERIOD'
+              {selected.mode === 'IDLE_PERIOD' && selected.totalDays > 1
+                ? `TimeSkip Especial: ${selected.totalDays} dias; cada dia funciona como um Período Ocioso (${selected.slotsPerDay ?? 4} pontos de ócio + 1 slot extra). O Mestre avança os dias; dias passados ficam bloqueados e treino e repouso são processados dia a dia.`
+                : selected.mode === 'IDLE_PERIOD'
                 ? `Período Ocioso: um dia com ${selected.slotsPerDay ?? 4} pontos de ócio + 1 slot extra (custo 0). Quem não atua no dia não sofre desgaste.`
                 : 'TimeSkip (Salto Temporal): os dias só organizam a agenda e podem ser editados a qualquer momento. Treino, repouso e desgaste são consolidados ao encerrar.'}
             </p>
@@ -470,7 +470,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                     className="btn-secondary px-3 py-1.5 text-sm text-[var(--accent)]"
                   >
                     {preview ? 'Confirmar: ' : ''}
-                    {selected.mode === 'IDLE_PERIOD' ? 'Encerrar Período' : 'Encerrar TimeSkip'}
+                    {`Encerrar ${kindLabel(selected)}`}
                   </button>
                   {preview && (
                     <button type="button" onClick={() => setPreview(null)} className="btn-secondary px-3 py-1.5 text-sm">
@@ -515,7 +515,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                   onClick={() => setConfirmingDelete(true)}
                   className="ml-auto btn-secondary px-3 py-1.5 text-sm text-[var(--accent)]"
                 >
-                  {selected.mode === 'IDLE_PERIOD' ? 'Excluir Período' : 'Excluir TimeSkip'}
+                  {`Excluir ${kindLabel(selected)}`}
                 </button>
               )}
             </div>

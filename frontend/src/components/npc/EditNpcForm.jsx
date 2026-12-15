@@ -3,6 +3,7 @@ import { updateNpc, uploadNpcImage, deleteNpcImage } from '../../api/npcs';
 import { parseApiError } from '../../api/parseApiError';
 import DetailListEditor from './DetailListEditor';
 import InteractionListEditor from './InteractionListEditor';
+import DidacticsFields from './DidacticsFields';
 import NpcImagePicker from './NpcImagePicker';
 
 const inputClass =
@@ -10,6 +11,8 @@ const inputClass =
 
 export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
   const [name, setName] = useState(npc.name);
+  const [didactics, setDidactics] = useState(npc.didactics ?? 'NONE');
+  const [temperament, setTemperament] = useState(npc.temperament ?? '');
   const [description, setDescription] = useState(npc.description ?? '');
   const [interactions, setInteractions] = useState(
     npc.interactions?.map((i) => ({
@@ -48,6 +51,8 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
       knowledge: knowledge.filter((k) => k.name.trim()),
       specs: specs.filter((s) => s.name.trim()),
       interactions: buildInteractions(),
+      didactics,
+      temperament: temperament.trim() || null,
     };
   }
 
@@ -118,6 +123,9 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
           hasImage={npc.hasImage}
           onChange={setImageAction}
         />
+
+        <DidacticsFields didactics={didactics} temperament={temperament}
+          onDidactics={setDidactics} onTemperament={setTemperament} />
 
         <InteractionListEditor items={interactions} onChange={setInteractions} />
 

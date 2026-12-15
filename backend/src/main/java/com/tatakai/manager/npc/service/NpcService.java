@@ -102,6 +102,8 @@ public class NpcService {
                 .knowledge(toDetails(req.knowledge()))
                 .specs(toDetails(req.specs()))
                 .interactions(toInteractions(req.interactions()))
+                .didactics(req.didactics())
+                .temperament(req.temperament())
                 .createdAt(Instant.now())
                 .build();
 
@@ -128,6 +130,8 @@ public class NpcService {
         npc.getSpecs().addAll(toDetails(req.specs()));
         npc.getInteractions().clear();
         npc.getInteractions().addAll(toInteractions(req.interactions()));
+        npc.setDidactics(req.didactics());
+        npc.setTemperament(req.temperament());
 
         NpcResponse out = toResponse(npcRepository.save(npc), null);
         campaignNpcRepository.findByNpcId(npcId).forEach(a -> notifyNpcs(a.getCampaign().getId(), npcId));
@@ -223,7 +227,7 @@ public class NpcService {
                 .map(n -> new NpcSummaryResponse(n.getId(), n.getName(), true,
                         npcImageRepository.existsById(n.getId()),
                         toInteractionDtos(n.getInteractions()), sheetIdOf(sheets, n.getId()), true,
-                        readyOf(sheets, n.getId())))
+                        readyOf(sheets, n.getId()), n.getDidactics()))
                 .toList();
     }
 
@@ -249,7 +253,7 @@ public class NpcService {
                     return new NpcSummaryResponse(a.getNpcId(), npc.getName(),
                             a.isVisible(), npcImageRepository.existsById(a.getNpcId()),
                             toInteractionDtos(npc.getInteractions()), sheetIdOf(sheets, a.getNpcId()), a.isBookable(),
-                            readyOf(sheets, a.getNpcId()));
+                            readyOf(sheets, a.getNpcId()), npc.getDidactics());
                 })
                 .toList();
     }
@@ -265,7 +269,11 @@ public class NpcService {
             throw new NpcNotFoundException();
         }
         Npc npc = npcRepository.findById(npcId).orElseThrow(NpcNotFoundException::new);
-        return toResponse(npc, assoc.isVisible());
+        NpcResponse full = toResponse(npc, assoc.isVisible());
+        if (role == Role.MASTER) return full;
+        return new NpcResponse(full.id(), full.name(), full.description(), full.knowledge(), full.specs(),
+                full.interactions(), full.ownerId(), full.hasImage(), full.visible(), full.sheetId(),
+                full.combatReady(), full.didactics(), null);
     }
 
     // ---------- imagem (retrato) do NPC ----------
@@ -392,6 +400,7 @@ public class NpcService {
                 npcImageRepository.existsById(npc.getId()),
                 visible,
                 sheetRepository.findByNpcId(npc.getId()).map(CharacterSheet::getId).orElse(null),
-                sheetRepository.findByNpcId(npc.getId()).map(CharacterSheet::isCombatReady).orElse(false));
+                sheetRepository.findByNpcId(npc.getId()).map(CharacterSheet::isCombatReady).orElse(false),
+                npc.getDidactics(), npc.getTemperament());
     }
 }

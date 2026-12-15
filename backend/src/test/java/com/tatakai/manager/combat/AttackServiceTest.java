@@ -2054,10 +2054,11 @@ class AttackServiceTest {
 
         CreateAttackRequest socoGenitais = new CreateAttackRequest(pA.getId(), RollSourceType.BASIC_ATTACK, null, null,
                 BasicAttack.SOCO, AttackActionKind.MAJOR, List.of(pN.getId()), "Genitais", null);
-        AttackResponse r = fight(socoGenitais, ReactionType.NONE, msg(15, 10, 5), null);
+        AttackResponse r = fight(socoGenitais, ReactionType.NONE, msg(15, 10, 8), null);
 
         assertThat(r.targets().get(0).outcome()).isEqualTo(AttackOutcome.HIT);
         assertThat(npcSheet.getCurrentHp()).isEqualTo(30);
+        // perda fixa de 5 SP, não o dano do golpe (8)
         assertThat(npcSheet.getCurrentSp()).isEqualTo(5);
     }
 
@@ -2068,6 +2069,25 @@ class AttackServiceTest {
         CreateAttackRequest soco = new CreateAttackRequest(pA.getId(), RollSourceType.BASIC_ATTACK, null, null,
                 BasicAttack.SOCO, AttackActionKind.MAJOR, List.of(pN.getId()), "Genitais", null);
         return fight(soco, ReactionType.NONE, atk, msg(willTotal, 10, null));
+    }
+
+    @Test
+    @DisplayName("Coquilha: golpe nos Genitais tira só 5 SP fixos, sem dano de HP nem Vulnerável")
+    void groinGuardLosesFlatFiveSpRegardlessOfDamage() {
+        wear(npcSheet, "COQUILHA");
+        groinStrike(5, msg(15, 10, 9));
+        assertThat(npcSheet.getCurrentSp()).isEqualTo(15);
+        assertThat(npcSheet.getCurrentHp()).isEqualTo(30);
+        assertThat(cList).noneMatch(c -> "VULNERAVEL".equals(c.getConditionKey()));
+    }
+
+    @Test
+    @DisplayName("Coquilha: nem no crítico há Teste de Vontade ou Vulnerável")
+    void groinGuardSkipsWillEvenOnCritical() {
+        wear(npcSheet, "COQUILHA");
+        groinStrike(5, msg(25, 20, 9));
+        assertThat(npcSheet.getCurrentSp()).isEqualTo(15);
+        assertThat(cList).noneMatch(c -> "VULNERAVEL".equals(c.getConditionKey()));
     }
 
     @Test

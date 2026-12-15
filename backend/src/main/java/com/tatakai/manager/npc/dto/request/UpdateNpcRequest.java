@@ -26,6 +26,18 @@ public record UpdateNpcRequest(
         List<NpcDetailDto> specs,
 
         @Valid
-        List<NpcInteractionDto> interactions
+        List<NpcInteractionDto> interactions,
 
-) {}
+        com.tatakai.manager.npc.entity.Didactics didactics,
+
+        @Size(max = 500)
+        @Pattern(regexp = "^[^<>]*$", message = "temperamento contém caracteres inválidos")
+        String temperament
+
+) {
+    /** Construtor sem didática/temperamento (NPC comum). */
+    public UpdateNpcRequest(String name, String description, List<NpcDetailDto> knowledge, List<NpcDetailDto> specs,
+            List<NpcInteractionDto> interactions) {
+        this(name, description, knowledge, specs, interactions, null, null);
+    }
+}

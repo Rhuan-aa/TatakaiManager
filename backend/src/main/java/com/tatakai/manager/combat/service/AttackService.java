@@ -1017,8 +1017,9 @@ public class AttackService {
                 boolean groin = normReg.contains("genita") || normReg.contains("virilha");
                 boolean groinGuarded = groin && equipment.wears(tsh, "GROIN_GUARD");
                 if (groinGuarded) {
-                    log(e, tp.getId(), "Coquilha de " + tp.getName() + ": golpe nos Genitais causa apenas " + dmg + " de dano no SP");
-                    vital.applySp(e, tp, tsh, -dmg, vctx);
+                    // Livro (Ataques Localizados + Coquilha): só a perda fixa de 5 SP, sem dano de HP nem Teste de Vontade
+                    log(e, tp.getId(), "Coquilha de " + tp.getName() + ": golpe nos Genitais causa só −5 SP, sem Teste de Vontade");
+                    vital.applySp(e, tp, tsh, -5, vctx);
                 } else if (breath == ModuleRules.Breath.SP_ONLY) {
                     log(e, tp.getId(), "Golpe no Fôlego: " + dmg + " de dano no SP de " + tp.getName());
                     vital.applySp(e, tp, tsh, -dmg, vctx);
@@ -1032,7 +1033,7 @@ public class AttackService {
                     vital.applySp(e, tp, tsh, -dice, vctx);
                 }
                 int persist = ModuleRules.persistentTurns(items);
-                if (persist > 0 && dmg / 2 > 0) persistent(e, att, tp, dmg / 2, persist);
+                if (!groinGuarded && persist > 0 && dmg / 2 > 0) persistent(e, att, tp, dmg / 2, persist);
                 // só golpe contundente tira PQ em Ponto de Nocaute; Impactante soma
                 boolean blunt = weapon == null || "BLUNT".equals(weapon.damageType());
                 int kp = !blunt ? 0 : VitalRules.kpLoss(a.getRegion(), headBonus(attSheet, a) + basicKp(a, tp, ctx)

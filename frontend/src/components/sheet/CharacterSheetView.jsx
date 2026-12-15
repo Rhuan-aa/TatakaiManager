@@ -19,7 +19,7 @@ import { useToast } from '../../contexts/ToastContext';
 import CharacterSheetForm from './CharacterSheetForm';
 import GmAdjustmentPanel from './GmAdjustmentPanel';
 import { DeleteSheetBlock, ChangeRequestsBlock } from './SheetManagePanels';
-import { ChangedTag, EditBar, EditCtx, EditField, PendingBar, TraitAdder, changedParts, readOnlyCtl, useEditDraft } from './SheetEditMode';
+import { ChangedTag, EditBar, EditCtx, EditField, LimiterEditor, PendingBar, TraitAdder, changedParts, readOnlyCtl, useEditDraft } from './SheetEditMode';
 import RollsPanel from './RollsPanel';
 import ActivityLogPanel from './ActivityLogPanel';
 import MartialPanel from './MartialPanel';
@@ -680,11 +680,17 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
             </>
           )}
         </Block>}
-        {show(radarAxes) && <Block title="Limitadores">
+        {show(radarAxes) && <Block title="Limitadores" changed={parts.limiters}>
           {!radarAxes ? <Hidden name="atributos ou recursos" /> : (
             <div className="flex flex-col items-center gap-2">
               <LimiterRadar axes={radarAxes} />
               <p className="hint">Vértice destacado = acima do limitador.</p>
+              {ed && (
+                <div className="w-full">
+                  <p className="hint mb-1">Os limitadores podem subir (recompensas, Clãs, Specs). Digite o valor final; o Mestre aprova.</p>
+                  <LimiterEditor sheet={sheet} ctl={ed} />
+                </div>
+              )}
             </div>
           )}
         </Block>}

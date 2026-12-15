@@ -102,6 +102,23 @@ public final class TrainingRules {
         return new Outcome(gain, full, fatigue, false, full ? null : "Treino Parcial");
     }
 
+    /**
+     * Bônus de didática ao aprender técnica/base (livro, Treino): Educador +1, Sábio +2; Sem Aptidão (ou nulo) usa o
+     * d100 rolado no servidor: 1–40 vale 0, 41–100 vale +1.
+     */
+    public static int didacticsBonus(com.tatakai.manager.npc.entity.Didactics d, int d100) {
+        if (d == com.tatakai.manager.npc.entity.Didactics.EDUCATOR) return 1;
+        if (d == com.tatakai.manager.npc.entity.Didactics.SAGE) return 2;
+        return d100 <= 40 ? 0 : 1;
+    }
+
+    /** Pontos de graduação de um treino com Sensei: Educador 2, Sábio 3; Sem Aptidão não oferece (0). */
+    public static int senseiPoints(com.tatakai.manager.npc.entity.Didactics d) {
+        if (d == com.tatakai.manager.npc.entity.Didactics.EDUCATOR) return 2;
+        if (d == com.tatakai.manager.npc.entity.Didactics.SAGE) return 3;
+        return 0;
+    }
+
     /** RN-ATR-06: ganho por treino que cruzaria 3→4, 6→7 ou 9→10 para no topo da faixa. */
     public static int barrierCap(int before, int gain) {
         int after = before + gain;
@@ -158,7 +175,9 @@ public final class TrainingRules {
             int used = 0;
             for (var b : mine) {
                 if (b.getTimeSkipDay().getDayNumber() != day) continue;
-                var solo = b.getNpcId() == null ? b.getSoloActivityType() : null;
+                var lesson = b.getNpcId() != null && b.getSoloActivityType() == com.tatakai.manager.timeskip.entity.SoloActivityType.TREINO
+                        && b.getTrainingTarget() != null; // aula com NPC conta como treino
+                var solo = b.getNpcId() == null || lesson ? b.getSoloActivityType() : null;
                 if (solo == com.tatakai.manager.timeskip.entity.SoloActivityType.REPOUSO && b.getRestQuality() != null) rested = true;
                 if (solo == com.tatakai.manager.timeskip.entity.SoloActivityType.TREINO && b.getTrainingTarget() != null
                         || solo == com.tatakai.manager.timeskip.entity.SoloActivityType.FORJA) works = true;

@@ -19,6 +19,25 @@ class TrainingRulesTest {
     }
 
     @Test
+    @DisplayName("Didática: Educador +1, Sábio +2; Sem Aptidão +1 só com d100 acima de 40")
+    void didacticsBonus() {
+        assertThat(TrainingRules.didacticsBonus(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, 5)).isEqualTo(1);
+        assertThat(TrainingRules.didacticsBonus(com.tatakai.manager.npc.entity.Didactics.SAGE, 5)).isEqualTo(2);
+        assertThat(TrainingRules.didacticsBonus(com.tatakai.manager.npc.entity.Didactics.NONE, 40)).isZero();
+        assertThat(TrainingRules.didacticsBonus(com.tatakai.manager.npc.entity.Didactics.NONE, 41)).isEqualTo(1);
+        assertThat(TrainingRules.didacticsBonus(null, 99)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Sensei: Educador 2 pontos, Sábio 3; Sem Aptidão não oferece")
+    void senseiPoints() {
+        assertThat(TrainingRules.senseiPoints(com.tatakai.manager.npc.entity.Didactics.EDUCATOR)).isEqualTo(2);
+        assertThat(TrainingRules.senseiPoints(com.tatakai.manager.npc.entity.Didactics.SAGE)).isEqualTo(3);
+        assertThat(TrainingRules.senseiPoints(com.tatakai.manager.npc.entity.Didactics.NONE)).isZero();
+        assertThat(TrainingRules.senseiPoints(null)).isZero();
+    }
+
+    @Test
     @DisplayName("F4a — RN-PROG-01: base + floor(modQ(TAL)/2) + tipo corporal; CAR/HP/SP base 2; PQ a cada 4º")
     void baseGain() {
         assertThat(TrainingRules.baseGain("STR", 25, BodyType.MESOMORPH, 1)).isEqualTo(1 + 1 + 1);

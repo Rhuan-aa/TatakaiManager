@@ -33,6 +33,13 @@ agendamento abaixo do nível, técnica liberada pela afinidade, barra própria (
 
 ### 1.2 Didática do instrutor + Sensei em outros treinos e estudos
 
+> **Entrega 1 feita em 15/12/2026:** `Npc.didactics` (`NONE|EDUCATOR|SAGE`) e `temperament` (só o Mestre vê); interação do tipo "Aula" agenda
+> um treino de técnica com o NPC (`BookingService.buildNpcBooking` exige `trainingTarget=TECHNIQUE` + `techniqueId`); ao avançar o dia,
+> `TrainingService.train` soma o bônus (Educador +1, Sábio +2, Sem Aptidão d100 no servidor: 41+ vale +1) só em técnica/base `IN_TRAINING`
+> (maestria não recebe). Decisões: Bases recebem o bônus; só os tipos "Aula"/"Sensei" contam (Treino/Aprendizado antigos não mudam).
+> **Entrega 2 feita em 15/12/2026:** interação "Sensei" (treino de graduação, `trainingTarget=GRADUATION` + `characterArtId`): Educador 2 pontos, Sábio 3, Sem Aptidão não oferece; o instrutor precisa ter graduação superior na mesma arte (ficha do NPC) e vale uma vez por graduação do aluno (`character_arts.sensei_npc_ids`, zerada em `graduate`; coluna em `upgrade.sql`). Treino inválido vira `LOST` com a razão na nota.
+> **Falta:** Entrega 3 (Conhecimento na ficha, Specs e Traços).
+
 **Pedido.** Adicionar **didática** ao NPC. O Sensei deve poder afetar outros treinos e estudos (por exemplo o sistema de
 Conhecimento) nas interações com ele. Se o NPC não puder ser Sensei, integrar com a agenda: usar uma interação com o
 professor soma o bônus do nível de ensino nas interações de treino (Specs, artes marciais, traços e conhecimentos).
@@ -80,6 +87,8 @@ para lá) e **NPCs conhecidos** com anotações do jogador.
 
 ### 1.4 Limitadores editáveis
 
+> **Feito em 15/12/2026** (sem commit): `2026-12-15-limitadores-editaveis-design.md`. Bloco "Limitadores" do Modo edição (`LimiterEditor` em `SheetEditMode.jsx`); backend sem mudança. O texto abaixo é o levantamento original.
+
 **Pedido.** Os Limitadores devem poder ser editados.
 
 **Já existe.**
@@ -111,6 +120,8 @@ resolvidas no `AttackService` com regras próprias; o auditório de módulos est
 - Mesmos métodos do `AttackService` do item 1.1; fazer em sequência, não em paralelo.
 
 ### 1.6 Slot extra só com interação de diálogo com NPC
+
+> **Feito em 15/12/2026** (sem commit): spec `2026-12-14-slot-extra-interacao-npc-design.md`, plano `plans/2026-12-14-slot-extra-interacao-npc.md`. A regra vale só no Período Ocioso (interação de NPC de custo 0); o TimeSkip comum não mudou, e passou a nascer com 2 pontos/dia (14/semana, livro; Período Ocioso = 4). Não precisou de `upgrade.sql` (interação é documento Mongo). O texto abaixo é o levantamento original.
 
 **Pedido.** O slot extra só pode ser usado em interações de diálogo com NPC (criar esse tipo de interação de NPC).
 

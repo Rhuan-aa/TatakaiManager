@@ -9,6 +9,7 @@ import TraitPicker from './TraitPicker';
 import { randomNpc } from './randomNpc';
 import DetailListEditor from './DetailListEditor';
 import InteractionListEditor from './InteractionListEditor';
+import DidacticsFields from './DidacticsFields';
 import NpcImagePicker from './NpcImagePicker';
 import NpcMartialArt from './NpcMartialArt';
 import Icon from '../ui/Icon';
@@ -18,6 +19,8 @@ const inputClass =
 
 export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
   const [name, setName] = useState('');
+  const [didactics, setDidactics] = useState('NONE');
+  const [temperament, setTemperament] = useState('');
   const [description, setDescription] = useState('');
   const [interactions, setInteractions] = useState([]);
   const [art, setArt] = useState({ artId: null, graduation: 'BEGINNER' });
@@ -74,6 +77,8 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
       knowledge: knowledge.filter((k) => k.name.trim()),
       specs: specs.filter((s) => s.name.trim()),
       interactions: buildInteractions(),
+      didactics,
+      temperament: temperament.trim() || null,
     };
   }
 
@@ -165,6 +170,9 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
         </div>
 
         <NpcImagePicker hasImage={false} onChange={setImageAction} />
+
+        <DidacticsFields didactics={didactics} temperament={temperament}
+          onDidactics={setDidactics} onTemperament={setTemperament} />
 
         <InteractionListEditor items={interactions} onChange={setInteractions} />
 

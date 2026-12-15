@@ -130,6 +130,11 @@ public class BookingService {
         return response;
     }
 
+    /** Tipo de interação de NPC que ensina técnica (didática). */
+    static final String LESSON_TYPE = "Aula";
+    /** Tipo de interação de NPC que treina graduação (Sensei). */
+    static final String SENSEI_TYPE = "Sensei";
+
     private Booking buildNpcBooking(UUID campaignId, Role role, TimeSkipDay day,
                                     CreateBookingRequest req, UUID requesterId) {
         if (req.interactionName() == null || req.interactionName().isBlank()) {
@@ -154,15 +159,34 @@ public class BookingService {
                 .orElseThrow(() -> new InvalidBookingException(
                         "Este NPC não aceita a interação: " + req.interactionName()));
 
-        return Booking.builder()
+        boolean lesson = LESSON_TYPE.equalsIgnoreCase(interaction.getType());
+        if (lesson && (!TrainingRules.TECHNIQUE.equals(req.trainingTarget()) || req.techniqueId() == null)) {
+            throw new InvalidBookingException("escolha a técnica que o NPC vai ensinar");
+        }
+        boolean sensei = SENSEI_TYPE.equalsIgnoreCase(interaction.getType());
+        if (sensei && (!TrainingRules.GRADUATION.equals(req.trainingTarget()) || req.characterArtId() == null)) {
+            throw new InvalidBookingException("escolha a arte a graduar com o Sensei");
+        }
+        Booking.BookingBuilder builder = Booking.builder()
                 .timeSkipDay(day)
                 .npcId(npc.getId())
                 .npcName(npc.getName())
                 .user(loadUser(requesterId))
                 .slotNumber(req.slotNumber())
                 .interactionName(interaction.getName())
-                .idlePointCost(interaction.getIdlePointCost())
-                .build();
+                .idlePointCost(interaction.getIdlePointCost());
+        if (lesson) {
+            // Aula: o NPC ensina uma técnica da ficha do jogador; o treino é processado ao avançar o dia
+            builder.soloActivityType(SoloActivityType.TREINO)
+                    .trainingTarget(TrainingRules.TECHNIQUE)
+                    .techniqueId(req.techniqueId());
+        }
+        if (sensei) {
+            builder.soloActivityType(SoloActivityType.TREINO)
+                    .trainingTarget(TrainingRules.GRADUATION)
+                    .characterArtId(req.characterArtId());
+        }
+        return builder.build();
     }
 
     // ---------- treino solo: mesmo slot, sem NPC ----------
@@ -241,7 +265,7 @@ public class BookingService {
      * Regras de ocupação: uma ação de custo N >= 1 ocupa N slots consecutivos a partir
      * do selecionado e precisa caber dentro dos slots do dia
      * ({@code TimeSkip.slotsPerDay}, 1..12). Ações de custo zero usam exclusivamente o slot extra
-     * ({@code TimeSkip.extraSlotNumber()}), limitado a uma por jogador por dia.
+     * ({@code TimeSkip.extraSlotNumber()}), no Período Ocioso só com interação de NPC, limitado a uma por jogador por dia.
      * Verificação otimista; a constraint única (dia, npc, slot) segue como garantia
      * final em concorrência para o slot inicial de reservas com NPC.
      */
@@ -251,6 +275,10 @@ public class BookingService {
 
         short extra = day.getTimeSkip().extraSlotNumber();
         if (slot == extra) {
+            // Só o Período Ocioso (dia a dia) reserva o extra para conversa rápida com NPC; o TimeSkip comum não muda
+            if (day.getTimeSkip().getMode() == TimeSkipMode.IDLE_PERIOD && booking.getNpcId() == null) {
+                throw new InvalidBookingException("o slot extra do Período Ocioso aceita apenas interações com NPC de custo zero");
+            }
             if (cost != 0) {
                 throw new InvalidBookingException("o slot extra aceita apenas ações de custo zero");
             }
