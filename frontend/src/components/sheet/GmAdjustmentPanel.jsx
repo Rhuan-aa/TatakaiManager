@@ -20,6 +20,12 @@ export const ACTIONS = {
   SET_RESOURCE: { label: 'Definir recurso atual', field: RESOURCES.map((r) => [r, r]), value: 'Novo valor' },
   SET_MAX: { label: 'Definir recurso máximo', field: RESOURCES.map((r) => [r, r]), value: 'Novo máximo (≥ 1)' },
   SET_ATTRIBUTE: { label: 'Definir atributo', field: ATTRS.map((a) => [a.enumName, a.label]), value: 'Novo valor' },
+  SET_SOCIAL: { label: 'Definir Fama / Calor',
+    field: [['FAME', 'Fama (nível 0–4)'], ['FAME_ADJ', 'Ajuste de Fama'], ['UNDERWORLD_FAME', 'Fama do submundo (nível 0–4)'],
+      ['UNDERWORLD_FAME_ADJ', 'Ajuste da Fama do submundo'], ['HEAT', 'Calor'], ['HEAT_ADJ', 'Ajuste de Calor']],
+    value: 'Novo valor (níveis: 0 Desconhecido … 4 Mundial)' },
+  ADJUST_LIMITER: { label: 'Ajustar limitador', value: 'Delta (+ aumenta, − diminui)',
+    field: [...ATTRS.filter((a) => a.enumName !== 'TAL').map((a) => [a.enumName, a.label]), ['HP', 'HP'], ['SP', 'SP'], ['KP', 'PQ']] },
   SET_OPEN_WOUNDS: { label: 'Definir Feridas abertas', value: 'Quantidade' },
   ADD_INJURY: { label: 'Adicionar ferimento', injury: true },
   TREAT_INJURY: { label: 'Tratar ferimento', target: 'ID do ferimento' },
@@ -210,7 +216,7 @@ export default function GmAdjustmentPanel({ sheet, campaignId, onDone, only, onS
           </label>
           <label className="label">
             Descrição
-            <input maxLength={2000} className="field mt-1 w-full" value={item.description}
+            <textarea rows={2} maxLength={2000} className="field mt-1 w-full" value={item.description}
               onChange={(e) => setItem({ ...item, description: e.target.value })} />
           </label>
           <label className="label">

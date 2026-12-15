@@ -65,6 +65,12 @@ professor soma o bônus do nível de ensino nas interações de treino (Specs, a
 
 ### 1.3 Aba "Social" para os jogadores
 
+> **Feito em 15/12/2026 (menos export/import e visibilidade por seção):** colunas `fame`/`underworld_fame` (`FameLevel`), ajustes e `heat` em `CharacterSheet`;
+> modificadores derivados em `SocialRules` (+0/+1/+2/+3/+5; Calor Visado+ = +2 nos NDs de crime) mais ajuste manual; `GmAction.SET_SOCIAL` (campo FAME,
+> FAME_ADJ, UNDERWORLD_FAME, UNDERWORLD_FAME_ADJ, HEAT, HEAT_ADJ; valor final) pelo mesmo fluxo de pedido/aprovação dos limitadores; `known_npcs`
+> (`KnownNpc`, anotação privada do dono/Mestre, `POST|PUT|DELETE /character-sheets/{sid}/known-npcs`); aba `SocialPanel` com os Rivais movidos do `ProgressPanel`.
+> **Falta:** `Calor` cai sozinho 1/semana (hoje manual), seção `SOCIAL` em `SheetSection`/visibilidade, Fama/Calor no `.tatakai.json`, conferir com screenshot.
+
 **Pedido.** Aba nova na ficha: **fama**, **modificador de fama**, **calor**, **modificador de calor**, **rivais** (movidos
 para lá) e **NPCs conhecidos** com anotações do jogador.
 

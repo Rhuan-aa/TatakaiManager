@@ -104,6 +104,29 @@ public class CharacterSheet {
     @Column(name = "sparring_experience", nullable = false, columnDefinition = "integer not null default 0")
     private int sparringExperience;
 
+    /** Fama legal e do submundo (nível) e ajustes manuais; Calor e ajuste. Modificadores são derivados. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, nullable = false, columnDefinition = "varchar(20) not null default 'UNKNOWN'")
+    @Builder.Default
+    private FameLevel fame = FameLevel.UNKNOWN;
+
+    @Column(name = "fame_adjustment", nullable = false, columnDefinition = "integer not null default 0")
+    private int fameAdjustment;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "underworld_fame", length = 20, nullable = false, columnDefinition = "varchar(20) not null default 'UNKNOWN'")
+    @Builder.Default
+    private FameLevel underworldFame = FameLevel.UNKNOWN;
+
+    @Column(name = "underworld_fame_adjustment", nullable = false, columnDefinition = "integer not null default 0")
+    private int underworldFameAdjustment;
+
+    @Column(nullable = false, columnDefinition = "integer not null default 0")
+    private int heat;
+
+    @Column(name = "heat_adjustment", nullable = false, columnDefinition = "integer not null default 0")
+    private int heatAdjustment;
+
     /** Dos PS pendentes, quantos vieram de luta Real/Letal e podem cruzar Barreira. */
     @Column(name = "barrier_overcome_points", nullable = false, columnDefinition = "integer not null default 0")
     private int barrierOvercomePoints;

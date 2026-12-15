@@ -14,3 +14,6 @@ export const listInstincts = (campaignId) => call('get', '/catalog/instincts', {
 export const listMilestones = (campaignId) => call('get', '/catalog/milestones', { params: { campaignId } });
 export const updateRival = (sheetId, id, body) => call('put', `${sheet(sheetId)}/rivals/${id}`, body);
 export const removeRival = (sheetId, id) => call('delete', `${sheet(sheetId)}/rivals/${id}`);
+export const addKnownNpc = (sheetId, body) => call('post', `${sheet(sheetId)}/known-npcs`, body);
+export const updateKnownNpc = (sheetId, id, body) => call('put', `${sheet(sheetId)}/known-npcs/${id}`, body);
+export const removeKnownNpc = (sheetId, id) => call('delete', `${sheet(sheetId)}/known-npcs/${id}`);

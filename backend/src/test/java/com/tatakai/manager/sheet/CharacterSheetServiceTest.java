@@ -455,6 +455,26 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("SET_SOCIAL grava nível de Fama, ajustes e Calor; deriva modificadores; valida")
+    void gm_setSocial() {
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_SOCIAL, "FAME", 2), masterUser.getId());
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_SOCIAL, "FAME_ADJ", -1), masterUser.getId());
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_SOCIAL, "UNDERWORLD_FAME", 1), masterUser.getId());
+        CharacterSheetResponse r = service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_SOCIAL, "HEAT", 4),
+                masterUser.getId());
+        assertThat(r.social().fame().modifier()).isEqualTo(1);        // Regional +2, ajuste -1
+        assertThat(r.social().underworldFame().modifier()).isEqualTo(1);
+        assertThat(r.social().heatStatus()).isEqualTo("VISADO");
+        assertThat(r.social().heatModifier()).isEqualTo(2);
+
+        for (Object[] bad : new Object[][]{{"FAME", 9}, {"HEAT", -1}, {"FAME_ADJ", 99}, {"XYZ", 1}}) {
+            assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(),
+                    gm(GmAction.SET_SOCIAL, (String) bad[0], (Integer) bad[1]), masterUser.getId()))
+                    .isInstanceOf(InvalidCharacterSheetException.class);
+        }
+    }
+
+    @Test
     @DisplayName("SET_MAX sobe o atual somente se estava cheio")
     void gm_setMax_raisesCurrentOnlyIfFull() {
         service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_MAX, "SP", 20), masterUser.getId());

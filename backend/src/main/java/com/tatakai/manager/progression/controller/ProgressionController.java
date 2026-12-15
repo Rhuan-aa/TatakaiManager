@@ -57,6 +57,23 @@ public class ProgressionController {
         return ResponseEntity.ok(service.chooseInstinct(sheetId, request, AuthenticatedUser.id()));
     }
 
+    @PostMapping("/character-sheets/{sheetId}/known-npcs")
+    public ResponseEntity<SheetProgressionResponse> addKnownNpc(@PathVariable UUID sheetId,
+            @Valid @RequestBody com.tatakai.manager.progression.dto.request.KnownNpcRequest request) {
+        return ResponseEntity.ok(service.addKnownNpc(sheetId, request, AuthenticatedUser.id()));
+    }
+
+    @PutMapping("/character-sheets/{sheetId}/known-npcs/{id}")
+    public ResponseEntity<SheetProgressionResponse> updateKnownNpc(@PathVariable UUID sheetId, @PathVariable UUID id,
+            @Valid @RequestBody com.tatakai.manager.progression.dto.request.KnownNpcRequest request) {
+        return ResponseEntity.ok(service.updateKnownNpc(sheetId, id, request, AuthenticatedUser.id()));
+    }
+
+    @DeleteMapping("/character-sheets/{sheetId}/known-npcs/{id}")
+    public ResponseEntity<SheetProgressionResponse> removeKnownNpc(@PathVariable UUID sheetId, @PathVariable UUID id) {
+        return ResponseEntity.ok(service.removeKnownNpc(sheetId, id, AuthenticatedUser.id()));
+    }
+
     @PutMapping("/character-sheets/{sheetId}/rivals/{rivalId}")
     public ResponseEntity<SheetProgressionResponse> updateRival(@PathVariable UUID sheetId, @PathVariable UUID rivalId,
                                                                 @Valid @RequestBody RivalRequest request) {

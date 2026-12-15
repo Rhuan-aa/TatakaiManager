@@ -11,12 +11,12 @@ import { RARITY, compareTraits } from '../ui/rarity';
  */
 export const EditCtx = createContext(null);
 
-const EMPTY = { attrs: {}, max: {}, lims: {}, el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
+const EMPTY = { attrs: {}, max: {}, lims: {}, social: {}, el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
 const noop = () => {};
 
 function controls(draft, setDraft, readOnly) {
   if (readOnly) {
-    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
+    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setSocial: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
       dropAdded: noop, toggleRemove: noop, addItem: noop, dropItem: noop, toggleRemoveItem: noop, reset: noop };
   }
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -26,6 +26,7 @@ function controls(draft, setDraft, readOnly) {
     setAttr: (k, v) => setDraft((d) => ({ ...d, attrs: { ...d.attrs, [k]: v } })),
     setMax: (k, v) => setDraft((d) => ({ ...d, max: { ...d.max, [k]: v } })),
     setLimiter: (k, v) => setDraft((d) => ({ ...d, lims: { ...d.lims, [k]: v } })),
+    setSocial: (k, v) => setDraft((d) => ({ ...d, social: { ...d.social, [k]: v } })),
     setEl: (v) => setDraft((d) => ({ ...d, el: v })),
     setPs: (v) => setDraft((d) => ({ ...d, ps: v })),
     setMoney: (v) => setDraft((d) => ({ ...d, money: v })),
@@ -52,12 +53,13 @@ export function readOnlyCtl(sheet, changes) {
 
 /** Pedido salvo → rascunho, para desenhar as alterações no lugar de cada campo. */
 export function draftFrom(sheet, changes) {
-  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, add: [], remove: [], addItems: [], removeItems: [] };
+  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, social: {}, add: [], remove: [], addItems: [], removeItems: [] };
   const p = sheet.progress ?? {};
   for (const c of changes) {
     if (c.action === 'SET_ATTRIBUTE') d.attrs[c.field] = c.value;
     else if (c.action === 'SET_MAX') d.max[c.field] = c.value;
     else if (c.action === 'ADJUST_LIMITER') d.lims[c.field] = (limiterBefore(sheet, c.field) ?? 0) + c.value;
+    else if (c.action === 'SET_SOCIAL') d.social[c.field] = c.value;
     else if (c.action === 'GRANT_FIGHT_EXPERIENCE') d.el = (p.fightExperience ?? 0) + c.value;
     else if (c.action === 'ADJUST_OVERCOME_POINTS') d.ps = (p.pendingOvercomePoints ?? 0) + c.value;
     else if (c.action === 'ADJUST_MONEY') d.money = (sheet.money ?? 0) + c.value;
@@ -83,6 +85,19 @@ export function limiterBefore(sheet, key) {
   if (key === 'SP') return d.spLimiter ?? null;
   if (key === 'KP') return d.kpLimiter ?? null;
   return d.limiters?.[key] ?? null;
+}
+
+export const FAME_LEVELS = ['UNKNOWN', 'LOCAL', 'REGIONAL', 'NATIONAL', 'WORLD'];
+
+/** Valor atual (o que o servidor grava) de cada campo social. */
+export function socialBefore(sheet, key) {
+  const s = sheet.social;
+  if (!s) return null;
+  return {
+    FAME: FAME_LEVELS.indexOf(s.fame.level), FAME_ADJ: s.fame.adjustment,
+    UNDERWORLD_FAME: FAME_LEVELS.indexOf(s.underworldFame.level), UNDERWORLD_FAME_ADJ: s.underworldFame.adjustment,
+    HEAT: s.heat, HEAT_ADJ: s.heatAdjustment,
+  }[key] ?? null;
 }
 
 /** Campos do limitador no Modo edição; limitador anulado por traço fica travado. */
@@ -121,6 +136,9 @@ export function buildChanges(sheet, draft, reason) {
     const before = limiterBefore(sheet, k);
     if (before != null && v !== before) push({ action: 'ADJUST_LIMITER', field: k, value: v - before });
   }
+  for (const [k, v] of Object.entries(draft.social)) {
+    if (v !== socialBefore(sheet, k)) push({ action: 'SET_SOCIAL', field: k, value: v });
+  }
   const elDelta = draft.el == null ? 0 : draft.el - sheet.progress.fightExperience;
   if (elDelta > 0) push({ action: 'GRANT_FIGHT_EXPERIENCE', value: elDelta });
   const psDelta = draft.ps == null ? 0 : draft.ps - sheet.progress.pendingOvercomePoints;
@@ -144,9 +162,10 @@ export function changedParts(sheet, ctl) {
   const resources = Object.entries(d.max).some(([k, v]) => v !== base[k])
     || (d.el != null && d.el !== p.fightExperience) || (d.ps != null && d.ps !== p.pendingOvercomePoints);
   const limiters = Object.entries(d.lims).some(([k, v]) => v !== limiterBefore(sheet, k));
+  const social = Object.entries(d.social).some(([k, v]) => v !== socialBefore(sheet, k));
   const traits = d.add.length > 0 || d.remove.length > 0;
   const inventory = d.addItems.length > 0 || d.removeItems.length > 0 || (d.money != null && d.money !== sheet.money);
-  return { attrs, resources, limiters, traits, inventory, overview: attrs || resources || limiters || traits };
+  return { attrs, resources, limiters, social, traits, inventory, overview: attrs || resources || limiters || traits };
 }
 
 /** Selo "alterado" para títulos de bloco. */

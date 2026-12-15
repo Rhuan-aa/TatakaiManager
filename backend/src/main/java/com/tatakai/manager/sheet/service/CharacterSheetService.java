@@ -586,6 +586,39 @@ public class CharacterSheetService {
                 s.setAttribute(a, v);
                 return new Change(gm, a.name(), before, v);
             }
+            case SET_SOCIAL -> {
+                if (s.isNpcSheet()) throw new InvalidCharacterSheetException("Fama e Calor valem só para fichas de jogador");
+                String f = req.field() == null ? "" : req.field();
+                int v = requireValue(req);
+                Object before;
+                switch (f) {
+                    case "FAME", "UNDERWORLD_FAME" -> {
+                        if (v < 0 || v >= com.tatakai.manager.sheet.entity.FameLevel.values().length) {
+                            throw new InvalidCharacterSheetException("Nível de Fama inválido");
+                        }
+                        var level = com.tatakai.manager.sheet.entity.FameLevel.values()[v];
+                        before = f.equals("FAME") ? s.getFame() : s.getUnderworldFame();
+                        if (f.equals("FAME")) s.setFame(level); else s.setUnderworldFame(level);
+                        return new Change(gm, "social:" + f, before, level);
+                    }
+                    case "FAME_ADJ", "UNDERWORLD_FAME_ADJ", "HEAT_ADJ" -> {
+                        if (v < -20 || v > 20) throw new InvalidCharacterSheetException("Ajuste fora de -20..20");
+                        before = f.equals("FAME_ADJ") ? s.getFameAdjustment()
+                                : f.equals("HEAT_ADJ") ? s.getHeatAdjustment() : s.getUnderworldFameAdjustment();
+                        if (f.equals("FAME_ADJ")) s.setFameAdjustment(v);
+                        else if (f.equals("HEAT_ADJ")) s.setHeatAdjustment(v);
+                        else s.setUnderworldFameAdjustment(v);
+                        return new Change(gm, "social:" + f, before, v);
+                    }
+                    case "HEAT" -> {
+                        if (v < 0) throw new InvalidCharacterSheetException("O Calor não pode ser negativo");
+                        before = s.getHeat();
+                        s.setHeat(v);
+                        return new Change(gm, "social:" + f, before, v);
+                    }
+                    default -> throw new InvalidCharacterSheetException("Campo social inválido");
+                }
+            }
             case ADJUST_LIMITER -> {
                 String key = req.field();
                 if (key == null || !LIMITER_KEYS.contains(key)) throw new InvalidCharacterSheetException("Limitador inválido");
@@ -1156,7 +1189,9 @@ public class CharacterSheetService {
                         ? List.copyOf(s.getMissingParts() == null ? List.of() : s.getMissingParts()) : null,
                 null, null, s.isNpcTracking(),
                 showInj && !hidden.contains(SheetSection.BODY_MAP)
-                        ? s.getWounds().stream().map(WoundMarkResponse::of).toList() : null);
+                        ? s.getWounds().stream().map(WoundMarkResponse::of).toList() : null,
+                npc ? null : com.tatakai.manager.sheet.service.rules.SocialRules.of(s.getFame(), s.getFameAdjustment(),
+                        s.getUnderworldFame(), s.getUnderworldFameAdjustment(), s.getHeat(), s.getHeatAdjustment()));
     }
 
     /** Tipos de imagem por ficha, numa consulta só e sem carregar os bytes. */

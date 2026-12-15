@@ -69,6 +69,8 @@ class ProgressionServiceTest {
     @Mock private CharacterInstinctRepository instinctRepository;
     @Mock private TimeSkipRepository timeSkipRepository;
     @Mock private RivalRepository rivalRepository;
+    @Mock private com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository;
+    @Mock private com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository;
     @Mock private CatalogService catalogService;
     @Mock private SheetActivityLogService activityLog;
     @Mock private ApplicationEventPublisher events;
@@ -84,7 +86,8 @@ class ProgressionServiceTest {
     @BeforeEach
     void setUp() {
         service = new ProgressionService(sheetRepository, memberRepository, characterArtRepository, fightRepository,
-                overcomeRepository, instinctRepository, timeSkipRepository, rivalRepository, catalogService, activityLog, events, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+                overcomeRepository, instinctRepository, timeSkipRepository, rivalRepository, catalogService, activityLog, events, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()),
+                knownNpcRepository, campaignNpcRepository);
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);
@@ -123,6 +126,34 @@ class ProgressionServiceTest {
     private void fight(FightClassification c, List<String> milestones, Map<UUID, Integer> artEl) {
         service.recordFight(campaign.getId(), new FightRequest(null,
                 List.of(new FightRequest.Participant(sheet.getId(), c, milestones, artEl, null))), master.getId());
+    }
+
+    private void associate(UUID npcId, boolean visible) {
+        lenient().when(campaignNpcRepository.findByCampaignIdAndNpcId(campaign.getId(), npcId)).thenReturn(Optional.of(
+                com.tatakai.manager.npc.entity.CampaignNpc.builder().campaign(campaign).npcId(npcId).visible(visible).build()));
+    }
+
+    @Test
+    @DisplayName("NPCs conhecidos: jogador anota NPC visível; oculto só o Mestre; repetido é recusado")
+    void knownNpcs() {
+        UUID visible = UUID.randomUUID(), hidden = UUID.randomUUID();
+        associate(visible, true);
+        associate(hidden, false);
+        lenient().when(knownNpcRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        var req = new com.tatakai.manager.progression.dto.request.KnownNpcRequest(visible, "Dono do dojo");
+
+        service.addKnownNpc(sheet.getId(), req, player.getId());
+        org.mockito.Mockito.verify(knownNpcRepository).save(any());
+
+        assertThatThrownBy(() -> service.addKnownNpc(sheet.getId(),
+                new com.tatakai.manager.progression.dto.request.KnownNpcRequest(hidden, "x"), player.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.SheetEntryNotFoundException.class);
+        service.addKnownNpc(sheet.getId(),
+                new com.tatakai.manager.progression.dto.request.KnownNpcRequest(hidden, "x"), master.getId());
+
+        when(knownNpcRepository.existsBySheetIdAndNpcId(sheet.getId(), visible)).thenReturn(true);
+        assertThatThrownBy(() -> service.addKnownNpc(sheet.getId(), req, player.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
     }
 
     @Test

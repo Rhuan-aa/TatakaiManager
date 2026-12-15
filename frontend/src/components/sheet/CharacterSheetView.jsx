@@ -25,6 +25,7 @@ import ActivityLogPanel from './ActivityLogPanel';
 import MartialPanel from './MartialPanel';
 import TrainingPanel from './TrainingPanel';
 import ProgressPanel from './ProgressPanel';
+import SocialPanel from './SocialPanel';
 import NotebookPanel from './NotebookPanel';
 import { ATTRS, BODY_TYPES, DOMINANCES, BAND_LABELS, FATIGUE_LABELS, KEIKEN, KEIKEN_MIN, label } from './sheetRules';
 import { RARITY, rarityTagStyle } from '../ui/rarity';
@@ -751,6 +752,13 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     </Block>
   );
 
+  const social = seesPrivate && !isNpc && sheet.social && (
+    <Block id="sheet-social" title="Social" changed={parts.social}>
+      <SocialPanel sheet={sheet} ctl={ed} campaignId={campaignId} isMaster={isMaster} isOwner={isOwner} refreshKey={rev} />
+      {isMaster && !ed && <GmAdjustmentPanel sheet={sheet} campaignId={campaignId} only="SET_SOCIAL" onDone={onChange} />}
+    </Block>
+  );
+
   const rolls = seesPrivate && (
     <Block title="Rolagens">
       <RollsPanel sheetId={sheet.id} campaignId={campaignId} isMaster={isMaster} isNpc={isNpc} refreshKey={rev} />
@@ -851,6 +859,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
       && { id: 'martial', label: 'Artes Marciais', node: <NpcMartialView campaignId={campaignId} npcId={sheet.npcId} /> },
     show(sheet.inventory) && { id: 'inventory', label: 'Inventário', alert: parts.inventory, node: inventory },
     hasProgress && { id: 'progress', label: 'Progressão', node: progress },
+    seesPrivate && !isNpc && sheet.social && { id: 'social', label: 'Social', alert: parts.social, node: social },
     seesPrivate && { id: 'rolls', label: 'Rolagens', node: rolls },
     hasSettings && { id: 'settings', label: 'Configurações', node: settings, alert: pendingApproval },
   ].filter(Boolean);

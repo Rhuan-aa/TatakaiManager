@@ -80,6 +80,8 @@ public class ProgressionService {
     private final CatalogService catalogService;
     private final SheetActivityLogService activityLog;
     private final ApplicationEventPublisher events;
+    private final com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository;
+    private final com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository;
 
     private record Ctx(CharacterSheet sheet, UUID actorId, String actorName, boolean master, boolean owner) {
         ActorRole role() {
@@ -92,7 +94,11 @@ public class ProgressionService {
                               OvercomeDistributionRepository overcomeRepository,
                               CharacterInstinctRepository instinctRepository, TimeSkipRepository timeSkipRepository,
                               RivalRepository rivalRepository, CatalogService catalogService, SheetActivityLogService activityLog,
-                              ApplicationEventPublisher events, TraitRegistry traits) {
+                              ApplicationEventPublisher events, TraitRegistry traits,
+                              com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository,
+                              com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository) {
+        this.knownNpcRepository = knownNpcRepository;
+        this.campaignNpcRepository = campaignNpcRepository;
         this.traits = traits;
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
@@ -260,6 +266,49 @@ public class ProgressionService {
         rivalRepository.delete(r);
         log(c, "REMOVE_RIVAL", "rival", r.getName(), null, null);
         return finish(c, "REMOVE_RIVAL");
+    }
+
+    // ---------------------------------------------------------------- NPCs conhecidos
+
+    /** Dono ou Mestre anota um NPC da campanha; o jogador só enxerga NPC visível. A anotação não vai para o log. */
+    @Transactional
+    public SheetProgressionResponse addKnownNpc(UUID sheetId, com.tatakai.manager.progression.dto.request.KnownNpcRequest req,
+                                                UUID requesterId) {
+        Ctx c = load(sheetId, requesterId);
+        if (c.sheet().isNpcSheet() || req.npcId() == null) throw new InvalidCharacterSheetException("Informe um NPC da campanha");
+        var assoc = campaignNpcRepository.findByCampaignIdAndNpcId(
+                c.sheet().getCampaignMember().getCampaign().getId(), req.npcId()).orElseThrow(SheetEntryNotFoundException::new);
+        if (!assoc.isVisible() && !c.master()) throw new SheetEntryNotFoundException();
+        if (knownNpcRepository.existsBySheetIdAndNpcId(sheetId, req.npcId())) {
+            throw new InvalidCharacterSheetException("Este NPC já está na lista");
+        }
+        knownNpcRepository.save(com.tatakai.manager.progression.entity.KnownNpc.builder().sheet(c.sheet())
+                .npcId(req.npcId()).note(req.note()).build());
+        log(c, "ADD_KNOWN_NPC", "knownNpc", null, req.npcId(), null);
+        return finish(c, "ADD_KNOWN_NPC");
+    }
+
+    @Transactional
+    public SheetProgressionResponse updateKnownNpc(UUID sheetId, UUID id, com.tatakai.manager.progression.dto.request.KnownNpcRequest req,
+                                                   UUID requesterId) {
+        Ctx c = load(sheetId, requesterId);
+        var k = knownNpc(sheetId, id);
+        k.setNote(req.note());
+        knownNpcRepository.save(k);
+        return finish(c, "UPDATE_KNOWN_NPC");
+    }
+
+    @Transactional
+    public SheetProgressionResponse removeKnownNpc(UUID sheetId, UUID id, UUID requesterId) {
+        Ctx c = load(sheetId, requesterId);
+        knownNpcRepository.delete(knownNpc(sheetId, id));
+        log(c, "REMOVE_KNOWN_NPC", "knownNpc", id, null, null);
+        return finish(c, "REMOVE_KNOWN_NPC");
+    }
+
+    private com.tatakai.manager.progression.entity.KnownNpc knownNpc(UUID sheetId, UUID id) {
+        return knownNpcRepository.findById(id).filter(k -> k.getSheet().getId().equals(sheetId))
+                .orElseThrow(SheetEntryNotFoundException::new);
     }
 
     private Rival rival(UUID sheetId, UUID rivalId) {
@@ -474,6 +523,8 @@ public class ProgressionService {
                                 i.getRank(), i.getDescription())).toList(),
                 rivalRepository.findBySheetIdOrderByName(s.getId()).stream()
                         .map(r -> new SheetProgressionResponse.RivalView(r.getId(), r.getName(), r.getNpcId(), r.getArt(),
-                                r.getFights(), r.getReadBonus(), r.getKnownTechniques())).toList());
+                                r.getFights(), r.getReadBonus(), r.getKnownTechniques())).toList(),
+                knownNpcRepository.findBySheetIdOrderByCreatedAt(s.getId()).stream()
+                        .map(k -> new SheetProgressionResponse.KnownNpcView(k.getId(), k.getNpcId(), k.getNote())).toList());
     }
 }

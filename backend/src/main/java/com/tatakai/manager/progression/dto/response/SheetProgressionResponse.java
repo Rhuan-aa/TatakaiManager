@@ -13,7 +13,9 @@ import java.util.UUID;
 
 /** Lutas, distribuições de PS e Instintos de uma ficha (F4b, PLANO §18). */
 public record SheetProgressionResponse(List<Fight> fights, List<Overcome> distributions, List<Instinct> instincts,
-                                       List<RivalView> rivals) {
+                                       List<RivalView> rivals, List<KnownNpcView> knownNpcs) {
+
+    public record KnownNpcView(UUID id, UUID npcId, String note) {}
 
     public record Fight(UUID id, UUID fightId, FightClassification classification, int elGained, int psGained,
                         List<String> milestones, Map<UUID, Integer> artEl, UUID timeSkipId, Short dayNumber,

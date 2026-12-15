@@ -38,7 +38,7 @@ public class SheetManagementService {
     /** Tabelas que apontam a ficha por {@code sheet_id}, na ordem segura de exclusão (técnica antes da arte). */
     private static final List<String> SHEET_TABLES = List.of(
             "character_techniques", "character_arts", "notebook_drafts", "forges", "character_instincts",
-            "fight_records", "training_entries", "rivals", "overcome_distributions", "sheet_images",
+            "fight_records", "training_entries", "rivals", "known_npcs", "overcome_distributions", "sheet_images",
             "sheet_activity_logs", "sheet_change_requests", "rolls", "character_builds");
 
     private final CharacterSheetRepository sheetRepository;

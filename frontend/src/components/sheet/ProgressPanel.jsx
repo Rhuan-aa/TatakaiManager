@@ -14,39 +14,6 @@ const SHORT = { STR: 'FOR', DEX: 'DES', CON: 'CON', INT: 'INT', CHA: 'CAR', MEN:
 const TARGET_LABEL = Object.fromEntries(PS_TARGETS);
 const allocText = (a) => Object.entries(a).map(([k, n]) => `${TARGET_LABEL[k] ?? k} ${n}`).join(', ');
 
-/** Rival: lutas e Leitura (0–3); dono/Mestre anotam arte e técnicas conhecidas. */
-function RivalRow({ r, canEdit, isMaster, run }) {
-  const [editing, setEditing] = useState(false);
-  const [art, setArt] = useState(r.art ?? '');
-  const [known, setKnown] = useState(r.knownTechniques.join(', '));
-  async function save() {
-    const knownTechniques = known.split(',').map((x) => x.trim()).filter(Boolean);
-    if (await run(api.updateRival, r.id, { art: art.trim() || null, knownTechniques })) setEditing(false);
-  }
-  return (
-    <li className="card-round flex flex-col gap-1 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <strong className="panel-title flex-1 text-base">{r.name}</strong>
-        {r.art && <span className="tag">{r.art}</span>}
-        <span className="tag">{r.fights} {r.fights === 1 ? 'luta' : 'lutas'}</span>
-        <span className="tag-accent tag">Leitura +{r.readBonus}</span>
-        {canEdit && !editing && <button type="button" className="btn-ghost px-1 text-xs" onClick={() => setEditing(true)}>Editar</button>}
-        {isMaster && <button type="button" className="btn-ghost px-1 text-xs" onClick={() => run(api.removeRival, r.id)}>Remover</button>}
-      </div>
-      {editing ? (
-        <div className="flex flex-col gap-2">
-          <input className="field m-0" maxLength={100} placeholder="Arte do rival" value={art} onChange={(e) => setArt(e.target.value)} />
-          <input className="field m-0" placeholder="Técnicas conhecidas, separadas por vírgula" value={known} onChange={(e) => setKnown(e.target.value)} />
-          <div className="flex gap-2">
-            <button type="button" className="btn-secondary px-2 text-xs" onClick={save}>Salvar</button>
-            <button type="button" className="btn-ghost px-2 text-xs" onClick={() => setEditing(false)}>Cancelar</button>
-          </div>
-        </div>
-      ) : r.knownTechniques.length > 0 && <p className="text-fine">Técnicas conhecidas: {r.knownTechniques.join(', ')}</p>}
-    </li>
-  );
-}
-
 const small = 'text-fine';
 
 function Bar({ value, max, color }) {
@@ -92,7 +59,7 @@ function InstinctCard({ i, chosen, canChoose, isMaster, onChoose, onRemove }) {
   );
 }
 
-/** F4b: à esquerda Keiken, PS e Instintos; à direita Lutas e Rivais. Cada seção recolhe. */
+/** F4b: à esquerda Keiken, PS e Instintos; à direita Lutas. Cada seção recolhe. */
 export default function ProgressPanel({ sheetId, progress: p, campaignId, isMaster, isOwner, refreshKey }) {
   const toast = useToast();
   const [data, setData] = useState(null);
@@ -236,14 +203,6 @@ export default function ProgressPanel({ sheetId, progress: p, campaignId, isMast
                   {f.note && <span className="text-fine opacity-70">— {f.note}</span>}
                 </li>
               ))}
-            </ul>
-          )}
-        </Collapse>
-
-        <Collapse title="Rivais">
-          {data.rivals.length === 0 ? <span className={small}>Nenhum rival — o Mestre indica o oponente ao fechar a luta</span> : (
-            <ul className="flex flex-col gap-2">
-              {data.rivals.map((r) => <RivalRow key={r.id} r={r} canEdit={canAct} isMaster={isMaster} run={run} />)}
             </ul>
           )}
         </Collapse>
