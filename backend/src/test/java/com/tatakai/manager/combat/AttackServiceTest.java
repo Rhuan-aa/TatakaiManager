@@ -1931,7 +1931,7 @@ class AttackServiceTest {
         assertThat(r.targets().get(0).damage()).isZero();
         assertThat(npcSheet.getOpenWounds()).isEqualTo(1);
         // nas pernas o colete não cobre
-        r = fight(shoot(faca, "joelho", null), ReactionType.NONE, msg(15, 10, 3), null);
+        r = fight(shoot(faca, "joelho", null), ReactionType.NONE, msg(15, 10, 3), msg(15, 10, null));
         assertThat(r.targets().get(0).damage()).isEqualTo(3);
 
         sheetA.getInventory().clear();
@@ -2160,5 +2160,59 @@ class AttackServiceTest {
     void groinCriticalFailsWillAutomatically() {
         groinStrike(30, msg(25, 20, 5));
         assertThat(cList).anyMatch(c -> c.getParticipantId().equals(pN.getId()) && "VULNERAVEL".equals(c.getConditionKey()));
+    }
+
+    private AttackResponse localized(String region, RollMessage atk, RollMessage other) {
+        npcSheet.setCurrentHp(30);
+        npcSheet.setCurrentSp(20);
+        npcSheet.setSpMax(20);
+        CreateAttackRequest soco = new CreateAttackRequest(pA.getId(), RollSourceType.BASIC_ATTACK, null, null,
+                BasicAttack.SOCO, AttackActionKind.MAJOR, List.of(pN.getId()), region, null);
+        return fight(soco, ReactionType.NONE, atk, other);
+    }
+
+    private boolean has(String key, ConditionExpiry ex) {
+        return cList.stream().anyMatch(c -> c.getParticipantId().equals(pN.getId()) && key.equals(c.getConditionKey())
+                && (ex == null || c.getExpiresAt() == ex));
+    }
+
+    @Test
+    @DisplayName("2.2 Olhos: Meio-Cego por 1 rodada; já Meio-Cego, fica Cego; crítico dura até o tratamento")
+    void eyesBlind() {
+        localized("Olhos", msg(15, 10, 5), null);
+        assertThat(has("MEIO_CEGO", ConditionExpiry.END_OF_ROUND)).isTrue();
+        cList.clear();
+        localized("Olhos", msg(25, 20, 5), null);
+        assertThat(has("MEIO_CEGO", ConditionExpiry.MANUAL)).isTrue();
+    }
+
+    @Test
+    @DisplayName("2.2 Diafragma: perde 1/4 do SP atual")
+    void diaphragmQuarterSp() {
+        localized("Diafragma", msg(15, 10, 5), null);
+        assertThat(npcSheet.getCurrentSp()).isEqualTo(15);
+    }
+
+    @Test
+    @DisplayName("2.2 Têmpora e Coxa: efeito do crítico (Atordoado / Derrubado); sem crítico, nada")
+    void criticalEffects() {
+        localized("Têmpora", msg(15, 10, 5), null);
+        assertThat(has("ATORDOADO", null)).isFalse();
+        localized("Têmpora", msg(25, 20, 5), null);
+        assertThat(has("ATORDOADO", null)).isTrue();
+        cList.clear();
+        localized("Coxa", msg(25, 20, 5), null);
+        assertThat(has("DERRUBADO", null)).isTrue();
+    }
+
+    @Test
+    @DisplayName("2.2 Joelho: Quebra de Base; falha no teste de Destreza ND 12 derruba")
+    void kneeBreaksBase() {
+        localized("Joelho", msg(15, 10, 5), msg(12, 10, null));
+        assertThat(has("QUEBRA_DE_BASE", null)).isTrue();
+        assertThat(has("DERRUBADO", null)).isFalse();
+        cList.clear();
+        localized("Joelho", msg(15, 10, 5), msg(11, 10, null));
+        assertThat(has("DERRUBADO", null)).isTrue();
     }
 }

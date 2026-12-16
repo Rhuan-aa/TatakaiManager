@@ -183,10 +183,11 @@ Teste de Vontade, e provavelmente sem dano de HP. Corrigir com teste (ler `Comba
 O efeito de Genitais (5 SP, Vontade ND 14, Vulnerável até o fim do próximo turno; crítico falha sozinho) já está feito e a
 Tolerância à Dor o ignora (`ToleranciaADorTrait`); só dispara se o golpe causar dano > 0.
 
-### 2.2 Ataques Localizados sem efeito automático
-Só Genitais e os Pontos de Nocaute (PQ) são automáticos. Faltam: Olhos, Ouvido, Garganta, Diafragma, Mão/Pulso, Joelho,
-Coxa, Fígado/Têmpora/Queixo/Nuca (efeito do crítico). A Tolerância à Dor cita Fígado, Diafragma, Garganta e Joelho como
-efeitos que "continuam valendo".
+### 2.2 Ataques Localizados — feito em 16/12/2026 (`AttackService.localizedStrike`)
+Olhos, Ouvido, Garganta, Diafragma, Têmpora/Queixo/Nuca, Fígado, Mão/Pulso, Joelho e Coxa aplicam o efeito e o do crítico.
+Testado: Olhos, Diafragma, Têmpora, Coxa e Joelho. Sem teste: Ouvido, Garganta (1d6), Fígado, Mão/Pulso.
+Ficou manual (só log): Colapso Pulmonar (SP máximo pela metade, +2 SP), Coxa cumulativa (−1,5 m por acerto), mão sem segurar no crítico,
+mudo da Garganta; no Joelho o crítico do teste de Destreza não evita os dois efeitos.
 
 ### 2.3 Traços base sem plugin (19, "Só texto")
 Comuns: Acrobata, Altura Superior, Audição Melhorada, Corpo Equilibrado, Empatia Nata, Força Elevada, Inteligência Elevada,

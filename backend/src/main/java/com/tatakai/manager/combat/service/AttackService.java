@@ -1044,6 +1044,7 @@ public class AttackService {
                     vital.applyHp(e, tp, tsh, -dmg, vctx.withCritical(atk.critical()));
                 }
                 if (groin && !groinGuarded) groinStrike(e, tp, tsh, atk.critical(), vctx);
+                else if (!groin) localizedStrike(e, a, att, attSheet, tp, tsh, atk, vctx, userId, role);
                 if (!groinGuarded && breath == ModuleRules.Breath.BOTH) {
                     int dice = diceTotal(atk);
                     log(e, tp.getId(), "Golpe no Fôlego: −" + dice + " SP em " + tp.getName());
@@ -2516,6 +2517,61 @@ public class AttackService {
         }
         if (critical || !vital.willTest(e, tp, tsh, 14, "Genitais", c)) {
             vital.addCondition(e, tp, "VULNERAVEL", ConditionExpiry.END_OF_TARGET_TURN, null, "Genitais");
+        }
+    }
+
+    /** Ataque Localizado (Combate): efeito da região no acerto e, no crítico, o efeito do crítico. Genitais e PQ têm fluxo próprio. */
+    private void localizedStrike(Encounter e, PendingAttack a, EncounterParticipant att, CharacterSheet attSheet,
+                                 EncounterParticipant tp, CharacterSheet tsh, RollMessage atk, VitalService.Ctx c,
+                                 UUID userId, ActorRole role) {
+        String r = VitalRules.normalizeRegion(a.getRegion());
+        boolean crit = atk.critical();
+        String who = tp.getName();
+        if (r.contains("olho")) {
+            if (crit) vital.addCondition(e, tp, "MEIO_CEGO", ConditionExpiry.MANUAL, null, "Olhos");
+            else if (vital.hasCondition(tp, "MEIO_CEGO")) vital.addCondition(e, tp, "CEGO", ConditionExpiry.END_OF_ROUND, null, "Olhos");
+            else vital.addCondition(e, tp, "MEIO_CEGO", ConditionExpiry.END_OF_ROUND, null, "Olhos");
+        } else if (r.contains("ouvido")) {
+            if (crit) {
+                vital.addCondition(e, tp, "ATORDOADO", ConditionExpiry.END_OF_TARGET_TURN, null, "Ouvido");
+                vital.addCondition(e, tp, "OUVIDO_DANIFICADO", ConditionExpiry.MANUAL, null, "Ouvido");
+            } else if (!vital.attributeTest(e, tp, tsh, Attribute.CON, Math.max(1, atk.damageTotal() == null ? 1 : atk.damageTotal()),
+                    "Ouvido", 0, c)) {
+                vital.addCondition(e, tp, "DESORIENTADO", ConditionExpiry.END_OF_TARGET_TURN, null, "Ouvido");
+            }
+        } else if (r.contains("garganta")) {
+            int sp = rolls.rollInternal(attSheet, "1d6", "Garganta: " + att.getName() + " → " + who, userId, role).getTotal();
+            vital.applySp(e, tp, tsh, -sp, c);
+            log(e, tp.getId(), who + " não consegue falar até o fim do próximo turno (Garganta)");
+            if (crit) vital.addCondition(e, tp, "SUFOCANDO", ConditionExpiry.END_OF_TARGET_TURN, null, "Garganta");
+        } else if (r.contains("diafragma")) {
+            vital.applySp(e, tp, tsh, -Math.max(1, tsh.getCurrentSp() / 4), c);
+            if (crit) log(e, tp.getId(), "Colapso Pulmonar em " + who + ": SP máximo pela metade até o fim do combate e +2 SP por ação (aplicar à mão)");
+        } else if (r.contains("tempora") || r.contains("queixo") || r.contains("nuca")) {
+            if (crit) vital.addCondition(e, tp, "ATORDOADO", ConditionExpiry.END_OF_TARGET_TURN, null, a.getRegion());
+        } else if (r.contains("figado")) {
+            if (crit) {
+                vital.addCondition(e, tp, KNOCKED_DOWN, ConditionExpiry.END_OF_TARGET_TURN, null, "Fígado");
+                log(e, tp.getId(), who + " não consegue se levantar até o fim do próximo turno (Fígado)");
+            }
+        } else if (r.contains("mao") || r.contains("pulso")) {
+            BaseRules.Profile db = profiles.baseProfile(tsh, tp.getActiveBaseId());
+            InventoryItem held = RollProfileService.inHand(tsh).stream().findFirst().orElse(null);
+            if (held != null && !resists(e, tp, tsh, new EffectRules.Effect(EffectRules.Kind.CONDITION, null, Attribute.STR,
+                    Attribute.DEX, null), "Mão/Pulso", atk.total(), db, userId, role)) {
+                held.setLocation(ItemLocation.DROPPED);
+                log(e, tp.getId(), held.getName() + " de " + who + " cai a 1d3 quadrados (Mão/Pulso)");
+            }
+            if (crit) log(e, tp.getId(), "A mão de " + who + " não segura nada até o fim do combate");
+        } else if (r.contains("joelho")) {
+            vital.addCondition(e, tp, "QUEBRA_DE_BASE", ConditionExpiry.END_OF_TARGET_TURN, null, "Joelho");
+            if (!vital.attributeTest(e, tp, tsh, Attribute.DEX, 12, "Joelho", 0, c)) {
+                vital.addCondition(e, tp, KNOCKED_DOWN, ConditionExpiry.MANUAL, null, "Joelho");
+            }
+            if (crit) vital.addCondition(e, tp, "ALEIJADO", ConditionExpiry.MANUAL, null, "Joelho");
+        } else if (r.contains("coxa")) {
+            log(e, tp.getId(), "Coxa: Movimentação de " + who + " cai 1,5 m (até a metade) até o fim do combate");
+            if (crit) vital.addCondition(e, tp, KNOCKED_DOWN, ConditionExpiry.MANUAL, null, "Coxa");
         }
     }
 
