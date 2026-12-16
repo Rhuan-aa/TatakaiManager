@@ -270,7 +270,7 @@ public class AttackService {
         PendingAttack a = PendingAttack.builder().encounterId(e.getId()).attackerId(att.getId())
                 .sourceType(req.sourceType()).sourceId(req.sourceId()).variation(req.variation())
                 .basicAttack(req.basicAttack()).actionKind(req.actionKind()).region(req.region()).details(req.details())
-                .traitOptions(traitOptions(e, att, s, req.traitOptions()))
+                .traitOptions(traitOptions(e, att, s, req.traitOptions(), master))
                 .regionPenalty(req.regionPenalty() == null ? 0 : req.regionPenalty()).strikeSide(req.strikeSide())
                 .grip(req.basicAttack() == BasicAttack.AGARRAO ? (req.grip() == null ? GrappleRules.Grip.ARM : req.grip()) : null)
                 .squeeze(Boolean.TRUE.equals(req.squeeze()))
@@ -2484,9 +2484,9 @@ public class AttackService {
     }
 
     /** Só passa opção que um traço do atacante oferece agora; o uso limitado é gasto na declaração. */
-    private String traitOptions(Encounter e, EncounterParticipant att, CharacterSheet s, List<String> chosen) {
+    private String traitOptions(Encounter e, EncounterParticipant att, CharacterSheet s, List<String> chosen, boolean master) {
         if (chosen == null || chosen.isEmpty()) return null;
-        ActionCtx ctx = ActionCtx.of(vital.actor(att, s), true, true, e.getRound());
+        ActionCtx ctx = ActionCtx.of(vital.actor(att, s), true, master, e.getRound());
         for (String option : new java.util.LinkedHashSet<>(chosen)) {
             String[] parts = option.split("[.:]");
             TraitAction found = traits.actions(ctx, parts[0]).stream()

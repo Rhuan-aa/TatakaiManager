@@ -46,9 +46,11 @@ class TraitUseServiceTest {
             public List<TraitAction> actions(ActionCtx c) {
                 return List.of(TraitAction.button("USAR", "Usar").outOfCombat(),
                         TraitAction.button("MESTRE", "Mestre").outOfCombat().forMaster(),
-                        TraitAction.button("LUTA", "Luta"));
+                        TraitAction.button("LUTA", "Luta"),
+                        TraitAction.button("EFEITO", "Efeito de luta").outOfCombat());
             }
             public void use(String id, UseCtx c) {
+                if (id.equals("EFEITO")) c.port().willTest(null, 10, "x");
                 c.sheet().add("N", 1);
                 c.port().adjustLimiter("STR", 5);
             }
@@ -99,5 +101,11 @@ class TraitUseServiceTest {
     void acaoDeCombateForaDeCombate400() {
         var service = service();
         assertThatThrownBy(() -> use(service, owner, "LUTA")).isInstanceOf(InvalidCharacterSheetException.class);
+    }
+
+    @Test
+    void efeitoDeCombateForaDeCombate400() {
+        var service = service();
+        assertThatThrownBy(() -> use(service, owner, "EFEITO")).isInstanceOf(InvalidCharacterSheetException.class);
     }
 }

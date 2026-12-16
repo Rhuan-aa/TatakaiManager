@@ -98,7 +98,7 @@ public class TraitUseService {
         try {
             traits.use(ActionCtx.of(self, false, master, 0), trait.getTraitKey(), req.action(), null, req.option(),
                     req.quantity() == null ? 0 : req.quantity(), port);
-        } catch (IllegalArgumentException x) {
+        } catch (IllegalArgumentException | IllegalStateException x) {
             throw new InvalidCharacterSheetException(x.getMessage());
         }
         CharacterSheet saved = sheets.save(s);

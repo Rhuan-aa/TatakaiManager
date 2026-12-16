@@ -202,7 +202,7 @@ desvantagens de Estágio, negar perfuração, Espinhos no Clinch), DNA Assimilas
 ### 2.5 Menores (todos no ledger)
 - Ferida aberta por arma/traço não dispara `WOUND_OPENED` (Biologia Vampírica não cura).
 - Ataque encadeado perde as opções de traço; ataque defendido não conta como acerto/erro para os traços.
-- Opções de ataque não checam `masterOnly`; efeito de combate usado fora de combate dá 500 (devia ser 400).
+- ~~Opções de ataque não checam `masterOnly`; efeito de combate usado fora de combate dá 500~~ — corrigido em 16/12/2026 (`AttackService.traitOptions` passa o papel real; `TraitUseService` devolve 400). O teste novo cobre só o 400.
 - Plugin que falha no meio mantém o estado parcial. Ficha de NPC não publica evento depois de usar traço.
 - `BombState` é alterado no próprio objeto em `TrainingService.train` (trabalho §55, fora do plano dos traços).
 - Faltam testes de serviço: espaço extra de técnica, limitador ignorado, PA/Respirar/Movimento/Adrenalina/SP negativo/Repouso,
