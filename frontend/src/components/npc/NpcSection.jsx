@@ -13,6 +13,8 @@ import { parseApiError } from '../../api/parseApiError';
 import { EmptyState } from '../../components/layout/AppShell';
 import { useToast } from '../../contexts/ToastContext';
 import Icon from '../ui/Icon';
+import { useAuth } from '../../contexts/AuthContext';
+import AffinityBar from './AffinityBar';
 import CreateNpcForm from './CreateNpcForm';
 import EditNpcForm from './EditNpcForm';
 import NpcSheetPanel from '../sheet/NpcSheetPanel';
@@ -132,7 +134,7 @@ function DetailList({ title, items, render }) {
 }
 
 /** Conteúdo do detalhe do NPC exibido no modal. */
-function NpcDetailView({ npc, campaignId }) {
+function NpcDetailView({ npc, campaignId, isMaster, userId }) {
   return (
     <div className="flex flex-col gap-5 sm:flex-row">
       {/* Retrato adaptado ao modal: mesma proporção 3:4 do card, porém maior,
@@ -150,6 +152,8 @@ function NpcDetailView({ npc, campaignId }) {
 
       <div className="min-w-0 flex-1 space-y-4">
         {npc.description && <p className="text-sm text-[var(--text)]">{npc.description}</p>}
+
+        <AffinityBar campaignId={campaignId} npcId={npc.id} isMaster={isMaster} userId={userId} />
 
         {/* com ficha pronta, as interações viram o bloco principal da Visão Geral da ficha */}
         {!npc.combatReady && npc.interactions?.length > 0 && (
@@ -242,6 +246,7 @@ function Modal({ title, onClose, wide, children }) {
 
 export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   const toast = useToast();
+  const { user } = useAuth();
   const [creating, setCreating] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -531,7 +536,7 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
             />
           ) : selectedDetail ? (
             <>
-              <NpcDetailView npc={selectedDetail} campaignId={campaignId} />
+              <NpcDetailView npc={selectedDetail} campaignId={campaignId} isMaster={isMaster} userId={user?.userId} />
               <div className="mt-5 border-t-[length:var(--border-w)] border-[var(--line)] pt-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text)] opacity-70">Ficha</p>
                 <NpcSheetPanel

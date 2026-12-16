@@ -27,9 +27,11 @@ import java.util.UUID;
 public class NpcController {
 
     private final NpcService npcService;
+    private final com.tatakai.manager.npc.service.NpcAffinityService affinityService;
 
-    public NpcController(NpcService npcService) {
+    public NpcController(NpcService npcService, com.tatakai.manager.npc.service.NpcAffinityService affinityService) {
         this.npcService = npcService;
+        this.affinityService = affinityService;
     }
 
     // ---- Acervo do Mestre (US-06, US-07) ----
@@ -110,6 +112,25 @@ public class NpcController {
     public ResponseEntity<CampaignNpcResponse> setBookable(@PathVariable UUID campaignId, @PathVariable UUID npcId,
                                                            @Valid @RequestBody SetBookableRequest request) {
         return ResponseEntity.ok(npcService.setBookable(campaignId, npcId, AuthenticatedUser.id(), request.bookable()));
+    }
+
+    @GetMapping("/campaigns/{campaignId}/npc-affinities")
+    public ResponseEntity<com.tatakai.manager.npc.dto.response.AffinityListResponse> listAffinities(@PathVariable UUID campaignId) {
+        return ResponseEntity.ok(affinityService.list(campaignId, AuthenticatedUser.id()));
+    }
+
+    @PutMapping("/campaigns/{campaignId}/npcs/{npcId}/affinity/{userId}")
+    public ResponseEntity<com.tatakai.manager.npc.dto.response.AffinityListResponse> setAffinity(
+            @PathVariable UUID campaignId, @PathVariable UUID npcId, @PathVariable UUID userId,
+            @Valid @RequestBody com.tatakai.manager.npc.dto.request.SetAffinityRequest request) {
+        return ResponseEntity.ok(affinityService.setLevel(campaignId, npcId, userId, request.level(), AuthenticatedUser.id()));
+    }
+
+    @PatchMapping("/campaigns/{campaignId}/npcs/{npcId}/affinity-visibility")
+    public ResponseEntity<com.tatakai.manager.npc.dto.response.AffinityListResponse> setAffinityVisible(
+            @PathVariable UUID campaignId, @PathVariable UUID npcId,
+            @Valid @RequestBody com.tatakai.manager.timeskip.dto.request.SetBookableRequest request) {
+        return ResponseEntity.ok(affinityService.setVisible(campaignId, npcId, request.bookable(), AuthenticatedUser.id()));
     }
 
     @GetMapping("/campaigns/{campaignId}/npcs")

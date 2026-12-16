@@ -1829,3 +1829,5 @@ ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS underworld_fame_adj
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS heat integer NOT NULL DEFAULT 0;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS heat_adjustment integer NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS public.known_npcs (id uuid PRIMARY KEY, sheet_id uuid NOT NULL REFERENCES public.character_sheets(id), npc_id uuid NOT NULL, note character varying(2000), created_at timestamp(6) with time zone NOT NULL, UNIQUE (sheet_id, npc_id));
+ALTER TABLE public.campaign_npcs ADD COLUMN IF NOT EXISTS affinity_visible boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS public.npc_affinities (id uuid PRIMARY KEY, campaign_id uuid NOT NULL, user_id uuid NOT NULL, npc_id uuid NOT NULL, level integer NOT NULL, UNIQUE (campaign_id, user_id, npc_id));

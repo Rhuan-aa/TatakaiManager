@@ -44,6 +44,11 @@ public class CampaignNpc {
     /** false = NPC só de ficha/combate, fora da Agenda. null (linhas antigas) = true. */
     private Boolean bookable;
 
+    /** O Mestre libera a barra de afinidade deste NPC aos jogadores (cada um vê só a própria). */
+    @Column(name = "affinity_visible", nullable = false, columnDefinition = "boolean not null default false")
+    @Builder.Default
+    private boolean affinityVisible = false;
+
     public boolean isBookable() {
         return bookable == null || bookable;
     }

@@ -66,3 +66,18 @@ export async function fetchNpcImageUrl(campaignId, npcId) {
   });
   return URL.createObjectURL(res.data);
 }
+
+export async function listAffinities(campaignId) {
+  const { data } = await client.get(`/campaigns/${campaignId}/npc-affinities`);
+  return data;
+}
+
+export async function setAffinity(campaignId, npcId, userId, level) {
+  const { data } = await client.put(`/campaigns/${campaignId}/npcs/${npcId}/affinity/${userId}`, { level });
+  return data;
+}
+
+export async function setAffinityVisible(campaignId, npcId, bookable) {
+  const { data } = await client.patch(`/campaigns/${campaignId}/npcs/${npcId}/affinity-visibility`, { bookable });
+  return data;
+}
