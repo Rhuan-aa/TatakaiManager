@@ -200,16 +200,27 @@ export function TraitAdder({ ctl, campaignId }) {
   return (
     <div className="flex flex-col gap-2">
       {!ctl.readOnly && (
-        <select className="field w-full" value="" aria-label="Adicionar traço"
-          onChange={(e) => { const t = catalog.find((c) => c.id === e.target.value); if (t) ctl.addTrait({ id: t.id, name: t.name }); }}>
-          <option value="">+ Adicionar traço…</option>
-          {Object.entries(RARITY).map(([k, r]) => {
-            const list = catalog.filter((t) => t.rarity === k).sort(compareTraits);
-            return list.length > 0 && (
-              <optgroup key={k} label={r.label}>{list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
-            );
-          })}
-        </select>
+        <details className="well">
+          <summary className="cursor-pointer text-sm font-semibold">+ Adicionar traço…</summary>
+          <div className="mt-2 flex max-h-72 flex-col gap-3 overflow-y-auto">
+            {Object.entries(RARITY).map(([k, r]) => {
+              const list = catalog.filter((t) => t.rarity === k).sort(compareTraits);
+              return list.length > 0 && (
+                <div key={k}>
+                  <div className="label pb-1" style={{ color: r.color, borderBottom: `3px solid ${r.color}` }}>{r.label}</div>
+                  <div className="flex flex-col">
+                    {list.map((t) => (
+                      <button key={t.id} type="button" className="btn-ghost text-left"
+                        onClick={(e) => { ctl.addTrait({ id: t.id, name: t.name }); e.currentTarget.closest('details').open = false; }}>
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </details>
       )}
       {ctl.draft.add.map((t) => (
         <div key={t.id} className="edit-changed flex items-center justify-between gap-2 p-2 text-sm">
