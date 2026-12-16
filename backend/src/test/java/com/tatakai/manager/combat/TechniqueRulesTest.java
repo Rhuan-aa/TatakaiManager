@@ -26,6 +26,16 @@ class TechniqueRulesTest {
     }
 
     @Test
+    @DisplayName("Técnica de Reação: parcelas do Reforço e da maestria Acerto (fonte única da combate e da ficha)")
+    void reactionPartsReforcoEMaestria() {
+        TechniqueRules.Reaction r = TechniqueRules.reaction(List.of(it("Reforço", "Reforço +2 em Esquiva", AssemblyItemKind.MODULE)));
+        var parts = TechniqueRules.reactionParts(r, "Aú", List.of(com.tatakai.manager.martial.entity.MasteryBonus.HIT,
+                com.tatakai.manager.martial.entity.MasteryBonus.DAMAGE));
+        assertThat(parts).extracting(p -> p.source() + "=" + p.value()).containsExactly("Reforço (Aú)=2", "Bonificação HIT (Aú)=1");
+        assertThat(TechniqueRules.reactionParts(r, "Aú", null)).hasSize(1);
+    }
+
+    @Test
     @DisplayName("Aú (Capoeira): Esquiva +2, Reposicionar, Abertura")
     void au() {
         TechniqueRules.Reaction r = TechniqueRules.reaction(List.of(

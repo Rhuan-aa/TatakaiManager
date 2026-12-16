@@ -1517,6 +1517,25 @@ class AttackServiceTest {
     }
 
     @Test
+    @DisplayName("1.5: maestria Acerto da técnica de Reação soma no teste de reação, uma vez")
+    void reactionTechniqueMasteryHit() {
+        CharacterTechnique au = CharacterTechnique.builder().id(UUID.randomUUID()).sheet(npcSheet).kind(MoveKind.TECHNIQUE)
+                .state(TechniqueState.ACTIVE).name("Aú").bonuses(List.of(com.tatakai.manager.martial.entity.MasteryBonus.HIT)).build();
+        var rt = new RollProfileService.CoreTechnique(au, null, "Aú", 3, List.of(
+                item("Reforço", "Reforço +2 em Esquiva", AssemblyItemKind.MODULE)), false);
+        lenient().when(profiles.coreTechniques(eq(npcSheet), eq(TechniqueCore.REACTION))).thenReturn(List.of(rt));
+        AttackResponse r = service.declare(enc.getId(), technique(AttackActionKind.MAJOR, pN), player.getId());
+        AttackResponse.TargetResponse t = service.list(enc.getId(), AttackStatus.AWAITING_REACTIONS, master.getId()).get(0)
+                .targets().get(0);
+        queue.add(msg(15, 10, 5));
+        queue.add(msg(18, 15, null));
+        service.respond(r.id(), t.id(), ReactionType.NONE, null, au.getId(), null, master.getId());
+        var hit = rollCalcs.get(rollCalcs.size() - 1).hit();
+        assertThat(hit).filteredOn(p -> p.source().equals("Bonificação HIT (Aú)")).singleElement().satisfies(p -> assertThat(p.value()).isEqualTo(1));
+        assertThat(hit).filteredOn(p -> p.source().startsWith("Reforço (Aú)")).hasSize(1);
+    }
+
+    @Test
     @DisplayName("§38: Redução Escalonada sobe a mitigação do Defender; Bloqueio Punitivo fere o atacante")
     void defendTechnique() {
         CharacterTechnique gb = CharacterTechnique.builder().id(UUID.randomUUID()).sheet(npcSheet).kind(MoveKind.TECHNIQUE)

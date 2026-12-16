@@ -14,6 +14,11 @@ Convenções: `AGENTS.md` (pt-BR na fala, código em inglês, Conventional Commi
 
 ### 1.1 Afinidade com NPCs (barra 0–10)
 
+> **Feito em 15/12/2026 (v1, decidida com o usuário):** só barra + visibilidade, sem efeito de regra. `NpcAffinity` (`npc_affinities`: campanha, usuário, NPC, nível 0–10),
+> `CampaignNpc.affinityVisible` (o Mestre libera por NPC; o jogador vê só a própria barra de NPC visível), `NpcAffinityService`,
+> `GET /campaigns/{cid}/npc-affinities`, `PUT .../npcs/{nid}/affinity/{uid}`, `PATCH .../npcs/{nid}/affinity-visibility`; barra no detalhe do NPC (`AffinityBar`). `upgrade.sql` atualizado.
+> **Fica para depois (spec antiga):** "Exige afinidade" na interação com bloqueio de agendamento, técnica liberada pela afinidade; limpar linhas ao remover o NPC da campanha.
+
 **Pedido.** Barra de afinidade por NPC, de 1 a 10, para o Mestre ver o quanto cada jogador tem com cada NPC.
 Pode ficar **invisível ou visível** para os jogadores no site. Ainda não é sistemática (sem efeito de regra obrigatório).
 
@@ -110,6 +115,12 @@ para lá) e **NPCs conhecidos** com anotações do jogador.
 - Entra no resumo de mudanças (`ChangeSummary`) e na aprovação, como os demais campos.
 
 ### 1.5 Rolagens afetadas também pelos módulos de **reação**
+
+> **Entrega 1 feita em 15/12/2026:** levantamento mostrou que no combate quase todos os módulos de reação já rolavam. Corrigido: (1) técnica de Reação ganha perfil de teste de reação na
+> ficha (`RollProfileService.reactionTechnique`: CON/DES + Reforço + maestria Acerto + Guarda da base, sem dano); (2) maestria "Acerto" da técnica de Reação soma no combate e na
+> prévia (`TechniqueRules.reactionParts`, fonte única); (3) Contragolpe esboçado perde 1 de vantagem; (4) Contra-Ataque Tardio soma Guarda/Penalidade da base e Reforço da Preparação;
+> (5) a prévia das opções soma o Reforço da Preparação. Testes novos cobrem (1) e (2); (3)–(5) só passam pela suíte existente.
+> **Para depois:** Histeria no Contragolpe (conta acerto e reação), Agressão Obrigatória, Reação Proibida, Leitura de Estilo por tipo, Absorção da base, `declare` aceitando técnica de Reação/Preparação como ataque.
 
 **Pedido.** As rolagens devem ser afetadas pelos módulos de reação também.
 

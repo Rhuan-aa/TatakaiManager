@@ -714,7 +714,9 @@ public class AttackService {
         boolean stunned = ctx.has(tp.getId(), STUNNED);
         boolean restrained = ctx.has(tp.getId(), RESTRAINED);
         BaseRules.Profile db = profiles.baseProfile(tsh, tp.getActiveBaseId());
-        java.util.function.ToIntFunction<ReactionType> base = r -> db == null ? 0 : db.reaction(r);
+        Prepared prepNow = prepared(tp, tsh);
+        java.util.function.ToIntFunction<ReactionType> base = r -> (db == null ? 0 : db.reaction(r))
+                + (prepNow == null ? 0 : prepNow.prep().reinforce().getOrDefault(r, 0));
         return List.of(
                 new Option(ReactionType.DEFEND, true, null, RollRules.modOrZero(tsh.getCon()) + common + base.applyAsInt(ReactionType.DEFEND)),
                 new Option(ReactionType.DODGE, !restrained, restrained ? "Imobilizado: não pode Esquivar" : null,
@@ -888,7 +890,10 @@ public class AttackService {
                 t.setReaction(ReactionType.NONE);
             }
             if (t.getReaction() != ReactionType.NONE && !atk.fumble()) {
-                rmsg = reactionRoll(e, a, att, attSheet, reactionBoost(e, rp, rsh, att, attSheet, rt, t.getReaction(), weapon, basicOf(a)), rp, rsh,
+                Boost boost = reactionBoost(e, rp, rsh, att, attSheet, rt, t.getReaction(), weapon, basicOf(a));
+                RollProfileService.CoreTechnique ctech = counterCalc != null ? counterTech(rsh, t) : null;
+                if (ctech != null && ctech.sketch()) boost = new Boost(boost.parts(), boost.adv() - 1); // Esboço do Contragolpe
+                rmsg = reactionRoll(e, a, att, attSheet, boost, rp, rsh,
                         t.getReaction(), group.size(), ctx, mu, counterCalc, userId, role);
                 t.setReactionRollId(rmsg.id());
                 if (rt != null) {
@@ -2152,6 +2157,16 @@ public class AttackService {
                 q -> q.reaction(ReactionType.COUNTER));
         List<RollPart> lateHit = new ArrayList<>(calc.hit());
         lateHit.addAll(late.parts("HIT"));
+        BaseRules.Profile lateBase = profiles.baseProfile(tsh, tp.getActiveBaseId());
+        int lateGuard = lateBase == null ? 0 : lateBase.reaction(ReactionType.COUNTER);
+        if (lateGuard != 0) {
+            lateHit.add(new RollPart("HIT", (lateGuard > 0 ? "Guarda" : "Penalidade") + " (base: " + lateBase.name() + ")", lateGuard, null, false));
+        }
+        Prepared latePrep = prepared(tp, tsh);
+        int lateReinforce = latePrep == null ? 0 : latePrep.prep().reinforce().getOrDefault(ReactionType.COUNTER, 0);
+        if (lateReinforce != 0) {
+            lateHit.add(new RollPart("HIT", "Reforço (preparado: " + latePrep.tech().name() + ")", lateReinforce, null, false));
+        }
         calc = calc.with(calc.spCost(), calc.critMargin(), calc.advantage(), lateHit, calc.damage());
         lateAdv += late.advantage();
         RollMessage msg = rolls.rollCalc(tsh, e.getCampaignId(), calc, lateAdv,
@@ -2239,7 +2254,9 @@ public class AttackService {
             }
             TechniqueRules.Reaction rr = TechniqueRules.reaction(rt.items());
             return new AttackResponse.TechOption(rt.technique().getId(), rt.variation(), rt.name(), rr.type(), why == null,
-                    why, base.getOrDefault(rr.type(), 0) + rr.bonus(), rt.spCost(), rr.triggers());
+                    why, base.getOrDefault(rr.type(), 0)
+                    + TechniqueRules.reactionParts(rr, rt.name(), rt.technique().getBonuses()).stream().mapToInt(RollPart::value).sum(),
+                    rt.spCost(), rr.triggers());
         }).toList();
     }
 
@@ -2315,7 +2332,7 @@ public class AttackService {
         }
         if (rt != null) {
             TechniqueRules.Reaction rr = TechniqueRules.reaction(rt.items());
-            if (rr.bonus() != 0) parts.add(new RollPart("HIT", "Reforço (" + rt.name() + ")", rr.bonus(), null, false));
+            parts.addAll(TechniqueRules.reactionParts(rr, rt.name(), rt.technique().getBonuses()));
             if (rt.sketch()) adv--;
         }
         Prepared pr = prepared(rp, rsh);

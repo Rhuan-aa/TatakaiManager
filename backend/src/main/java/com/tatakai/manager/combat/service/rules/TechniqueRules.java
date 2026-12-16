@@ -27,6 +27,16 @@ public final class TechniqueRules {
     public record Preparation(Map<ReactionType, Integer> reinforce, int charge, boolean reading, boolean sustain,
                               boolean breath) {}
 
+    /** Parcelas de acerto da técnica de Reação: Reforço e a maestria "Acerto" (+1 cada). Fonte única do combate e da ficha. */
+    public static List<com.tatakai.manager.roll.entity.RollPart> reactionParts(Reaction rr, String name,
+            List<com.tatakai.manager.martial.entity.MasteryBonus> bonuses) {
+        List<com.tatakai.manager.roll.entity.RollPart> out = new java.util.ArrayList<>();
+        if (rr.bonus() != 0) out.add(new com.tatakai.manager.roll.entity.RollPart("HIT", "Reforço (" + name + ")", rr.bonus(), null, false));
+        int hit = bonuses == null ? 0 : (int) bonuses.stream().filter(b -> b == com.tatakai.manager.martial.entity.MasteryBonus.HIT).count();
+        if (hit > 0) out.add(new com.tatakai.manager.roll.entity.RollPart("HIT", "Bonificação HIT (" + name + ")", hit, null, false));
+        return out;
+    }
+
     public static Reaction reaction(List<AssemblyItem> items) {
         ReactionType type = null;
         int bonus = 0;

@@ -45,6 +45,47 @@ class RollProfileServiceTest {
     }
 
     @Test
+    @DisplayName("1.5: técnica de Reação na ficha vira teste de reação (DES + Reforço + Acerto), sem dano; Preparação fica de fora")
+    void tecnicaDeReacaoNaFicha() {
+        var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+        CharacterSheet sheet = sheet();
+        var reforco = new com.tatakai.manager.catalog.entity.AssemblyItem();
+        reforco.setModule("Reforço");
+        reforco.setLabel("Reforço +2 em Esquiva");
+        reforco.setKind(com.tatakai.manager.catalog.entity.AssemblyItemKind.MODULE);
+        reforco.setQty(1);
+        var variation = new com.tatakai.manager.catalog.entity.AssemblyVariation();
+        variation.setName("Aú");
+        variation.setCore(com.tatakai.manager.catalog.entity.TechniqueCore.REACTION);
+        variation.setItems(List.of(reforco));
+        var cat = new com.tatakai.manager.catalog.entity.ArtTechnique();
+        cat.setName("Aú");
+        cat.setVariations(List.of(variation));
+        var prep = new com.tatakai.manager.catalog.entity.AssemblyVariation();
+        prep.setName("Guarda");
+        prep.setCore(com.tatakai.manager.catalog.entity.TechniqueCore.PREPARATION);
+        var catPrep = new com.tatakai.manager.catalog.entity.ArtTechnique();
+        catPrep.setName("Guarda");
+        catPrep.setVariations(List.of(prep));
+        var au = com.tatakai.manager.martial.entity.CharacterTechnique.builder().id(UUID.randomUUID()).sheet(sheet)
+                .kind(com.tatakai.manager.catalog.entity.MoveKind.TECHNIQUE)
+                .state(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE).name("Aú").techniqueAssembly(cat)
+                .bonuses(List.of(com.tatakai.manager.martial.entity.MasteryBonus.HIT)).build();
+        var guarda = com.tatakai.manager.martial.entity.CharacterTechnique.builder().id(UUID.randomUUID()).sheet(sheet)
+                .kind(com.tatakai.manager.catalog.entity.MoveKind.TECHNIQUE)
+                .state(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE).name("Guarda").techniqueAssembly(catPrep).build();
+        org.mockito.Mockito.when(techniqueRepository.findBySheetIdOrderByCreatedAt(sheet.getId())).thenReturn(List.of(au, guarda));
+
+        List<Calc> all = service.list(sheet);
+        Calc c = all.stream().filter(x -> "Aú".equals(x.name())).findFirst().orElseThrow();
+        assertThat(all).noneMatch(x -> "Guarda".equals(x.name()));
+        assertThat(c.dice()).isNull();
+        assertThat(c.hit()).extracting(p -> p.source()).contains("DES", "Reforço (Aú)", "Bonificação HIT (Aú)");
+        assertThat(c.hit()).filteredOn(p -> p.source().equals("Reforço (Aú)")).singleElement()
+                .satisfies(p -> assertThat(p.value()).isEqualTo(2));
+    }
+
+    @Test
     @DisplayName("Ataque com arma custa 1 SP")
     void armaCustaUmSp() {
         var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));

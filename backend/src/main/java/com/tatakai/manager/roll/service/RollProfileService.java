@@ -122,7 +122,7 @@ public class RollProfileService {
                 out.add(technique(sheet, t, null, Opts.NONE));
             } else {
                 for (AssemblyVariation v : vars) {
-                    if (!attackCore(v.getCore())) continue; // Reação e Preparação não são ataques
+                    if (!attackCore(v.getCore()) && v.getCore() != TechniqueCore.REACTION) continue; // Preparação não rola; Reação vira teste de reação
                     out.add(technique(sheet, t, v.getName(), Opts.NONE));
                 }
             }
@@ -188,6 +188,9 @@ public class RollProfileService {
         if (cat != null && cat.getExtras() != null) items.addAll(cat.getExtras());
 
         List<MasteryBonus> bonuses = t.getBonuses() == null ? List.of() : t.getBonuses();
+        if (variation != null && variation.getCore() == TechniqueCore.REACTION) {
+            return reactionTechnique(sheet, t, variation, items, bonuses, o, cat);
+        }
         int hitBonus = count(bonuses, MasteryBonus.HIT);
         int damageBonus = count(bonuses, MasteryBonus.DAMAGE);
         boolean apex = bonuses.contains(MasteryBonus.APEX) || t.getMastery() == Mastery.MASTERED;
@@ -254,6 +257,24 @@ public class RollProfileService {
         int adv = t.getMastery() == Mastery.SKETCH ? -1 : 0;
         return new Calc(RollSourceType.TECHNIQUE, t.getId(), t.getName(), variation == null ? null : variation.getName(),
                 null, sp, RollRules.CRIT_MARGIN, adv, hit, dice, damage, weapon);
+    }
+
+    /** Técnica de Reação: teste de reação (CON no Defender, DES nos demais) com Reforço e maestria; sem dano. */
+    private Calc reactionTechnique(CharacterSheet sheet, CharacterTechnique t, AssemblyVariation variation,
+                                   List<AssemblyItem> items, List<MasteryBonus> bonuses, Opts o, ArtTechnique cat) {
+        var rr = com.tatakai.manager.combat.service.rules.TechniqueRules.reaction(items);
+        boolean defend = rr.type() == com.tatakai.manager.combat.entity.ReactionType.DEFEND;
+        List<RollPart> hit = new ArrayList<>();
+        hit.add(part("HIT", defend ? "CON" : "DES", RollRules.modOrZero(defend ? sheet.getCon() : sheet.getDex())));
+        hit.addAll(com.tatakai.manager.combat.service.rules.TechniqueRules.reactionParts(rr, t.getName(), bonuses));
+        BaseRules.Profile base = base(sheet, o.baseId());
+        int guard = base == null ? 0 : base.reaction(rr.type());
+        if (guard != 0) hit.add(part("HIT", (guard > 0 ? "Guarda" : "Penalidade") + " (base: " + base.name() + ")", guard));
+        hit.addAll(fatigueParts(sheet, physical(sheet)));
+        int sp = RollRules.spCost(cat == null ? null : cat.getSpCostBase(), count(bonuses, MasteryBonus.COST), physical(sheet));
+        int adv = t.getMastery() == Mastery.SKETCH ? -1 : 0;
+        return new Calc(RollSourceType.TECHNIQUE, t.getId(), t.getName(), variation.getName(),
+                null, sp, RollRules.CRIT_MARGIN, adv, hit, null, new ArrayList<>(), null);
     }
 
     /** A técnica é armada (exige uma classe de arma)? */
