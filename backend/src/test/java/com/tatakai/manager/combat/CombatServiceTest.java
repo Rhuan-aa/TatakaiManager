@@ -391,6 +391,28 @@ class CombatServiceTest {
     }
 
     @Test
+    @DisplayName("1.5: Agressão Obrigatória — sem atacar no turno, a base se desfaz ao fim dele")
+    void forcedAggressionDissolvesBase() {
+        EncounterParticipant[] p = started();
+        CharacterTechnique b = base(sheetA, TechniqueState.ACTIVE, MoveKind.BASE);
+        com.tatakai.manager.catalog.entity.AssemblyItem ag = new com.tatakai.manager.catalog.entity.AssemblyItem();
+        ag.setModule("Agressão Obrigatória");
+        org.mockito.Mockito.lenient().when(profiles.baseProfile(sheetA, b.getId()))
+                .thenReturn(com.tatakai.manager.combat.service.rules.BaseRules.profile("Muay", List.of(ag), false));
+        p[0].setActiveBaseId(b.getId());
+        service.nextTurn(enc.getId(), master.getId());
+        assertThat(p[0].getActiveBaseId()).isNull();
+        // atacando no turno, mantém
+        service.nextTurn(enc.getId(), master.getId()); // B -> A
+        p[0].setActiveBaseId(b.getId());
+        p[0].setAttackedThisTurn(true);
+        service.nextTurn(enc.getId(), master.getId()); // A -> B
+        assertThat(p[0].getActiveBaseId()).isEqualTo(b.getId());
+        service.nextTurn(enc.getId(), master.getId()); // B -> A: reseta a marca
+        assertThat(p[0].isAttackedThisTurn()).isFalse();
+    }
+
+    @Test
     @DisplayName("PA: perda maior que 5 deixa o turno com 0 PA")
     void paFloor() {
         EncounterParticipant[] p = started();

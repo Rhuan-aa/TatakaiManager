@@ -1504,6 +1504,11 @@ public class CombatService {
                 else c.setTurnsRemaining(left);
             }
         }
+        BaseRules.Profile endBase = profiles.baseProfile(sheetOf(p), p.getActiveBaseId());
+        if (endBase != null && endBase.forcedAggression() && !p.isAttackedThisTurn()) {
+            p.setActiveBaseId(null);
+            log(e, p.getId(), CombatEventType.ACTION, p.getName() + " não atacou: a base " + endBase.name() + " se desfez");
+        }
         vital.onTurnEnd(e, p, sheetOf(p), ctx);
         // Área em chamas: renova QUEIMANDO com intensidade mínima 1 e loga "<nome> continua na área em chamas"
         List<CombatCondition> myConds = conditions.findByParticipantIdIn(List.of(p.getId()));
@@ -1579,6 +1584,7 @@ public class CombatService {
         p.setPaBonusNext(0);
         p.setPaLossNext(0);
         p.setMovesThisTurn(0);
+        p.setAttackedThisTurn(false);
         p.setGuardChangesThisTurn(0);
         p.setFluidSwitchUsed(false);
         p.setReadinessUsed(false);

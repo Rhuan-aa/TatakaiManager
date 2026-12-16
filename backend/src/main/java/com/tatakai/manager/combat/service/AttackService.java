@@ -261,6 +261,12 @@ public class AttackService {
         if (req.sourceType() != RollSourceType.TECHNIQUE && req.sourceType() != RollSourceType.BASIC_ATTACK) {
             throw new InvalidCombatException("Fonte de ataque inválida");
         }
+        if (req.sourceType() == RollSourceType.TECHNIQUE) {
+            TechniqueCore core = profiles.core(s, technique(s, req.sourceId()), req.variation());
+            if (core == TechniqueCore.REACTION || core == TechniqueCore.PREPARATION) {
+                throw new InvalidCombatException("Técnica de Reação ou Preparação não é um ataque");
+            }
+        }
         PendingAttack a = PendingAttack.builder().encounterId(e.getId()).attackerId(att.getId())
                 .sourceType(req.sourceType()).sourceId(req.sourceId()).variation(req.variation())
                 .basicAttack(req.basicAttack()).actionKind(req.actionKind()).region(req.region()).details(req.details())
@@ -297,6 +303,7 @@ public class AttackService {
         }
         Calc calc = calcFor(s, a, ctx.has(att.getId(), KNOCKED_DOWN), att, s);
         a.setVariation(calc.variation());
+        att.setAttackedThisTurn(true);
         String name = calc.variation() == null ? calc.name() : calc.name() + " (" + calc.variation() + ")";
         a.setSourceName(name.length() > 100 ? name.substring(0, 100) : name);
         if (!splashIds.isEmpty() && (calc.weapon() == null || !calc.weapon().area())) {
@@ -522,6 +529,8 @@ public class AttackService {
             t.setReactionTechniqueId(techniqueId);
             t.setReactionVariation(variation);
         }
+        String ban = baseBan(profiles.baseProfile(ts0, ctx.participant(t.getTargetId()).getActiveBaseId()), reaction);
+        if (ban != null) throw new InvalidCombatException(ban);
         if (reaction == ReactionType.DODGE && ctx.has(t.getTargetId(), RESTRAINED)) {
             throw new InvalidCombatException("Imobilizado não pode Esquivar");
         }
@@ -717,11 +726,14 @@ public class AttackService {
         Prepared prepNow = prepared(tp, tsh);
         java.util.function.ToIntFunction<ReactionType> base = r -> (db == null ? 0 : db.reaction(r))
                 + (prepNow == null ? 0 : prepNow.prep().reinforce().getOrDefault(r, 0));
+        String defBan = baseBan(db, ReactionType.DEFEND);
+        String dodgeBan = restrained ? "Imobilizado: não pode Esquivar" : baseBan(db, ReactionType.DODGE);
+        String counterBan = stunned ? "Atordoado: sem Contra-ataque" : baseBan(db, ReactionType.COUNTER);
         return List.of(
-                new Option(ReactionType.DEFEND, true, null, RollRules.modOrZero(tsh.getCon()) + common + base.applyAsInt(ReactionType.DEFEND)),
-                new Option(ReactionType.DODGE, !restrained, restrained ? "Imobilizado: não pode Esquivar" : null,
+                new Option(ReactionType.DEFEND, defBan == null, defBan, RollRules.modOrZero(tsh.getCon()) + common + base.applyAsInt(ReactionType.DEFEND)),
+                new Option(ReactionType.DODGE, dodgeBan == null, dodgeBan,
                         RollRules.modOrZero(tsh.getDex()) + common + base.applyAsInt(ReactionType.DODGE)),
-                new Option(ReactionType.COUNTER, sp && !stunned, stunned ? "Atordoado: sem Contra-ataque" : sp ? null : "SP insuficiente",
+                new Option(ReactionType.COUNTER, sp && counterBan == null, counterBan != null ? counterBan : sp ? null : "SP insuficiente",
                         RollRules.modOrZero(tsh.getDex()) + common + base.applyAsInt(ReactionType.COUNTER)),
                 new Option(ReactionType.NONE, true, null, 0));
     }
@@ -2228,12 +2240,19 @@ public class AttackService {
                 .filter(x -> ModuleRules.has(x.items(), "Contragolpe")).toList();
     }
 
+    /** Motivo de a base ativa vetar o tipo de reação (Agressão Obrigatória, Reação Proibida); null = livre. */
+    private static String baseBan(BaseRules.Profile base, ReactionType r) {
+        return base != null && base.forbids(r) ? "Base " + base.name() + ": reação não permitida" : null;
+    }
+
     /** Por que a técnica de Reação não pode ser usada agora (null = pode). */
     private String techReason(Ctx ctx, UUID targetId, CharacterSheet sheet, RollProfileService.CoreTechnique rt) {
         boolean strike = ModuleRules.has(rt.items(), "Contragolpe");
         ReactionType type = strike ? ReactionType.COUNTER : TechniqueRules.reaction(rt.items()).type();
         if (ctx.has(targetId, VitalService.EXHAUSTED)) return "Exausto: sem técnicas";
         if (type == ReactionType.COUNTER && ctx.has(targetId, STUNNED)) return "Atordoado: sem Contra-ataque";
+        String ban = baseBan(profiles.baseProfile(sheet, ctx.participant(targetId).getActiveBaseId()), type);
+        if (ban != null) return ban;
         if (traits.spendableSp(sheet) < rt.spCost()) return "SP insuficiente (" + sheet.getCurrentSp() + "/" + rt.spCost() + ")";
         return null;
     }

@@ -128,6 +128,10 @@ public class EncounterParticipant {
     @Column(name = "guard_changes_this_turn", nullable = false, columnDefinition = "integer not null default 0")
     private int guardChangesThisTurn;
 
+    /** Atacou neste turno (Agressão Obrigatória: sem ataque, a base se desfaz ao fim do turno). */
+    @Column(name = "attacked_this_turn", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean attackedThisTurn;
+
     /** Troca Fluida já usada neste turno (entrar na base de graça uma vez por turno). */
     @Column(name = "fluid_switch_used", nullable = false, columnDefinition = "boolean not null default false")
     private boolean fluidSwitchUsed;

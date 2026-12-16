@@ -120,13 +120,10 @@ para lá) e **NPCs conhecidos** com anotações do jogador.
 > ficha (`RollProfileService.reactionTechnique`: CON/DES + Reforço + maestria Acerto + Guarda da base, sem dano); (2) maestria "Acerto" da técnica de Reação soma no combate e na
 > prévia (`TechniqueRules.reactionParts`, fonte única); (3) Contragolpe esboçado perde 1 de vantagem; (4) Contra-Ataque Tardio soma Guarda/Penalidade da base e Reforço da Preparação;
 > (5) a prévia das opções soma o Reforço da Preparação. Testes novos cobrem (1) e (2); (3)–(5) só passam pela suíte existente.
-> **Para depois (decidido em 15/12/2026, fazer nesta ordem; Histeria no Contragolpe fica como está, só reação):**
-> 1. `declare` recusa técnica de núcleo Reação/Preparação como ataque (400).
-> 2. Agressão Obrigatória (módulo de Reação: quem ativa fica obrigado a atacar no turno seguinte; regra no livro, `contexto/`).
-> 3. Reação Proibida (módulo: alvo não pode reagir com o tipo marcado).
-> 4. Leitura de Estilo por tipo (hoje vale para toda reação; passa a valer só contra o tipo escolhido).
-> 5. Absorção da base (nome no catálogo "Absorção Contínua" x "Absorção" não casa em `BaseRules`).
-> Cada item: ler a regra em `contexto/` antes, teste primeiro, em `AttackService`/`TechniqueRules`/`BaseRules`.
+> **Entrega 2 feita em 16/12/2026:** `declare` recusa técnica de núcleo Reação/Preparação (400); Agressão Obrigatória (só Contra-Ataque; sem atacar no turno a base se desfaz ao fim
+> dele, `attacked_this_turn`) e Reação Proibida (veta o tipo do rótulo) valem nas opções, no `respond` e nas técnicas de Reação (`BaseRules.forbids`); "Absorção" passa a valer como
+> "Absorção Contínua". Leitura de Estilo: já vale por tipo marcial do atacante (o tipo vem no rótulo, ex. "contra Derrubada"); o livro também admite "no acerto" ou "em um tipo de
+> reação", mas o catálogo não guarda essa escolha, então segue valendo em todas as reações. Histeria no Contragolpe fica como está (só reação).
 
 **Pedido.** As rolagens devem ser afetadas pelos módulos de reação também.
 

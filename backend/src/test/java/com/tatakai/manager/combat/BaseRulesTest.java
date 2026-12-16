@@ -129,4 +129,26 @@ class BaseRulesTest {
         assertThat(sketch.firmGrip()).isEqualTo(1);
         assertThat(sketch.steadyAim()).isEqualTo(1);
     }
+    @Test
+    @DisplayName("1.5: Agressão Obrigatória só deixa Contra-Ataque; Reação Proibida veta o tipo do rótulo")
+    void restrictedReactions() {
+        BaseRules.Profile forced = BaseRules.profile("Muay", List.of(it("Agressão Obrigatória", "Agressão Obrigatória", 1)), false);
+        assertThat(forced.forcedAggression()).isTrue();
+        assertThat(forced.forbids(ReactionType.DEFEND)).isTrue();
+        assertThat(forced.forbids(ReactionType.DODGE)).isTrue();
+        assertThat(forced.forbids(ReactionType.COUNTER)).isFalse();
+        BaseRules.Profile banned = BaseRules.profile("X", List.of(it("Reação Proibida", "Reação Proibida: Esquiva", 1)), false);
+        assertThat(banned.forcedAggression()).isFalse();
+        assertThat(banned.forbids(ReactionType.DODGE)).isTrue();
+        assertThat(banned.forbids(ReactionType.DEFEND)).isFalse();
+        assertThat(banned.forbids(ReactionType.COUNTER)).isFalse();
+    }
+
+    @Test
+    @DisplayName("1.5: o módulo \"Absorção\" da base também tira 1 PQ do golpe")
+    void absorptionAlias() {
+        assertThat(BaseRules.profile("B", List.of(it("Absorção", "Absorção", 1)), false).continuousAbsorb()).isTrue();
+        assertThat(BaseRules.profile("B", List.of(it("Fôlego", "Fôlego", 1)), false).continuousAbsorb()).isFalse();
+    }
+
 }

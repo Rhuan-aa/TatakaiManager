@@ -1536,6 +1536,35 @@ class AttackServiceTest {
     }
 
     @Test
+    @DisplayName("1.5: técnica de núcleo Reação ou Preparação não pode ser declarada como ataque")
+    void declareRefusesReactionAndPreparation() {
+        for (TechniqueCore core : List.of(TechniqueCore.REACTION, TechniqueCore.PREPARATION)) {
+            lenient().when(profiles.core(any(), any(), any())).thenReturn(core);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                    service.declare(enc.getId(), technique(AttackActionKind.MAJOR, pN), player.getId()))
+                    .isInstanceOf(InvalidCombatException.class).hasMessageContaining("não é um ataque");
+        }
+    }
+
+    @Test
+    @DisplayName("1.5: base com Agressão Obrigatória recusa Defender e Esquiva, e Reação Proibida veta o tipo")
+    void baseVetoesReactions() {
+        com.tatakai.manager.catalog.entity.AssemblyItem ag = new com.tatakai.manager.catalog.entity.AssemblyItem();
+        ag.setModule("Agressão Obrigatória");
+        pN.setActiveBaseId(UUID.randomUUID());
+        lenient().when(profiles.baseProfile(eq(npcSheet), eq(pN.getActiveBaseId())))
+                .thenReturn(com.tatakai.manager.combat.service.rules.BaseRules.profile("Muay", List.of(ag), false));
+        AttackResponse r = service.declare(enc.getId(), technique(AttackActionKind.MAJOR, pN), player.getId());
+        AttackResponse.TargetResponse t = service.list(enc.getId(), AttackStatus.AWAITING_REACTIONS, master.getId()).stream()
+                .filter(x -> x.id().equals(r.id())).findFirst().get().targets().get(0);
+        assertThat(t.options()).filteredOn(o -> o.reaction() == ReactionType.DEFEND || o.reaction() == ReactionType.DODGE)
+                .allMatch(o -> !o.available());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.respond(r.id(), t.id(), ReactionType.DEFEND, master.getId()))
+                .isInstanceOf(InvalidCombatException.class).hasMessageContaining("não permitida");
+    }
+
+    @Test
     @DisplayName("§38: Redução Escalonada sobe a mitigação do Defender; Bloqueio Punitivo fere o atacante")
     void defendTechnique() {
         CharacterTechnique gb = CharacterTechnique.builder().id(UUID.randomUUID()).sheet(npcSheet).kind(MoveKind.TECHNIQUE)

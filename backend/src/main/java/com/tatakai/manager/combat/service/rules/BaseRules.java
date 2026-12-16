@@ -109,9 +109,9 @@ public final class BaseRules {
                     && (i.scope() == Scope.ALL || i.scope() == scopeOf(t)));
         }
 
-        /** Absorção Contínua: os golpes recebidos causam 1 PQ a menos. */
+        /** Absorção (e Absorção Contínua, mesmo efeito no livro): os golpes recebidos causam 1 PQ a menos. */
         public boolean continuousAbsorb() {
-            return hasModule("Absorção Contínua");
+            return hasModule("Absorção Contínua") || hasModule("Absorção");
         }
 
         /** Troca Fluida: uma vez por turno, entrar nesta base é Ação Livre. */
@@ -152,6 +152,19 @@ public final class BaseRules {
         /** Mira Estável (base armada): +2 no acerto de disparos se não se moveu no turno (Esboço: +1). */
         public int steadyAim() {
             return hasModule("Mira Estável") ? (sketch ? 1 : 2) : 0;
+        }
+
+        /** Agressão Obrigatória: só reage com Contra-Ataque e precisa atacar a cada turno, ou a base se desfaz. */
+        public boolean forcedAggression() {
+            return hasModule("Agressão Obrigatória");
+        }
+
+        /** Tipo de reação vetado na base (Agressão Obrigatória veta Defender e Esquiva; Reação Proibida, o do rótulo). */
+        public boolean forbids(ReactionType r) {
+            if (forcedAggression() && r != ReactionType.COUNTER && r != ReactionType.NONE) return true;
+            Scope banned = r == ReactionType.DEFEND ? Scope.DEFEND : r == ReactionType.DODGE ? Scope.DODGE
+                    : r == ReactionType.COUNTER ? Scope.COUNTER : null;
+            return banned != null && items.stream().anyMatch(i -> i.module().equals("Reação Proibida") && i.scope() == banned);
         }
 
         private boolean hasModule(String module) {
