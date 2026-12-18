@@ -236,6 +236,8 @@ public class BookingService {
                     .user(loadUser(requesterId))
                     .slotNumber(req.slotNumber())
                     .timeSkipActivityId(activity.getId())
+                    .soloActivityType(activity.getRestQuality() != null ? SoloActivityType.REPOUSO : null)
+                    .restQuality(activity.getRestQuality())
                     .activityName(activity.getName())
                     .description(activity.getDescription())
                     .idlePointCost(activity.getIdlePointCost())
@@ -323,8 +325,9 @@ public class BookingService {
         short extra = day.getTimeSkip().extraSlotNumber();
         if (slot == extra) {
             // Só o Período Ocioso (dia a dia) reserva o extra para conversa rápida com NPC; o TimeSkip comum não muda
-            if (day.getTimeSkip().getMode() == TimeSkipMode.IDLE_PERIOD && booking.getNpcId() == null) {
-                throw new InvalidBookingException("o slot extra do Período Ocioso aceita apenas interações com NPC de custo zero");
+            if (day.getTimeSkip().getMode() == TimeSkipMode.IDLE_PERIOD && booking.getNpcId() == null
+                    && booking.getRestQuality() == null) { // Repouso extra (atividade do Mestre) também cabe no extra
+                throw new InvalidBookingException("o slot extra do Período Ocioso aceita apenas interações com NPC de custo zero ou Repouso extra");
             }
             if (cost != 0) {
                 throw new InvalidBookingException("o slot extra aceita apenas ações de custo zero");

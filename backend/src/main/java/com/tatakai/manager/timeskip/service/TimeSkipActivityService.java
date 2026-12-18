@@ -55,7 +55,8 @@ public class TimeSkipActivityService {
                 .timeSkip(timeSkip)
                 .name(req.name())
                 .description(req.description())
-                .idlePointCost(req.idlePointCost())
+                .idlePointCost(cost(req))
+                .restQuality(req.restQuality())
                 .build();
 
         try {
@@ -77,7 +78,8 @@ public class TimeSkipActivityService {
 
         activity.setName(req.name());
         activity.setDescription(req.description());
-        activity.setIdlePointCost(req.idlePointCost());
+        activity.setIdlePointCost(cost(req));
+        activity.setRestQuality(req.restQuality());
 
         try {
             return toResponse(activityRepository.save(activity));
@@ -108,6 +110,11 @@ public class TimeSkipActivityService {
                 .toList();
     }
 
+    /** Repouso extra sempre custa 0 (vai no slot extra). */
+    private static short cost(TimeSkipActivityRequest req) {
+        return req.restQuality() != null ? 0 : req.idlePointCost();
+    }
+
     private void requireActive(TimeSkip timeSkip) {
         if (timeSkip.getStatus() != TimeSkipStatus.ACTIVE) {
             throw new TimeSkipClosedException();
@@ -136,6 +143,7 @@ public class TimeSkipActivityService {
                 a.getName(),
                 a.getDescription(),
                 a.getIdlePointCost(),
-                a.getCreatedAt());
+                a.getCreatedAt(),
+                a.getRestQuality());
     }
 }

@@ -28,6 +28,13 @@ public record TimeSkipActivityRequest(
         @NotNull(message = "o custo em pontos de ócio é obrigatório")
         @Min(value = 0, message = "o custo não pode ser negativo")
         @Max(value = 9999, message = "o custo é muito alto")
-        Short idlePointCost
+        Short idlePointCost,
 
-) {}
+        /** Repouso extra: a atividade usa o slot extra (custo 0) e rende um Repouso desta qualidade. */
+        com.tatakai.manager.progression.entity.RestQuality restQuality
+
+) {
+    public TimeSkipActivityRequest(String name, String description, Short idlePointCost) {
+        this(name, description, idlePointCost, null);
+    }
+}

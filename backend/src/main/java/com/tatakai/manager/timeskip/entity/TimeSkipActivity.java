@@ -44,6 +44,11 @@ public class TimeSkipActivity {
     @Column(name = "idle_point_cost", nullable = false)
     private short idlePointCost;
 
+    /** Repouso extra: quando preenchida, a atividade é um Repouso desta qualidade, de custo 0, no slot extra do dia. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rest_quality", length = 20)
+    private com.tatakai.manager.progression.entity.RestQuality restQuality;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

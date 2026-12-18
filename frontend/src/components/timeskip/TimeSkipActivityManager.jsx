@@ -9,7 +9,8 @@ import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
 import Icon from '../ui/Icon';
 
-const emptyForm = { name: '', description: '', idlePointCost: '1' };
+const emptyForm = { name: '', description: '', idlePointCost: '1', restQuality: '' };
+const REST_LABEL = { PRECARIOUS: 'Precário', SIMPLE: 'Simples', COMFORTABLE: 'Confortável', TREATED: 'Tratado' };
 
 /**
  * Gerenciamento (Mestre) do catálogo de atividades solo exclusivas de um TimeSkip
@@ -61,6 +62,7 @@ export default function TimeSkipActivityManager({ campaignId, timeSkipId, isActi
       name: activity.name,
       description: activity.description,
       idlePointCost: String(activity.idlePointCost),
+      restQuality: activity.restQuality ?? '',
     });
     setFormError('');
     setFormFields({});
@@ -81,7 +83,8 @@ export default function TimeSkipActivityManager({ campaignId, timeSkipId, isActi
     const payload = {
       name: form.name,
       description: form.description,
-      idlePointCost: Number(form.idlePointCost),
+      idlePointCost: form.restQuality ? 0 : Number(form.idlePointCost),
+      restQuality: form.restQuality || null,
     };
     try {
       if (editingId === 'new') {
@@ -171,7 +174,7 @@ export default function TimeSkipActivityManager({ campaignId, timeSkipId, isActi
                         <p className="text-sm font-bold text-[var(--text)]">
                           {a.name}{' '}
                           <span className="tag-accent">
-                            · {a.idlePointCost} pts de ócio
+                            · {a.restQuality ? `Repouso extra ${REST_LABEL[a.restQuality]} (slot extra)` : `${a.idlePointCost} pts de ócio`}
                           </span>
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--text)] opacity-70">{a.description}</p>
@@ -250,7 +253,15 @@ function ActivityForm({ form, setForm, onSubmit, onCancel, saving, formError, fo
         className="field mt-2 text-sm"
       />
       {formFields.description && <p className="mt-1 text-xs text-[var(--accent)]">{formFields.description}</p>}
-      <div className="mt-2 flex items-center gap-2">
+      <label className="label mt-2 flex items-center gap-2">
+        Tipo
+        <select className="field m-0 w-auto py-1 text-sm" value={form.restQuality}
+          onChange={(e) => setForm((f) => ({ ...f, restQuality: e.target.value }))}>
+          <option value="">Atividade comum (custo em pontos de ócio)</option>
+          {Object.entries(REST_LABEL).map(([k, l]) => <option key={k} value={k}>Repouso extra {l} (usa o slot extra)</option>)}
+        </select>
+      </label>
+      {!form.restQuality && <div className="mt-2 flex items-center gap-2">
         <input
           type="number"
           min={0}
@@ -261,7 +272,7 @@ function ActivityForm({ form, setForm, onSubmit, onCancel, saving, formError, fo
           className="field w-24 text-sm"
         />
         <span className="text-xs text-[var(--text)] opacity-70">pts de ócio</span>
-      </div>
+      </div>}
       {formFields.idlePointCost && (
         <p className="mt-1 text-xs text-[var(--accent)]">{formFields.idlePointCost}</p>
       )}

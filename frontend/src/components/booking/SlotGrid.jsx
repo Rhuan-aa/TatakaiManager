@@ -618,7 +618,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     // Tipos fixos custam 1 ponto (cabem em qualquer slot 1-4, nunca no extra);
     // atividades customizadas dependem do custo e do espaço restante do dia; o extra é só de NPC
     const fixedOptions = isExtra ? [] : SOLO_TYPES;
-    const customOptions = isExtra && timeSkip.mode === 'IDLE_PERIOD' ? [] : customActivities.filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost));
+    const customOptions = customActivities.filter((a) => !(isExtra && timeSkip.mode === 'IDLE_PERIOD' && !a.restQuality)).filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost));
     const npcBusy = !mineCovering ? myBusyAt(slot) : null;
     const canOpenForm =
       (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraToday);

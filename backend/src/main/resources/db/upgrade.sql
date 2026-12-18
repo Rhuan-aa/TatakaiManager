@@ -1865,3 +1865,4 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS knowledge_key varchar(60);
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS material_level smallint;
 -- Local de treino UNLIMITED (TimeSkip especial): o CHECK de enum gerado pelo Hibernate não conhece o valor
 ALTER TABLE public.time_skips DROP CONSTRAINT IF EXISTS time_skips_venue_check;
+ALTER TABLE public.time_skip_activities ADD COLUMN IF NOT EXISTS rest_quality character varying(20);

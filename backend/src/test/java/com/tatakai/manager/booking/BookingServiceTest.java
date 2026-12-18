@@ -595,6 +595,32 @@ class BookingServiceTest {
     }
 
     @Test
+    @DisplayName("Repouso extra: atividade do Mestre com qualidade entra no slot extra do Período Ocioso e vira reserva de REPOUSO")
+    void book_restActivity_inExtraSlot_idlePeriod_accepted() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        TimeSkipActivity sesta = TimeSkipActivity.builder().id(UUID.randomUUID())
+                .timeSkip(activeSkip).name("Sesta").description("Descanso extra").idlePointCost((short) 0)
+                .restQuality(com.tatakai.manager.progression.entity.RestQuality.COMFORTABLE).build();
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        when(timeSkipActivityRepository.findByIdAndTimeSkipId(sesta.getId(), activeSkip.getId())).thenReturn(Optional.of(sesta));
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> {
+            Booking b = inv.getArgument(0);
+            b.setId(UUID.randomUUID());
+            return b;
+        });
+
+        var res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, sesta.getId()));
+
+        assertThat(res.soloActivityType()).isEqualTo(SoloActivityType.REPOUSO);
+        assertThat(res.slotNumber()).isEqualTo(TimeSkipDay.EXTRA_SLOT_NUMBER);
+        assertThat(res.idlePointCost()).isEqualTo((short) 0);
+    }
+
+    @Test
     @DisplayName("Slot extra: TimeSkip comum: atividade customizada de custo zero segue aceita no slot extra")
     void book_customZeroCostActivity_inExtraSlot_timeSkip_accepted() {
         TimeSkipActivity festival = TimeSkipActivity.builder().id(UUID.randomUUID())
