@@ -1861,3 +1861,5 @@ CREATE TABLE IF NOT EXISTS public.character_knowledge (
 );
 
 ALTER TABLE training_entries ADD COLUMN IF NOT EXISTS didactic_bonus boolean NOT NULL DEFAULT false;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS knowledge_key varchar(60);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS material_level smallint;

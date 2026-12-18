@@ -171,13 +171,28 @@ public class BookingService {
         if (TrainingRules.GRADUATION.equals(target) && req.characterArtId() == null) {
             throw new InvalidBookingException("escolha a arte a graduar com o Sensei");
         }
+        if (TrainingRules.KNOWLEDGE.equals(target)) {
+            if (req.knowledgeKey() == null || req.knowledgeKey().isBlank()) {
+                throw new InvalidBookingException("escolha o conhecimento a estudar");
+            }
+            if (interaction.getRefName() != null && !interaction.getRefName().isBlank()
+                    && !interaction.getRefName().equalsIgnoreCase(req.knowledgeKey())) {
+                throw new InvalidBookingException("este instrutor só ensina o conhecimento da interação");
+            }
+        }
+        if (TrainingRules.TRAIT.equals(target) && interaction.getRefName() != null && !interaction.getRefName().isBlank()
+                && req.characterTraitId() == null && req.description() != null
+                && !interaction.getRefName().equalsIgnoreCase(req.description().strip())) {
+            throw new InvalidBookingException("este instrutor só treina: " + interaction.getRefName());
+        }
         if (TrainingRules.TRAIT.equals(target) && req.characterTraitId() == null
                 && (req.description() == null || req.description().isBlank())) {
             throw new InvalidBookingException("escolha o traço ou informe a Spec a treinar");
         }
         if (TrainingRules.TECHNIQUE.equals(target) && !TrainingRules.TECHNIQUE.equals(req.trainingTarget())
                 || TrainingRules.GRADUATION.equals(target) && !TrainingRules.GRADUATION.equals(req.trainingTarget())
-                || TrainingRules.TRAIT.equals(target) && !TrainingRules.TRAIT.equals(req.trainingTarget())) {
+                || TrainingRules.TRAIT.equals(target) && !TrainingRules.TRAIT.equals(req.trainingTarget())
+                || TrainingRules.KNOWLEDGE.equals(target) && !TrainingRules.KNOWLEDGE.equals(req.trainingTarget())) {
             throw new InvalidBookingException("alvo de treino diferente do da interação");
         }
         Booking.BookingBuilder builder = Booking.builder()
@@ -194,6 +209,7 @@ public class BookingService {
             if (TrainingRules.TECHNIQUE.equals(target)) builder.techniqueId(req.techniqueId());
             if (TrainingRules.GRADUATION.equals(target)) builder.characterArtId(req.characterArtId());
             if (TrainingRules.TRAIT.equals(target)) builder.characterTraitId(req.characterTraitId()).description(req.description());
+            if (TrainingRules.KNOWLEDGE.equals(target)) builder.knowledgeKey(req.knowledgeKey().strip()).materialLevel(req.materialLevel());
         }
         return builder.build();
     }
@@ -230,6 +246,7 @@ public class BookingService {
         UUID techniqueId = null;
         UUID characterArtId = null;
         UUID characterTraitId = null;
+        String knowledgeKey = null;
         RestQuality quality = null;
         if (req.soloActivityType() == SoloActivityType.TREINO && req.trainingTarget() != null) {
             target = req.trainingTarget();
@@ -245,6 +262,11 @@ public class BookingService {
             if (TrainingRules.GRADUATION.equals(target)) {
                 if (req.characterArtId() == null) throw new InvalidBookingException("escolha a arte a graduar");
                 characterArtId = req.characterArtId();
+            }
+            if (TrainingRules.KNOWLEDGE.equals(target)) {
+                if (req.knowledgeKey() == null || req.knowledgeKey().isBlank()) throw new InvalidBookingException("escolha o conhecimento a estudar");
+                if (req.materialLevel() == null) throw new InvalidBookingException("estudo sozinho exige um material (informe o nível)");
+                knowledgeKey = req.knowledgeKey().strip();
             }
             if (TrainingRules.TRAIT.equals(target)) {
                 if (req.characterTraitId() == null && (req.description() == null || req.description().isBlank())) {
@@ -273,6 +295,8 @@ public class BookingService {
                 .restQuality(quality)
                 .characterArtId(characterArtId)
                 .characterTraitId(characterTraitId)
+                .knowledgeKey(knowledgeKey)
+                .materialLevel(knowledgeKey == null ? null : req.materialLevel())
                 .idlePointCost(FIXED_SOLO_ACTIVITY_COST)
                 .build();
     }

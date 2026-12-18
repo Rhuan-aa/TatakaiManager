@@ -18,8 +18,10 @@ public final class TrainingRules {
     public static final String TRAIT = "TRAIT";
     /** Aprendizagem de uma arte (6 treinos no dojo). */
     public static final String ART = "ART";
+    /** Estudo de um Conhecimento (rende pontos de estudo e treina INT). */
+    public static final String KNOWLEDGE = "KNOWLEDGE";
     public static final List<String> TARGETS =
-            List.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP", TECHNIQUE, GRADUATION, TRAIT, ART);
+            List.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP", TECHNIQUE, GRADUATION, TRAIT, ART, KNOWLEDGE);
     private static final Set<String> MENTAL = Set.of("INT", "CHA", "MEN");
 
     private TrainingRules() {

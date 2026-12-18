@@ -71,6 +71,8 @@ class TrainingServiceTest {
 
     private final com.tatakai.manager.progression.service.TraitTrainingService traitTraining =
             org.mockito.Mockito.mock(com.tatakai.manager.progression.service.TraitTrainingService.class);
+    private final com.tatakai.manager.progression.service.KnowledgeStudyService knowledgeStudy =
+            org.mockito.Mockito.mock(com.tatakai.manager.progression.service.KnowledgeStudyService.class);
     private TrainingService service;
     private final List<TrainingEntry> entries = new ArrayList<>();
     private final List<Booking> bookings = new ArrayList<>();
@@ -85,7 +87,7 @@ class TrainingServiceTest {
                 activityLog, events,
                 new com.tatakai.manager.sheet.service.BombService(rollService, activityLog,
                         org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), npcRepository,
-                traitTraining);
+                traitTraining, knowledgeStudy);
         Campaign campaign = Campaign.builder().id(UUID.randomUUID()).build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         CampaignMember m = CampaignMember.builder().id(UUID.randomUUID()).campaign(campaign).user(player)
@@ -311,6 +313,43 @@ class TrainingServiceTest {
         assertThat(byDay.get(1).getGain()).isEqualTo(2);  // dia 2: mesma semana, sem bônus
         assertThat(byDay.get(1).getNote()).contains("já usado nesta semana");
         assertThat(byDay.get(2).getGain()).isEqualTo(3);  // dia 8: semana nova
+    }
+
+    @Test
+    @DisplayName("Interação travada num traço/Spec: treinar outro alvo com o instrutor perde a sessão")
+    void traitTraining_lockedInteraction_otherTarget_lost() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, "TRAIT");
+        var npcId = bookings.get(0).getNpcId();
+        var it = new com.tatakai.manager.npc.entity.NpcInteraction("Treino", "Faro", "x", (short) 1, "TRAIT", null, "Faro de caçador");
+        lenient().when(npcRepository.findById(npcId)).thenReturn(Optional.of(com.tatakai.manager.npc.entity.Npc.builder()
+                .id(npcId).didactics(com.tatakai.manager.npc.entity.Didactics.SAGE).interactions(new ArrayList<>(List.of(it))).build()));
+        bookings.get(0).setInteractionName("Faro");
+        bookings.get(0).setDescription("Outra coisa");
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).singleElement().satisfies(e -> {
+            assertThat(e.getStatus()).isEqualTo(TrainingEntryStatus.LOST);
+            assertThat(e.getNote()).contains("Faro de caçador");
+        });
+        verify(traitTraining, org.mockito.Mockito.never()).apply(any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    @DisplayName("Estudo de conhecimento: treina INT sem didática e registra os pontos de estudo da sessão")
+    void knowledgeStudy_trainsIntAndRecordsPoints() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, "KNOWLEDGE");
+        bookings.get(0).setKnowledgeKey("MEDICINA");
+        when(knowledgeStudy.study(eq(sheet), any())).thenReturn(
+                new com.tatakai.manager.progression.service.KnowledgeStudyService.Result(true, 3, "Medicina: +3 pt de estudo"));
+
+        service.processUpTo(ts, (short) 2);
+
+        var intEntry = entries.stream().filter(e -> "INT".equals(e.getTarget())).findFirst().orElseThrow();
+        assertThat(intEntry.getNote() == null || !intEntry.getNote().contains("Mestre Ko")).isTrue(); // sem didática no treino de INT
+        var study = entries.stream().filter(e -> "KNOWLEDGE".equals(e.getTarget())).findFirst().orElseThrow();
+        assertThat(study.getGain()).isEqualTo(3);
+        assertThat(study.getStatus()).isEqualTo(TrainingEntryStatus.APPLIED);
     }
 
     @Test

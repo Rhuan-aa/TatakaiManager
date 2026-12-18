@@ -111,6 +111,14 @@ public class Booking {
     @Column(name = "character_trait_id")
     private UUID characterTraitId;
 
+    /** TREINO de conhecimento: chave do conhecimento estudado (catálogo ou livre). */
+    @Column(name = "knowledge_key", length = 60)
+    private String knowledgeKey;
+
+    /** Estudo: nível (1..4) do material usado como fonte, somado ao professor (um de cada tipo). */
+    @Column(name = "material_level")
+    private Short materialLevel;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

@@ -80,6 +80,8 @@ public class TrainingService {
 
     private final TraitTrainingService traitTrainingService;
 
+    private final KnowledgeStudyService knowledgeStudy;
+
     public TrainingService(BookingRepository bookingRepository, CharacterSheetRepository sheetRepository,
                            CampaignMemberRepository memberRepository, TrainingEntryRepository entryRepository,
                            CharacterTechniqueRepository techniqueRepository,
@@ -87,7 +89,8 @@ public class TrainingService {
                            MartialNotebookService notebookService, RollService rollService, SheetActivityLogService activityLog,
                            ApplicationEventPublisher events, BombService bombs, TraitRegistry traits,
                            com.tatakai.manager.npc.repository.NpcRepository npcRepository,
-                           TraitTrainingService traitTrainingService) {
+                           TraitTrainingService traitTrainingService, KnowledgeStudyService knowledgeStudy) {
+        this.knowledgeStudy = knowledgeStudy;
         this.traitTrainingService = traitTrainingService;
         this.npcRepository = npcRepository;
         this.traits = traits;
@@ -218,6 +221,15 @@ public class TrainingService {
                 .anyMatch(e -> e.isDidacticBonus() && (e.getDayNumber() - 1) / 7 == week);
     }
 
+    /** Referência fixa da interação do booking (traço/Spec ou conhecimento que o NPC ensina); nulo se livre. */
+    private String interactionRef(Booking b) {
+        return npcRepository.findById(b.getNpcId())
+                .flatMap(n -> n.getInteractions().stream().filter(i -> i.getName().equals(b.getInteractionName()))
+                        .map(com.tatakai.manager.npc.entity.NpcInteraction::getRefName)
+                        .filter(r -> r != null && !r.isBlank()).findFirst())
+                .orElse(null);
+    }
+
     /** Interação do NPC limitada a uma arte: o bônus de didática vale para qualquer técnica ou base dela. */
     private boolean isArtLesson(Booking b) {
         return isLesson(b) && npcRepository.findById(b.getNpcId())
@@ -264,6 +276,11 @@ public class TrainingService {
         TrainingEntry.TrainingEntryBuilder entry = TrainingEntry.builder().sheet(sheet).timeSkipId(ts.getId())
                 .bookingId(b.getId()).dayNumber(day).target(target).techniqueId(b.getTechniqueId());
 
+        if (TrainingRules.KNOWLEDGE.equals(target)) {
+            study(ts, sheet, day, b);
+            return;
+        }
+
         BombState bomb = sheet.getBombs();
         if (bomb != null && BombRules.trainingBlocked(bomb, target)) {
             entryRepository.save(entry.gain(0).full(false).status(TrainingEntryStatus.LOST)
@@ -307,6 +324,17 @@ public class TrainingService {
         }
 
         if (TrainingRules.TRAIT.equals(target)) {
+            String refName = isLesson(b) ? interactionRef(b) : null;
+            if (refName != null) { // instrutor que só treina um traço/Spec específico
+                String chosen = b.getCharacterTraitId() == null ? (b.getDescription() == null ? "" : b.getDescription().strip())
+                        : sheet.getTraits().stream().filter(x -> b.getCharacterTraitId().equals(x.getId()))
+                        .map(com.tatakai.manager.sheet.entity.CharacterTrait::getName).findFirst().orElse("");
+                if (!refName.equalsIgnoreCase(chosen)) {
+                    entryRepository.save(entry.gain(0).full(false).status(TrainingEntryStatus.LOST)
+                            .note(b.getNpcName() + " só treina: " + refName).build());
+                    return;
+                }
+            }
             int gain = MasteryRules.trainingGain(sheet.getTal());
             String didNote = null;
             boolean didBonus = false;
@@ -383,6 +411,13 @@ public class TrainingService {
             return;
         }
 
+        trainAttribute(entry, ts, sheet, day, b, target, true);
+    }
+
+    /** Treino de atributo/recurso (também usado pelo estudo, que treina INT sem didática de instrutor). */
+    private void trainAttribute(TrainingEntry.TrainingEntryBuilder entry, TimeSkip ts, CharacterSheet sheet, short day, Booking b,
+                                String target, boolean allowDidactics) {
+        BombState bomb = sheet.getBombs();
         List<TrainingEntry> sameTs = entryRepository.findBySheetIdAndTimeSkipId(sheet.getId(), ts.getId());
         int week = (day - 1) / 7;
         int nthToday = 1 + (int) sameTs.stream().filter(e -> e.getTarget().equals(target) && e.getDayNumber() == day).count();
@@ -408,7 +443,7 @@ public class TrainingService {
         int gain = o.lost() ? o.gain() : traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, target, o.gain());
         String note = o.note();
         boolean didBonus = false;
-        if (!o.lost() && isLesson(b) && !"KP".equals(target)) { // treino com instrutor: bônus de didática no ganho (1× por semana)
+        if (!o.lost() && allowDidactics && isLesson(b) && !"KP".equals(target)) { // treino com instrutor: bônus de didática no ganho (1× por semana)
             if (didacticUsedThisWeek(sheet, ts, day)) {
                 note = (note == null ? "" : note + " | ") + "treino com " + b.getNpcName() + " (bônus de didática já usado nesta semana)";
             } else {
@@ -421,6 +456,17 @@ public class TrainingService {
         entryRepository.save(entry.gain(gain).full(o.full()).didacticBonus(didBonus)
                 .status(o.lost() ? TrainingEntryStatus.LOST : TrainingEntryStatus.PENDING).note(note).build());
         log(sheet, ActivityCategory.PROGRESSION, "TRAINING", target, null, gain, o.note());
+    }
+
+    /** Estudo (capítulo Conhecimento): treina INT sem didática de instrutor e rende pontos de estudo pelas fontes. */
+    private void study(TimeSkip ts, CharacterSheet sheet, short day, Booking b) {
+        var intEntry = TrainingEntry.builder().sheet(sheet).timeSkipId(ts.getId()).bookingId(b.getId()).dayNumber(day).target("INT");
+        trainAttribute(intEntry, ts, sheet, day, b, "INT", false);
+        var r = knowledgeStudy.study(sheet, b);
+        entryRepository.save(TrainingEntry.builder().sheet(sheet).timeSkipId(ts.getId()).bookingId(b.getId()).dayNumber(day)
+                .target(TrainingRules.KNOWLEDGE).gain(r.points()).full(true)
+                .status(r.ok() ? TrainingEntryStatus.APPLIED : TrainingEntryStatus.LOST).note(r.note()).build());
+        log(sheet, ActivityCategory.PROGRESSION, "STUDY", "knowledge", null, r.points(), r.note());
     }
 
     /** Sessão de Forja (§9.3): pontos na Forja em andamento e +2 Desgaste Mental (treino + 1 extra). */

@@ -40,12 +40,23 @@ public class NpcInteraction {
      */
     private String artId;
 
+    /**
+     * Referência fixa do alvo: com `TRAIT`, o nome do traço ou Spec que o NPC treina; com `KNOWLEDGE`, a chave do
+     * conhecimento que ele ensina. Nulo: o aluno escolhe.
+     */
+    private String refName;
+
     public NpcInteraction(String type, String name, String description, short idlePointCost) {
-        this(type, name, description, idlePointCost, null, null);
+        this(type, name, description, idlePointCost, null, null, null);
     }
 
     public NpcInteraction(String type, String name, String description, short idlePointCost, String trainingTarget) {
-        this(type, name, description, idlePointCost, trainingTarget, null);
+        this(type, name, description, idlePointCost, trainingTarget, null, null);
+    }
+
+    public NpcInteraction(String type, String name, String description, short idlePointCost, String trainingTarget,
+                          String artId) {
+        this(type, name, description, idlePointCost, trainingTarget, artId, null);
     }
 
     /** Alvo de treino efetivo: o ligado à interação ou o implícito pelo tipo. */

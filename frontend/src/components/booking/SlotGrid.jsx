@@ -2,6 +2,8 @@ import { DIDACTICS_LABEL } from '../npc/DidacticsFields';
 import { useCallback, useEffect, useState } from 'react';
 import { listBookings, createBooking, cancelBooking } from '../../api/bookings';
 import { listSheets, getSheet } from '../../api/characterSheets';
+import { listKnowledge } from '../../api/catalog';
+import { AreaOptions } from '../ui/GroupedOptions';
 import { getMartial } from '../../api/characterTechniques';
 import { listTimeSkipActivities } from '../../api/timeSkipActivities';
 import { parseApiError } from '../../api/parseApiError';
@@ -35,7 +37,7 @@ const TRAINING_TARGETS = [
 const REST_QUALITIES = [
   ['PRECARIOUS', 'Precário (d6)'], ['SIMPLE', 'Simples (d8)'], ['COMFORTABLE', 'Confortável (d10)'], ['TREATED', 'Tratado (d12)'],
 ];
-const targetLabel = (t) => TRAINING_TARGETS.find(([k]) => k === t)?.[1] ?? ({ TECHNIQUE: 'Técnica', GRADUATION: 'Graduação', TRAIT: 'Traço/Spec', ART: 'Aprendizagem' }[t] ?? t);
+const targetLabel = (t) => TRAINING_TARGETS.find(([k]) => k === t)?.[1] ?? ({ TECHNIQUE: 'Técnica', GRADUATION: 'Graduação', TRAIT: 'Traço/Spec', ART: 'Aprendizagem', KNOWLEDGE: 'Estudo' }[t] ?? t);
 const emptySoloForm = () => ({ option: 'fixed:TREINO', description: '', target: 'STR', quality: 'SIMPLE', pick: null });
 
 const soloLabel = (type) => SOLO_TYPES.find((t) => t.value === type)?.label ?? type;
@@ -157,6 +159,9 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [artNames, setArtNames] = useState({});
   const [myTraits, setMyTraits] = useState([]);
   const [lessonTrait, setLessonTrait] = useState('');
+  const [lessonKnowledge, setLessonKnowledge] = useState('');
+  const [knowledgeList, setKnowledgeList] = useState([]);
+  useEffect(() => { listKnowledge().then(setKnowledgeList).catch(() => {}); }, []);
   const [mySheetId, setMySheetId] = useState(null);
   const [allArts, setAllArts] = useState([]);
   // Interação de uma arte só aceita técnicas e bases dela; sem arte, vale qualquer uma
@@ -392,6 +397,8 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             trainingTarget: type === 'TREINO' ? target : null,
             techniqueId: type === 'TREINO' && target === 'TECHNIQUE' ? (pick ? pick.techniqueId : refId) : null,
             characterArtId: type === 'TREINO' && (target === 'GRADUATION' || target === 'ART') ? (pick ? pick.characterArtId : refId) : null,
+            knowledgeKey: type === 'TREINO' && target === 'KNOWLEDGE' ? pick?.knowledgeKey ?? null : null,
+            materialLevel: type === 'TREINO' && target === 'KNOWLEDGE' ? pick?.materialLevel ?? null : null,
             characterTraitId: type === 'TREINO' && target === 'TRAIT' && refId !== TRAIT_NEW ? (pick ? pick.characterTraitId ?? null : refId) : null,
             targetLabel: type === 'TREINO' ? (pick?.label ?? targetLabelFull(target)) : null,
             restQuality: type === 'REPOUSO' ? soloForm.quality : null,
@@ -523,7 +530,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               <TechniqueOptions techniques={myTechniques.filter((t) => lessonArtOk(t, interactions.filter((it) => itTarget(it) === 'TECHNIQUE')))} artNames={artNames} />
             </select>
           )}
-          {interactions.some((it) => itTarget(it) === 'TRAIT') && (
+          {interactions.some((it) => itTarget(it) === 'TRAIT' && !it.refName) && (
             <>
               <select className="field text-xs" value={lessonTrait} onChange={(e) => setLessonTrait(e.target.value)}
                 aria-label="Traço ou Spec a treinar">
@@ -535,6 +542,13 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                   onChange={(e) => setSoloForm((f) => ({ ...f, description: e.target.value }))} />
               )}
             </>
+          )}
+          {interactions.some((it) => itTarget(it) === 'KNOWLEDGE' && !it.refName) && (
+            <select className="field text-xs" value={lessonKnowledge} onChange={(e) => setLessonKnowledge(e.target.value)}
+              aria-label="Conhecimento a estudar com o professor">
+              <option value="">Estudo: escolha o conhecimento…</option>
+              <AreaOptions items={knowledgeList} />
+            </select>
           )}
           {interactions.some((it) => itTarget(it) === 'GRADUATION') && (
             <select className="field text-xs" value={senseiArt} onChange={(e) => setSenseiArt(e.target.value)}
@@ -548,10 +562,16 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               key={idx}
               type="button"
               disabled={(itTarget(it) === 'TECHNIQUE' && (!lessonTech || !lessonArtOk(myTechniques.find((t) => t.id === lessonTech), [it]))) || (itTarget(it) === 'GRADUATION' && !senseiArt)
-                || (itTarget(it) === 'TRAIT' && (!lessonTrait || (lessonTrait === TRAIT_NEW && !soloForm.description.trim())))}
+                || (itTarget(it) === 'TRAIT' && !it.refName && (!lessonTrait || (lessonTrait === TRAIT_NEW && !soloForm.description.trim())))
+                || (itTarget(it) === 'KNOWLEDGE' && !it.refName && !lessonKnowledge)}
               onClick={() => handleBook(npc, slot, it.name,
                 itTarget(it) === 'TECHNIQUE' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }
                   : itTarget(it) === 'GRADUATION' ? { trainingTarget: 'GRADUATION', characterArtId: senseiArt }
+                    : itTarget(it) === 'KNOWLEDGE' ? { trainingTarget: 'KNOWLEDGE', knowledgeKey: it.refName || lessonKnowledge }
+                    : itTarget(it) === 'TRAIT' && it.refName ? (() => {
+                      const have = (myTraits ?? []).find((t) => t.name.toLowerCase() === it.refName.toLowerCase());
+                      return have ? { trainingTarget: 'TRAIT', characterTraitId: have.id } : { trainingTarget: 'TRAIT', description: it.refName };
+                    })()
                     : itTarget(it) === 'TRAIT' ? { trainingTarget: 'TRAIT', characterTraitId: lessonTrait === TRAIT_NEW ? null : lessonTrait, description: lessonTrait === TRAIT_NEW ? soloForm.description.trim() : null } : {})}
               title={it.description || undefined}
               className="btn-primary px-2 py-1 text-xs"
@@ -650,6 +670,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                   <option value="PICK:ARTS">Arte marcial (catálogo)…</option>
                   <option value="PICK:TRAITS">Traço (catálogo)…</option>
                   <option value="PICK:SPEC">Spec…</option>
+                  <option value="PICK:KNOWLEDGE">Conhecimento (estudo)…</option>
                 </select>
               )}
               {soloForm.option === `${FIXED_OPTION_PREFIX}REPOUSO` ? (

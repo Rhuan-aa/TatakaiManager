@@ -3,6 +3,7 @@ import { listKnowledge, listSpecs } from '../../api/catalog';
 import { gmAdjust } from '../../api/characterSheets';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
+import { AreaOptions, RarityOptions } from '../ui/GroupedOptions';
 import { RARITY, compareTraits, rarityTagStyle } from '../ui/rarity';
 import RichText from '../ui/RichText';
 import { LEVEL_LABEL } from '../catalog/SpecsKnowledgeCatalog';
@@ -149,7 +150,7 @@ export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange, 
           <label className="flex flex-col gap-1 text-xs uppercase">Adicionar traço
             <select className="field" value={trait} onChange={(e) => setTrait(e.target.value)}>
               <option value="">Escolha…</option>
-              {traits.filter((t) => !have.traitIds?.has(t.id)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              <RarityOptions items={traits.filter((t) => !have.traitIds?.has(t.id))} />
             </select>
           </label>
           <button type="button" className="btn-secondary" disabled={!trait}
@@ -159,7 +160,7 @@ export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange, 
       <label className="flex flex-col gap-1 text-xs uppercase">Adicionar Spec
         <select className="field" value={spec} onChange={(e) => setSpec(e.target.value)}>
           <option value="">Escolha…</option>
-          {freeSpecs.map((s) => <option key={s.key} value={s.key}>{s.name} ({RARITY[s.rarity]?.label})</option>)}
+          <RarityOptions items={freeSpecs} value={(s) => s.key} />
         </select>
       </label>
       <button type="button" className="btn-secondary" disabled={!spec}
@@ -167,7 +168,7 @@ export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange, 
       <label className="flex flex-col gap-1 text-xs uppercase">Conhecimento
         <select className="field" value={know} onChange={(e) => setKnow(e.target.value)}>
           <option value="">Escolha…</option>
-          {freeK.map((k) => <option key={k.key} value={k.key}>{k.name}{k.restricted ? ' (R)' : ''}</option>)}
+          <AreaOptions items={freeK} />
         </select>
       </label>
       <label className="flex flex-col gap-1 text-xs uppercase">Nível

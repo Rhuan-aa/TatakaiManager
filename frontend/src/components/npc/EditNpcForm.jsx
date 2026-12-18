@@ -21,6 +21,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
       idlePointCost: i.idlePointCost != null ? String(i.idlePointCost) : '',
       trainingTarget: i.trainingTarget ?? '',
       artId: i.artId ?? '',
+      refName: i.refName ?? '',
     })) ?? []
   );
   const [imageAction, setImageAction] = useState({ file: null, remove: false });
@@ -38,6 +39,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
         idlePointCost: i.idlePointCost === '' ? 0 : Number(i.idlePointCost),
         trainingTarget: i.trainingTarget || null,
         artId: i.trainingTarget === 'TECHNIQUE' || i.type === 'Aula' ? i.artId || null : null,
+        refName: i.trainingTarget === 'TRAIT' || i.trainingTarget === 'KNOWLEDGE' ? i.refName || null : null,
       }));
   }
 

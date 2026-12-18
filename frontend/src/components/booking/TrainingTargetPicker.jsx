@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { listArts, getArt, listTraits } from '../../api/catalog';
+import { listArts, getArt, listKnowledge, listSpecs, listTraits } from '../../api/catalog';
 import { learnMove, learnLoose, requestArt } from '../../api/characterTechniques';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -22,6 +22,10 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
   const [traits, setTraits] = useState([]);
   const [art, setArt] = useState(null); // arte do catálogo aberta (detalhe)
   const [spec, setSpec] = useState('');
+  const [specs, setSpecs] = useState([]);
+  const [knowledge, setKnowledge] = useState([]);
+  const [kn, setKn] = useState(null); // conhecimento escolhido, aguardando o material
+  const [material, setMaterial] = useState('1');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -34,8 +38,9 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
 
   useEffect(() => {
     if (!open) return;
-    setQ(''); setArt(null); setSpec(''); setError('');
-    const load = area === 'ARTS' ? listArts(campaignId).then(setArts) : area === 'TRAITS' ? listTraits(campaignId).then(setTraits) : Promise.resolve();
+    setQ(''); setArt(null); setSpec(''); setError(''); setKn(null);
+    const load = area === 'ARTS' ? listArts(campaignId).then(setArts) : area === 'TRAITS' ? listTraits(campaignId).then(setTraits)
+      : area === 'SPEC' ? listSpecs().then(setSpecs) : area === 'KNOWLEDGE' ? listKnowledge().then(setKnowledge) : Promise.resolve();
     load.catch((e) => setError(parseApiError(e).message));
   }, [open, area, campaignId]);
 
@@ -185,11 +190,58 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
           </ul>
         )}
 
+        {area === 'KNOWLEDGE' && !kn && (
+          <ul className="flex flex-col gap-1 overflow-y-auto">
+            {filter(knowledge).map((k, i) => (
+              <li key={k.key}>
+                <button type="button" style={{ '--i': i }} className="pick-item" onClick={() => setKn(k)}>
+                  <span>{k.name}{k.restricted ? ' (R)' : ''}</span>
+                  <span className="pick-tag">{k.area}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {area === 'KNOWLEDGE' && kn && (
+          <div className="flex flex-col gap-2">
+            <strong className="panel-title">{kn.name}</strong>
+            <label className="label" htmlFor="kn-material">Material de estudo (nível)</label>
+            <select id="kn-material" className="field text-sm" value={material} onChange={(e) => setMaterial(e.target.value)}>
+              <option value="1">Básico</option><option value="2">Intermediário</option>
+              <option value="3">Avançado</option><option value="4">Especialista</option>
+            </select>
+            <p className="pick-note">Sozinho você estuda por material (1 ponto se for do nível a alcançar ou maior). Com um professor, escolha a interação dele na Agenda.</p>
+            <button type="button" className="btn-primary self-start px-3 py-1 text-xs"
+              onClick={() => done({ trainingTarget: 'KNOWLEDGE', knowledgeKey: kn.key, materialLevel: Number(material), label: `Estudo: ${kn.name}` })}>
+              Estudar
+            </button>
+          </div>
+        )}
+
+        {area === 'SPEC' && (
+          <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto">
+            {filter(specs).map((sp, idx) => {
+              const have = (myTraits ?? []).find((x) => x.kind === 'SPEC' && x.name === sp.name);
+              return (
+                <li key={sp.key}>
+                  <button type="button" style={{ '--i': idx }} className="pick-item"
+                    onClick={() => done(have
+                      ? { trainingTarget: 'TRAIT', characterTraitId: have.id, label: `Spec: ${sp.name}` }
+                      : { trainingTarget: 'TRAIT', description: sp.name, label: `Spec: ${sp.name} (pedido)` })}>
+                    <span>{sp.name}</span><span className="pick-tag">{have ? 'na ficha' : 'não adquirida'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
         {area === 'SPEC' && (
           <div className="flex flex-col gap-2">
             <label className="label" htmlFor="spec-name">Nome da Spec</label>
             <input id="spec-name" className="field text-sm" maxLength={90} value={spec} onChange={(e) => setSpec(e.target.value)} />
-            <p className="pick-note">Specs não têm catálogo: escreva o nome. O Mestre confere ao evoluir.</p>
+            <p className="pick-note">Fora do catálogo? Escreva o nome. O Mestre confere ao evoluir.</p>
             <button type="button" className="btn-primary self-start px-3 py-1 text-xs" disabled={!spec.trim()}
               onClick={() => done({ trainingTarget: 'TRAIT', description: spec.trim(), label: `Spec: ${spec.trim()}` })}>
               Usar esta Spec

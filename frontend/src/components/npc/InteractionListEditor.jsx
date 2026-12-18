@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { listArts } from '../../api/catalog';
+import { AreaOptions, RarityOptions } from '../ui/GroupedOptions';
+import { listArts, listKnowledge, listSpecs, listTraits } from '../../api/catalog';
 
 // Tipos de interação predefinidos. "Outro" libera um campo para tipo personalizado.
 const PREDEFINED_TYPES = ['Treino', 'Sparring', 'Negociação', 'Aprendizado', 'Diálogo', 'Aula', 'Sensei'];
@@ -9,7 +10,7 @@ const TRAIN_TARGETS = [
   ['STR', 'Força'], ['DEX', 'Destreza'], ['CON', 'Constituição'], ['INT', 'Inteligência'], ['CHA', 'Carisma'],
   ['MEN', 'Mental'], ['HP', 'HP'], ['SP', 'SP'], ['KP', 'PQ'],
   ['TECHNIQUE', 'Técnica ou base de arte (o aluno escolhe)'], ['GRADUATION', 'Graduação de arte (Sensei)'],
-  ['TRAIT', 'Traço ou Spec (o aluno escolhe)'],
+  ['TRAIT', 'Traço ou Spec'], ['KNOWLEDGE', 'Estudo de conhecimento'],
 ];
 
 /**
@@ -19,9 +20,12 @@ const TRAIN_TARGETS = [
  */
 export default function InteractionListEditor({ items, onChange, campaignId }) {
   const [arts, setArts] = useState([]);
+  const [refs, setRefs] = useState({ traits: [], specs: [], knowledge: [] });
   useEffect(() => {
     let active = true;
     listArts(campaignId).then((d) => active && setArts(d)).catch(() => {});
+    Promise.all([listTraits(campaignId), listSpecs(), listKnowledge()])
+      .then(([traits, specs, knowledge]) => active && setRefs({ traits, specs, knowledge })).catch(() => {});
     return () => { active = false; };
   }, [campaignId]);
   function update(index, key, value) {
@@ -135,6 +139,29 @@ export default function InteractionListEditor({ items, onChange, campaignId }) {
                 >
                   <option value="">{item.type === 'Treino' ? 'Nada (só narrativo)' : 'Padrão do tipo'}</option>
                   {TRAIN_TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
+            )}
+            {item.trainingTarget === 'TRAIT' && (
+              <label className="mt-2 flex items-center gap-2 text-xs">
+                <span className="label">Traço/Spec</span>
+                <select value={item.refName || ''} onChange={(e) => update(i, 'refName', e.target.value)} className="field text-sm"
+                  title="Fixa o traço ou a Spec que este NPC treina; vazio = o aluno escolhe">
+                  <option value="">O aluno escolhe</option>
+                  <optgroup label="— Traços —" />
+                  <RarityOptions items={refs.traits} value={(t) => t.name} />
+                  <optgroup label="— Specs —" />
+                  <RarityOptions items={refs.specs} value={(t) => t.name} />
+                </select>
+              </label>
+            )}
+            {item.trainingTarget === 'KNOWLEDGE' && (
+              <label className="mt-2 flex items-center gap-2 text-xs">
+                <span className="label">Conhecimento</span>
+                <select value={item.refName || ''} onChange={(e) => update(i, 'refName', e.target.value)} className="field text-sm"
+                  title="Fixa o conhecimento que este NPC ensina; vazio = o aluno escolhe (o NPC precisa ter o nível na ficha)">
+                  <option value="">O aluno escolhe</option>
+                  <AreaOptions items={refs.knowledge} />
                 </select>
               </label>
             )}
