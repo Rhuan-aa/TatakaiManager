@@ -696,6 +696,26 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("Texto livre: traço, Spec e Conhecimento fora do catálogo")
+    void gm_textoLivre() {
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.ADD_SPEC, "Faro de caçador", null,
+                "motivo", null, null, null, null, null, true, "Segue rastros"), masterUser.getId());
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.ADD_TRAIT, "Cicatriz de guerra", null,
+                "motivo", null, null, null, null, null, true, null), masterUser.getId());
+        assertThat(sheet.getTraits()).extracting(t -> t.getKind() + ":" + t.getName())
+                .containsExactlyInAnyOrder("SPEC:Faro de caçador", "TRAIT:Cicatriz de guerra");
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.SET_KNOWLEDGE, "Heráldica", 1,
+                "motivo", null, null, null, null, null, true, null), masterUser.getId());
+        assertThat(sheet.getKnowledge()).singleElement().satisfies(k -> {
+            assertThat(k.getName()).isEqualTo("Heráldica");
+            assertThat(k.getLevel()).isEqualTo(1);
+        });
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.ADD_SPEC,
+                "faro de caçador", null, "motivo", null, null, null, null, null, true, null), masterUser.getId()))
+                .isInstanceOf(InvalidCharacterSheetException.class);
+    }
+
+    @Test
     @DisplayName("Sprint 10 — F2 Construção Inicial: ADD_TRAIT rejeita traço de outra campanha e duplicado")
     void gm_addTrait_rejections() {
         var foreign = catalogTrait(UUID.randomUUID());

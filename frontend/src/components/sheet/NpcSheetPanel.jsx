@@ -51,16 +51,8 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
             ))}
           </ul>
         )}
-        {isOwner && (
-          <label className="mt-3 flex flex-col gap-1 text-xs uppercase">Adicionar traço do catálogo
-            <select className="field" value="" onChange={(e) => e.target.value && gm({ action: 'ADD_TRAIT', targetId: e.target.value }, 'Traço adicionado')}>
-              <option value="">Escolha…</option>
-              {free.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </label>
-        )}
       </div>
-      {(specList.length > 0 || isOwner) && (
+      {specList.length > 0 && (
         <div className="panel p-4">
           <h3 className="panel-title mb-3">Specs</h3>
           {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
@@ -71,16 +63,21 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
           )}
         </div>
       )}
-      {(knowList.length > 0 || isOwner) && (
+      {knowList.length > 0 && (
         <div className="panel p-4">
           <h3 className="panel-title mb-3">Conhecimentos</h3>
           <div className="flex flex-col gap-3">
             <KnowledgeList items={knowList} canEdit={isOwner}
               onSet={(key, level) => gm({ action: 'SET_KNOWLEDGE', field: key, value: level }, 'Nível atualizado')}
               onRemove={(k) => gm({ action: 'REMOVE_KNOWLEDGE', field: k.key }, 'Conhecimento removido')} />
-            {isOwner && <SpecKnowledgeAdder sheetId={sheet.id} specs={ref.specs} knowledge={ref.knowledge} onChange={onChange}
-              have={{ specs: new Set(specList.map((t) => t.name)), knowledge: new Set(knowList.map((k) => k.key)) }} />}
           </div>
+        </div>
+      )}
+      {isOwner && (
+        <div className="panel p-4">
+          <h3 className="panel-title mb-3">Adicionar à ficha</h3>
+          <SpecKnowledgeAdder sheetId={sheet.id} specs={ref.specs} knowledge={ref.knowledge} onChange={onChange} traits={traits}
+              have={{ traitIds: haveIds, specs: new Set(specList.map((t) => t.name)), knowledge: new Set(knowList.map((k) => k.key)) }} />
         </div>
       )}
     </>

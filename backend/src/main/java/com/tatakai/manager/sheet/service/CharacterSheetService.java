@@ -515,6 +515,25 @@ public class CharacterSheetService {
     /** TAL não tem limitador. */
     private static final Set<String> LIMITER_KEYS = Set.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP");
 
+    private static String requireFreeName(GmAdjustmentRequest req) {
+        String name = req.field() == null ? "" : req.field().trim();
+        if (name.isEmpty()) throw new InvalidCharacterSheetException("Informe o nome");
+        return name;
+    }
+
+    /** Traço ou Spec em texto livre (fora do catálogo): nome em `field`, descrição em `text`, sem raridade. */
+    private Change addFreeEntry(CharacterSheet s, GmAdjustmentRequest req, String kind) {
+        String name = requireFreeName(req);
+        if (s.getTraits().stream().anyMatch(x -> kind.equals(x.getKind()) && name.equalsIgnoreCase(x.getName()))) {
+            throw new InvalidCharacterSheetException("A ficha já possui este item");
+        }
+        s.getTraits().add(CharacterTrait.builder().sheet(s).kind(kind).name(name)
+                .rarity(com.tatakai.manager.catalog.entity.TraitRarity.GENERIC)
+                .description(req.text() == null || req.text().isBlank() ? null : req.text().trim())
+                .acquiredIn(TraitAcquisition.CAMPAIGN).gainsApplied(false).build());
+        return new Change(ActivityCategory.PROGRESSION, kind.toLowerCase(java.util.Locale.ROOT), null, name);
+    }
+
     private Change applyAction(CharacterSheet s, GmAdjustmentRequest req) {
         ActivityCategory gm = ActivityCategory.GM_ADJUSTMENT;
         switch (req.action()) {
@@ -729,6 +748,7 @@ public class CharacterSheetService {
                         item.getName() + " x" + item.getQuantity(), null);
             }
             case ADD_TRAIT -> {
+                if (Boolean.TRUE.equals(req.free())) return addFreeEntry(s, req, "TRAIT");
                 if (req.targetId() == null) throw new InvalidCharacterSheetException("Informe o traço");
                 TraitDefinition t = catalogService.findTrait(req.targetId())
                         .orElseThrow(SheetEntryNotFoundException::new);
@@ -750,6 +770,7 @@ public class CharacterSheetService {
                 return new Change(ActivityCategory.PROGRESSION, "trait", null, t.getName());
             }
             case ADD_SPEC -> {
+                if (Boolean.TRUE.equals(req.free())) return addFreeEntry(s, req, "SPEC");
                 SpecCatalog.Def d = specCatalog.find(req.field() == null ? "" : req.field().trim())
                         .orElseThrow(() -> new InvalidCharacterSheetException("Spec desconhecida"));
                 if (s.getTraits().stream().anyMatch(x -> "SPEC".equals(x.getKind()) && d.name().equalsIgnoreCase(x.getName()))) {
@@ -762,6 +783,25 @@ public class CharacterSheetService {
                 return new Change(ActivityCategory.PROGRESSION, "spec", null, d.name());
             }
             case SET_KNOWLEDGE -> {
+                if (Boolean.TRUE.equals(req.free())) {
+                    String name = requireFreeName(req);
+                    int level = requireValue(req);
+                    if (level < 0 || level > KnowledgeRules.MAX_LEVEL) {
+                        throw new InvalidCharacterSheetException("Nível de conhecimento de 0 a 4");
+                    }
+                    String key = "livre:" + name.toLowerCase(java.util.Locale.ROOT);
+                    CharacterKnowledge k = s.getKnowledge().stream().filter(x -> key.equals(x.getKnowledgeKey()))
+                            .findFirst().orElse(null);
+                    String before = k == null ? null : String.valueOf(k.getLevel());
+                    if (k == null) {
+                        k = CharacterKnowledge.builder().sheet(s).knowledgeKey(key.length() > 60 ? key.substring(0, 60) : key)
+                                .name(name).restricted(false).build();
+                        s.getKnowledge().add(k);
+                    }
+                    k.setLevel(level);
+                    k.setPoints(0);
+                    return new Change(ActivityCategory.PROGRESSION, "knowledge:" + k.getKnowledgeKey(), before, name + " " + level);
+                }
                 KnowledgeCatalog.Def d = knowledgeCatalog.find(req.field() == null ? "" : req.field().trim())
                         .orElseThrow(() -> new InvalidCharacterSheetException("Conhecimento desconhecido"));
                 int level = requireValue(req);

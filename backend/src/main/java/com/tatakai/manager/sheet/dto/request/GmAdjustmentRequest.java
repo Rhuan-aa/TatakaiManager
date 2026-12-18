@@ -23,10 +23,18 @@ public record GmAdjustmentRequest(
         /** SET_MISSING_PART: parte do corpo (obrigatória nessa ação). */
         BodyPart bodyPart,
         /** SET_MISSING_PART: true = perdida, false/ausente = restaurada. */
-        Boolean missing
+        Boolean missing,
+        /** ADD_TRAIT/ADD_SPEC/SET_KNOWLEDGE fora do catálogo: `field` vira o nome e `text` a descrição (texto livre). */
+        Boolean free,
+        @Size(max = 2000) @Pattern(regexp = "^[^<>]*$", message = "caracteres < e > não são permitidos") String text
 ) {
     public GmAdjustmentRequest(GmAction action, String field, Integer value, String reason, InjuryPayload injury,
+                               ItemPayload item, UUID targetId, BodyPart bodyPart, Boolean missing) {
+        this(action, field, value, reason, injury, item, targetId, bodyPart, missing, null, null);
+    }
+
+    public GmAdjustmentRequest(GmAction action, String field, Integer value, String reason, InjuryPayload injury,
                                ItemPayload item, UUID targetId) {
-        this(action, field, value, reason, injury, item, targetId, null, null);
+        this(action, field, value, reason, injury, item, targetId, null, null, null, null);
     }
 }

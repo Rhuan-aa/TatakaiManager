@@ -80,8 +80,10 @@ export function KnowledgeList({ items, canEdit, onSet, onRemove }) {
 }
 
 /** Mestre: escolhe Spec ou Conhecimento do catálogo e aplica por ajuste da ficha (motivo registrado). */
-export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange }) {
+export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange, traits }) {
   const toast = useToast();
+  const [trait, setTrait] = useState('');
+  const [free, setFree] = useState({ kind: 'SPEC', name: '', text: '', level: 1 });
   const [spec, setSpec] = useState('');
   const [know, setKnow] = useState('');
   const [level, setLevel] = useState(1);
@@ -92,14 +94,33 @@ export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange }
       toast(ok, 'success');
     } catch (err) { toast(parseApiError(err).message, 'error'); }
   }
-  const free = (specs ?? []).filter((s) => !have.specs.has(s.name));
+  const freeSpecs = (specs ?? []).filter((s) => !have.specs.has(s.name));
   const freeK = (knowledge ?? []).filter((k) => !have.knowledge.has(k.key));
+  function addFree() {
+    const base = { field: free.name.trim(), free: true, text: free.text.trim() || null };
+    const body = free.kind === 'KNOWLEDGE' ? { action: 'SET_KNOWLEDGE', ...base, value: free.level }
+      : { action: free.kind === 'TRAIT' ? 'ADD_TRAIT' : 'ADD_SPEC', ...base };
+    apply(body, 'Adicionado').then(() => setFree((f) => ({ ...f, name: '', text: '' })));
+  }
   return (
+    <div className="flex flex-col gap-3">
     <div className="flex flex-wrap items-end gap-3">
+      {traits && (
+        <>
+          <label className="flex flex-col gap-1 text-xs uppercase">Adicionar traço
+            <select className="field" value={trait} onChange={(e) => setTrait(e.target.value)}>
+              <option value="">Escolha…</option>
+              {traits.filter((t) => !have.traitIds?.has(t.id)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn-secondary" disabled={!trait}
+            onClick={() => apply({ action: 'ADD_TRAIT', targetId: trait }, 'Traço adicionado').then(() => setTrait(''))}>Adicionar</button>
+        </>
+      )}
       <label className="flex flex-col gap-1 text-xs uppercase">Adicionar Spec
         <select className="field" value={spec} onChange={(e) => setSpec(e.target.value)}>
           <option value="">Escolha…</option>
-          {free.map((s) => <option key={s.key} value={s.key}>{s.name} ({RARITY[s.rarity]?.label})</option>)}
+          {freeSpecs.map((s) => <option key={s.key} value={s.key}>{s.name} ({RARITY[s.rarity]?.label})</option>)}
         </select>
       </label>
       <button type="button" className="btn-secondary" disabled={!spec}
@@ -119,6 +140,24 @@ export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange }
         onClick={() => apply({ action: 'SET_KNOWLEDGE', field: know, value: level }, 'Conhecimento definido').then(() => setKnow(''))}>
         Definir
       </button>
+    </div>
+    <div className="well flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1 text-xs uppercase">Fora do catálogo (texto)
+        <select className="field" value={free.kind} onChange={(e) => setFree((f) => ({ ...f, kind: e.target.value }))}>
+          <option value="SPEC">Spec</option><option value="TRAIT">Traço</option><option value="KNOWLEDGE">Conhecimento</option>
+        </select>
+      </label>
+      <input className="field" maxLength={100} placeholder="Nome" value={free.name} onChange={(e) => setFree((f) => ({ ...f, name: e.target.value }))} />
+      {free.kind === 'KNOWLEDGE' ? (
+        <select className="field" value={free.level} onChange={(e) => setFree((f) => ({ ...f, level: Number(e.target.value) }))}>
+          {LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
+        </select>
+      ) : (
+        <input className="field min-w-48 flex-1" maxLength={2000} placeholder="Descrição (opcional)" value={free.text}
+          onChange={(e) => setFree((f) => ({ ...f, text: e.target.value }))} />
+      )}
+      <button type="button" className="btn-secondary" disabled={!free.name.trim()} onClick={addFree}>Adicionar em texto</button>
+    </div>
     </div>
   );
 }
