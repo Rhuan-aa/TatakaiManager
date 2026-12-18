@@ -211,6 +211,14 @@ public class TrainingService {
         return b.getNpcId() != null && b.getSoloActivityType() == SoloActivityType.TREINO && b.getTrainingTarget() != null;
     }
 
+    /** Interação do NPC limitada a uma arte: o bônus de didática vale para qualquer técnica ou base dela. */
+    private boolean isArtLesson(Booking b) {
+        return isLesson(b) && npcRepository.findById(b.getNpcId())
+                .map(n -> n.getInteractions().stream().anyMatch(i -> i.getName().equals(b.getInteractionName())
+                        && i.getArtId() != null && !i.getArtId().isBlank()))
+                .orElse(false);
+    }
+
     private void processDay(TimeSkip ts, CharacterSheet sheet, short day, List<Booking> bookings, int totalSlotsUsedInDay) {
         boolean rested = false;
         RestQuality effective = null;
@@ -264,8 +272,10 @@ public class TrainingService {
             int gain = traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, "TECHNIQUE:" + b.getTechniqueId(),
                     MasteryRules.trainingGain(sheet.getTal()));
             String lessonNote = null;
-            if (isLesson(b) && t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING) {
-                // Didática do instrutor só vale ao aprender (livro)
+            boolean learning = t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING;
+            // Didática do instrutor vale ao aprender (livro); interação de uma arte vale também na maestria
+            boolean artLesson = t != null && t.getState() != com.tatakai.manager.martial.entity.TechniqueState.REQUESTED && isArtLesson(b);
+            if (isLesson(b) && (learning || artLesson)) {
                 var d = didactics(sheet, b);
                 gain += d.bonus();
                 lessonNote = " | aula com " + b.getNpcName() + " (" + d.note() + ")";

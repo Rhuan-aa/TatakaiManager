@@ -21,6 +21,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
       description: i.description ?? '',
       idlePointCost: i.idlePointCost != null ? String(i.idlePointCost) : '',
       trainingTarget: i.trainingTarget ?? '',
+      artId: i.artId ?? '',
     })) ?? []
   );
   const [knowledge, setKnowledge] = useState(
@@ -43,6 +44,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
         description: i.description?.trim() || null,
         idlePointCost: i.idlePointCost === '' ? 0 : Number(i.idlePointCost),
         trainingTarget: i.trainingTarget || null,
+        artId: i.trainingTarget === 'TECHNIQUE' || i.type === 'Aula' ? i.artId || null : null,
       }));
   }
 
@@ -129,7 +131,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
         <DidacticsFields didactics={didactics} temperament={temperament}
           onDidactics={setDidactics} onTemperament={setTemperament} />
 
-        <InteractionListEditor items={interactions} onChange={setInteractions} />
+        <InteractionListEditor items={interactions} onChange={setInteractions} campaignId={campaignId} />
 
         <p className="caption">Atributos, traços e arte marcial ficam na ficha do NPC.</p>
 

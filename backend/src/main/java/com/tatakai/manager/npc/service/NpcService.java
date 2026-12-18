@@ -363,14 +363,15 @@ public class NpcService {
         return dtos.stream()
                 .map(d -> new NpcInteraction(d.type(), d.name(), d.description(),
                         d.idlePointCost() == null ? 0 : d.idlePointCost(),
-                        d.trainingTarget() == null || d.trainingTarget().isBlank() ? null : d.trainingTarget()))
+                        d.trainingTarget() == null || d.trainingTarget().isBlank() ? null : d.trainingTarget(),
+                        d.artId() == null || d.artId().isBlank() ? null : d.artId()))
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     private List<NpcInteractionDto> toInteractionDtos(List<NpcInteraction> interactions) {
         return interactions.stream()
                 .map(i -> new NpcInteractionDto(i.getType(), i.getName(), i.getDescription(),
-                        i.getIdlePointCost(), i.getTrainingTarget()))
+                        i.getIdlePointCost(), i.getTrainingTarget(), i.getArtId()))
                 .toList();
     }
 

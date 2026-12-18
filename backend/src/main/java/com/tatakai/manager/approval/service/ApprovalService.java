@@ -176,6 +176,11 @@ public class ApprovalService {
                             sheetName + ": " + lines.size() + (lines.size() == 1 ? " alteração" : " alterações"),
                             who, c.getCreatedAt(), sid, null, null, null, uid, lines));
                 });
+        if (sheet.getBombs() != null) { // §55: escolhas do narrador pendentes
+            sheet.getBombs().getPending().forEach(p -> items.add(sheetItem("BOMB_CHOICE", p.getId(),
+                    "Bomba: escolha do narrador (" + ("TENDAO".equals(p.getKind()) ? "Tendão Rompido" : "Distensão") + ")",
+                    who, sheet.getUpdatedAt(), sid, uid)));
+        }
         overcomeRepository.findBySheetIdOrderByCreatedAtDesc(sid).stream()
                 .filter(o -> o.getStatus() == OvercomeStatus.PENDING)
                 .forEach(o -> items.add(sheetItem("OVERCOME", o.getId(), "Distribuição de PS", who,

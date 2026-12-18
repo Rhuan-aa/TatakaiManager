@@ -314,4 +314,14 @@ class ApprovalServiceTest {
         List<ApprovalItemResponse> r = service.list(campaignId, masterId);
         assertThat(r).extracting(ApprovalItemResponse::title).containsExactly("velho", "novo", "Sem data");
     }
+
+    @Test
+    @DisplayName("§55: escolha pendente de Bomba aparece nas Aprovações")
+    void bombPending() {
+        asMaster();
+        withSheet();
+        sheet.setBombs(com.tatakai.manager.sheet.entity.BombState.builder().pending(new java.util.ArrayList<>(List.of(
+                new com.tatakai.manager.sheet.entity.BombState.Pending(UUID.randomUUID(), "TENDAO")))).build());
+        assertThat(service.list(campaignId, masterId)).extracting("kind").contains("BOMB_CHOICE");
+    }
 }

@@ -15,6 +15,11 @@ const SHEET_USE = {
   ANALGESICO: [['Tomar dose', null]], CALMANTE: [['Tomar dose', null]], POMADA: [['Aplicar dose', null]],
   TERMOGENICO: [['Tomar dose', null]], ENERGETICO: [['Tomar dose', null]],
   KIT_CUTMAN: [['Recuperar 2d6 HP', 'HP'], ['Fechar Feridas', 'WOUNDS']],
+  ANFETAMINA: [['Tomar antes da luta', null]], CREATINA: [['Abrir pote (1 semana)', null]],
+  CICLO_LEVE: [['Ciclo: FOR', 'STR'], ['Ciclo: DES', 'DEX']],
+  HORMONIO: [['Ciclo: FOR', 'STR'], ['Ciclo: DES', 'DEX'], ['Ciclo: CON', 'CON']],
+  CICLO_PESADO: [['Iniciar Ciclo', null]], SANGUE_TURBINADO: [['Iniciar Ciclo', null]],
+  QUEIMADOR: [['Iniciar Ciclo', null]], BOMBA_VETERINARIO: [['Iniciar Ciclo', null]],
 };
 
 const kg = (v) => (Math.round((v ?? 0) * 10) / 10).toString().replace('.', ',');
@@ -29,7 +34,7 @@ const DAMAGE = { BLUNT: 'Contundente', SLASH: 'Cortante', PIERCE: 'Perfurante', 
 const REACH = { CURTO: 'Curto', MEDIO: 'Médio', LONGO: 'Longo', ARREMESSO: 'Arremesso', DISPARO: 'Disparo' };
 const ARMOR = { LIGHT: 'Leve', MEDIUM: 'Média', HEAVY: 'Pesada' };
 const REGION = { CABECA: 'Cabeça', TRONCO: 'Tronco', BRACOS: 'Braços', PERNAS: 'Pernas' };
-const USE = { SELF: 'Em si', ALLY: 'Em aliado', OFFENSIVE: 'Ofensivo', NONE: 'Fora de combate' };
+const USE = { SELF: 'Em si', ALLY: 'Em aliado', MAJOR: 'Ação Maior', OFFENSIVE: 'Ofensivo', NONE: 'Fora de combate' };
 
 const KINDS = [
   { id: 'all', label: 'Tudo', icon: 'grid' },

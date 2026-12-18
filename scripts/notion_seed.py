@@ -592,6 +592,8 @@ def parse_item(tok, applies, where):
                  and not any(f in noacc(w) for f in ("unico", "unica", "bruta", "nao afim"))]
     if qualifier and not unique:
         label = f"{label} ({qualifier[0]})"
+    if noacc(label) == "romper guarda":  # o livro novo não separa armada/desarmada: o custo decide
+        label = "Romper Guarda (armada)" if cost == 2 else "Romper Guarda (desarmada)"
     on_die = noacc(label).endswith(" no dado")
     item = {"module": None, "label": label, "qty": 1, "cost": cost,
             "kind": "LIMITATION" if cost < 0 else "UNIQUE" if unique else "MODULE",
@@ -632,11 +634,14 @@ def structure_technique(t, where):
     t["variations"], t["extras"] = [], []
     if not text:
         return
-    m = re.search(r"Variações:\s*\d+\s*\+\s*\d+\.?\s*", text)
+    # "Reação (Esquiva), Reforço +2 (2)" -> "Reação, Reforço +2 em Esquiva (2)" (convenção das artes clássicas)
+    text = re.sub(r"Reação\s*\(([^)\d]+)\),\s*Reforço\s*\+(\d+)", r"Reação, Reforço +\2 em \1", text)
+    m = re.search(r"Variações:\s*(?:\d+|maior)\s*\+\s*\d+\.?\s*", text)
     if m:
         t["extras"] = parse_items(text[m.end():].rstrip(". "), "TECHNIQUE", where)[1]
         for seg in re.split(r"\.\s+", text[:m.start()].strip().rstrip(".")):
             name, _, rest = seg.partition(":")
+            rest = re.sub(r"\s*=\s*\d+\s*$", "", rest)  # "... (única, 1) = 6": total conferido pela Complexidade
             core, items = parse_items(rest, "TECHNIQUE", where)
             t["variations"].append({"name": name.strip(), "core": core, "items": items})
         fin = max(final_of(v["items"]) for v in t["variations"]) + 1
@@ -699,6 +704,7 @@ SPECS = ROOT / "contexto/specs/SPECS"
 CONHEC = ROOT / "contexto/conhecimentos/CONHECIMENTO"
 SPEC_RARITIES = [("Genérico", "GENERIC"), ("Comum", "COMMON"), ("Raro", "RARE"), ("Épico", "EPIC"),
                  ("Lendário", "LEGENDARY"), ("Mítico", "MYTHIC"), ("Divino", "DIVINE")]
+ART_WEAPON = {"Morte Branca": "Facas", "Arte da Espada de Lâmina Cega": "Espadas"}  # classe de arma das técnicas
 RESTRICTED = {"arte da guerra", "submundo do crime", "conspiracoes verdadeiras", "mundo perdido"}  # (R) do capítulo
 LEVELS = {"basico": "BASIC", "intermediario": "INTERMEDIATE", "avancado": "ADVANCED", "especialista": "EXPERT"}
 
@@ -814,6 +820,14 @@ def dump(path, data):
 def main():
     traits, tstats = build_traits()
     arts = [build_art(f) for f in sorted(ARTES.glob("*.md"), key=lambda p: noacc(p.name))]
+    for folder, cat, nm in (("Criadas", "CREATED", "Morte Branca"), ("Artes Perdidas", "LOST", "Arte da Espada de Lâmina Cega")):
+        f = next((ARTES.parent / folder).glob(nm + " *.md"), None)
+        if f:
+            extra = build_art(f)
+            extra["category"] = cat
+            for tech in extra["techniques"]:
+                tech["weaponClass"] = ART_WEAPON[nm]
+            arts.append(extra)
     dump(OUT / "traits.json", traits)
     structure_arts(arts)
     structure_borrowed(arts)

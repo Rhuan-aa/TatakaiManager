@@ -38,8 +38,8 @@ export default function DetailListEditor({ label, items, onChange }) {
             placeholder="Nome"
             className="w-1/3 field text-sm"
           />
-          <input
-            type="text"
+          <textarea
+            rows={2}
             value={item.description}
             onChange={(e) => update(i, 'description', e.target.value)}
             placeholder="Descrição"

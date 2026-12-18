@@ -159,6 +159,8 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [lessonTrait, setLessonTrait] = useState('');
   const [mySheetId, setMySheetId] = useState(null);
   const [allArts, setAllArts] = useState([]);
+  // Interação de uma arte só aceita técnicas e bases dela; sem arte, vale qualquer uma
+  const lessonArtOk = (t, its) => its.some((it) => !it.artId || allArts.find((x) => x.id === t?.characterArtId)?.artId === it.artId);
   const [allTechniques, setAllTechniques] = useState([]);
   const [pickerArea, setPickerArea] = useState(null);
 
@@ -518,7 +520,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             <select className="field text-xs" value={lessonTech} onChange={(e) => setLessonTech(e.target.value)}
               aria-label="Técnica a aprender na aula">
               <option value="">Aula: escolha a técnica…</option>
-              <TechniqueOptions techniques={myTechniques} artNames={artNames} />
+              <TechniqueOptions techniques={myTechniques.filter((t) => lessonArtOk(t, interactions.filter((it) => itTarget(it) === 'TECHNIQUE')))} artNames={artNames} />
             </select>
           )}
           {interactions.some((it) => itTarget(it) === 'TRAIT') && (
@@ -545,7 +547,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             <button
               key={idx}
               type="button"
-              disabled={(itTarget(it) === 'TECHNIQUE' && !lessonTech) || (itTarget(it) === 'GRADUATION' && !senseiArt)
+              disabled={(itTarget(it) === 'TECHNIQUE' && (!lessonTech || !lessonArtOk(myTechniques.find((t) => t.id === lessonTech), [it]))) || (itTarget(it) === 'GRADUATION' && !senseiArt)
                 || (itTarget(it) === 'TRAIT' && (!lessonTrait || (lessonTrait === TRAIT_NEW && !soloForm.description.trim())))}
               onClick={() => handleBook(npc, slot, it.name,
                 itTarget(it) === 'TECHNIQUE' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }

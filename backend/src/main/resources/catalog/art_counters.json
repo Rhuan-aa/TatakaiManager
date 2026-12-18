@@ -19,5 +19,7 @@
   {"key": "TERRENO_PERDIDO", "art": "Sumo", "name": "Terreno Perdido", "min": 0, "max": 5, "perTarget": true,
    "increments": [], "resets": [{"event": "COMBAT_END", "value": 0}], "note": "Manual, por alvo"},
   {"key": "LUTA_EM_CADEIA", "art": "Wrestling", "name": "Luta em Cadeia", "min": 0, "max": 6, "perTarget": true,
-   "increments": [], "resets": [{"event": "COMBAT_END", "value": 0}], "note": "Manual, por alvo"}
+   "increments": [], "resets": [{"event": "COMBAT_END", "value": 0}], "note": "Manual, por alvo"},
+  {"key": "PRESA", "art": "Morte Branca", "name": "Presa", "min": 0, "max": 1, "perTarget": true, "increments": [], "resets": [{"event": "COMBAT_END", "value": 0}], "note": "Marcada à mão (1 = alvo é a Presa); os Sinais valem só contra ela"},
+  {"key": "ECOS", "art": "Arte da Espada de Lâmina Cega", "name": "Ecos", "min": 0, "max": 7, "perTarget": true, "increments": [{"event": "DEFEND_SUCCESS", "delta": 1}, {"event": "DODGE_SUCCESS", "delta": 1}, {"event": "COUNTER_SUCCESS", "delta": 1}, {"event": "GOT_HIT", "delta": 1}], "resets": [{"event": "COMBAT_END", "value": 0}], "note": "Por alvo; gasto manual (+2 no ataque); o limite real depende do Voto/Hipersensibilidade"}
 ]

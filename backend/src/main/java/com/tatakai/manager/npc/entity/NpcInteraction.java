@@ -34,8 +34,18 @@ public class NpcInteraction {
      */
     private String trainingTarget;
 
+    /**
+     * Arte do catálogo (UUID) a que a interação se limita. Com `TECHNIQUE`, o jogador escolhe qualquer técnica ou base
+     * dessa arte e o bônus de didática vale para o treino dela em qualquer estado (aprender ou maestria). Nulo: sem limite.
+     */
+    private String artId;
+
     public NpcInteraction(String type, String name, String description, short idlePointCost) {
-        this(type, name, description, idlePointCost, null);
+        this(type, name, description, idlePointCost, null, null);
+    }
+
+    public NpcInteraction(String type, String name, String description, short idlePointCost, String trainingTarget) {
+        this(type, name, description, idlePointCost, trainingTarget, null);
     }
 
     /** Alvo de treino efetivo: o ligado à interação ou o implícito pelo tipo. */

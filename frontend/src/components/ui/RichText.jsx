@@ -14,7 +14,12 @@ function parseBlocks(text) {
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
-    if (!line.trim()) { i += 1; continue; }
+    if (!line.trim()) {
+      // a 1ª linha em branco só separa blocos; as seguintes viram espaço visível
+      if (blocks.length && !lines[i - 1].trim()) blocks.push({ type: 'gap' });
+      i += 1;
+      continue;
+    }
 
     if (line.trim().startsWith('|')) {
       const rows = [];
@@ -42,7 +47,7 @@ function parseBlocks(text) {
       para.push(lines[i].trim());
       i += 1;
     }
-    blocks.push({ type: 'p', text: para.join(' ') });
+    blocks.push({ type: 'p', text: para.join('\n') });
   }
   return blocks;
 }
@@ -89,6 +94,7 @@ export default function RichText({ text, className = '' }) {
             </ul>
           );
         }
+        if (b.type === 'gap') return <div key={idx} aria-hidden className="h-3" />;
         return <p key={idx}>{b.text}</p>;
       })}
     </div>

@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { listArts } from '../../api/catalog';
+
 // Tipos de interação predefinidos. "Outro" libera um campo para tipo personalizado.
 const PREDEFINED_TYPES = ['Treino', 'Sparring', 'Negociação', 'Aprendizado', 'Diálogo', 'Aula', 'Sensei'];
 
@@ -14,7 +17,13 @@ const TRAIN_TARGETS = [
  * para tipo livre), título, descrição (opcional) e custo em pontos de ócio.
  * Podem existir várias do mesmo tipo. Ao menos uma é obrigatória.
  */
-export default function InteractionListEditor({ items, onChange }) {
+export default function InteractionListEditor({ items, onChange, campaignId }) {
+  const [arts, setArts] = useState([]);
+  useEffect(() => {
+    let active = true;
+    listArts(campaignId).then((d) => active && setArts(d)).catch(() => {});
+    return () => { active = false; };
+  }, [campaignId]);
   function update(index, key, value) {
     onChange(items.map((it, i) => (i === index ? { ...it, [key]: value } : it)));
   }
@@ -126,6 +135,16 @@ export default function InteractionListEditor({ items, onChange }) {
                 >
                   <option value="">{item.type === 'Treino' ? 'Nada (só narrativo)' : 'Padrão do tipo'}</option>
                   {TRAIN_TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
+            )}
+            {(item.trainingTarget === 'TECHNIQUE' || (item.type === 'Aula' && !item.trainingTarget)) && (
+              <label className="mt-2 flex items-center gap-2 text-xs">
+                <span className="label">Arte</span>
+                <select value={item.artId || ''} onChange={(e) => update(i, 'artId', e.target.value)} className="field text-sm"
+                  title="Limita a aula a uma arte: o aluno escolhe qualquer técnica ou base dela e o bônus vale para todas">
+                  <option value="">Qualquer arte (só aprendizado)</option>
+                  {arts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </select>
               </label>
             )}

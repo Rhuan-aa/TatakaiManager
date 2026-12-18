@@ -49,6 +49,7 @@ export default function NotebookPanel({ sheetId, isMaster, isOwner, refreshKey }
   if (!data) return <div className="skeleton h-16 w-full" />;
   const canAct = isOwner || isMaster;
   const forge = data.forge;
+  const otherForges = data.forges?.slice(1) ?? [];
 
   if (editing) {
     const props = {
@@ -78,6 +79,9 @@ export default function NotebookPanel({ sheetId, isMaster, isOwner, refreshKey }
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
         <h4 className="panel-title">Forja</h4>
+        {otherForges.map((f) => (
+          <p key={f.id} className="hint">Em paralelo: {f.name} ({f.accumulatedPoints}/{f.requiredPoints})</p>
+        ))}
         {forge ? (
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-baseline gap-2">
@@ -99,7 +103,7 @@ export default function NotebookPanel({ sheetId, isMaster, isOwner, refreshKey }
         {data.drafts.length === 0 && <p className="text-fine">Nenhum rascunho.</p>}
         <ul className="flex flex-col gap-2">
           {data.drafts.map((d) => {
-            const inForge = forge?.draftId === d.id;
+            const inForge = data.forges?.some((f) => f.draftId === d.id);
             return (
               <li key={d.id} className="card-round flex flex-col gap-1 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +132,7 @@ export default function NotebookPanel({ sheetId, isMaster, isOwner, refreshKey }
                       <button type="button" className="btn-secondary px-2 text-xs" onClick={() => run(api.reviewDraft, d.id, false, null)}>Devolver</button>
                     </>
                   )}
-                  {canAct && d.status === 'APPROVED' && !forge && (
+                  {canAct && d.status === 'APPROVED' && !inForge && (
                     <button type="button" className="btn-primary px-2 text-xs" onClick={() => run(api.startForge, d.id)}>Iniciar Forja</button>
                   )}
                   {canAct && !inForge && (

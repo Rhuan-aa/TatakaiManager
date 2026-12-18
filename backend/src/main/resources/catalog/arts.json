@@ -9753,5 +9753,2634 @@
       }
     ],
     "borrowed": []
+  },
+  {
+    "name": "Morte Branca",
+    "category": "CREATED",
+    "rank": "Criada",
+    "martialType": "Lâmina",
+    "attackSpecializations": [
+      "Cortes",
+      "Arremessos"
+    ],
+    "reactionSpecializations": [
+      "Defesa",
+      "Esquiva"
+    ],
+    "requirement": "uma Spec que marque Presa (como Perseguidor, Predador, Foco do Caçador e etc.).",
+    "description": "A Morte Branca não nasceu em dojo. Nasceu nas florestas de neve do norte de Fuya, longe das cidades, onde os pais de Varg o criaram para que o preconceito das cidades fuyanas não chegasse até ele. O que chegou no lugar foi o frio, o silêncio e a caça: alces que afundam na neve funda, renas que correm até o fôlego congelar, lobos que disputam a mesma carne. Varg aprendeu cedo a lição que todo caçador de faca do gelo conhece: ninguém derruba um alce no primeiro golpe. Corta-se, recua-se, segue-se o sangue na neve. O animal que sangra cansa, o animal cansado para, e o animal parado morre.\nAdulto, Varg levou essa paciência para a luta entre pessoas. A faca dele não procura o golpe bonito: procura o punho, o jarrete, a virilha, a nuca, as linhas por onde o corpo se esvazia. Ele trabalha com a faca em pegada reversa, a lâmina rente ao antebraço, e a mão livre sempre à frente, porque a mão que segura vale tanto quanto a que corta. No cinto, carrega mais facas do que precisa, como os caçadores do norte que levam a faca grande para abrir caminho e a pequena para o trabalho fino: a que é lançada não volta, e a caçada continua. Quem o enfrenta na neve diz que só vê o branco da roupa dele quando a faca já passou.",
+    "sections": [
+      {
+        "name": "Critério de Vitória",
+        "text": "Marca do Abate. O duelo de graduação é disputado na neve, com roupas brancas e facas de madeira cuja lâmina é passada no carvão, como nos treinos de faca em que cada corte deixa um traço. Um traço só vale se a lâmina tiver sido puxada, e não apenas encostada. Antes do duelo, cada lutador declara o outro como Presa. Para vencer, o lutador precisa primeiro abrir o rastro, marcando o oponente em qualquer lugar, e depois marcar uma das quatro linhas de abate: a nuca, a axila, a parte interna da coxa ou a parte interna do punho. Marcar uma linha de abate sem rastro aberto não vale: o caçador que tenta o golpe final antes da hora é o que leva o chifre.\n\nExemplo do Grão-Mestre: \"O rapaz acertou a nuca de Varg no primeiro segundo, e Varg nem olhou para o traço. Apontou o próprio antebraço, branco e limpo. Na terceira troca, o rapaz já tinha quatro riscos pretos no braço da faca e soltava vapor pela boca como um cavalo. Varg então abriu um traço curto no punho dele, recuou dois passos na neve e esperou. Quando o rapaz veio de novo, pesado, a faca de madeira passou por baixo do braço dele e saiu pela axila. 'Agora sim', disse Varg.\""
+      },
+      {
+        "name": "Técnicas Secretas (Técnicas Secretas)",
+        "text": "Varg guarda três técnicas que não ensina a quem só quer aprender a lutar. Ele as passa a um aluno escolhido, uma por graduação, e só depois de vê-lo caçar. Elas não podem ser copiadas pela Desconstrução."
+      }
+    ],
+    "passives": [
+      {
+        "name": "Sinais da Presa",
+        "group": "Passivas",
+        "description": "O caçador não ataca o animal: ataca o estado em que o animal está. Toda técnica e toda base da Morte Branca lê três Sinais na Presa do lutador, conforme a regra de Presa das Specs, verificados no momento em que o efeito seria aplicado:\n\n- Rastro: a Presa tem ao menos 1 Ferida aberta.\n- Cansaço: o SP atual da Presa está em metade do máximo ou menos. O praticante da arte sempre sabe se a sua Presa está Cansada: o vapor curto saindo pela boca, os ombros que sobem, o passo que arrasta.\n- Acuada: a Presa está Derrubada, Agarrada ou Imobilizada.\n\nUm efeito que exige um Sinal só funciona contra a Presa do lutador, e só quando ela o mostra. Contra qualquer outro oponente, as técnicas e bases funcionam sem os efeitos de Sinal.\n\nAlém disso, o caçador vive de paciência: se o lutador terminar um turno sem usar nenhuma técnica, a próxima técnica da Morte Branca que ele usar custa 5 SP a menos."
+      },
+      {
+        "name": "Faca Grande, Faca Pequena",
+        "group": "Passivas",
+        "description": "O caçador do norte nunca sai com uma faca só. A grande abre caminho, segura e apara; a pequena faz o trabalho fino. Em luta, Varg segura uma em cada mão: a da frente, em pegada reversa, recebe o golpe do outro e prende o braço dele contra o próprio corpo, e a de trás entra pelo espaço que a primeira abriu. As duas lâminas nunca atacam juntas. Uma pergunta, a outra responde.\n\nEnquanto empunha uma faca em cada mão, o lutador recebe:\n\n- Faca que Apara: a faca da mão não dominante não sofre o −1 de dominância nas técnicas da Morte Branca, e o lutador recebe +1 em Defender. Ao Defender com sucesso, a faca da frente recebe o golpe, e a Defesa conta como feita com uma arma.\n- Corte Gêmeo: uma vez por turno, quando uma técnica de Golpe da Morte Branca acerta um alvo, o lutador pode gastar 2 SP para que a outra faca entre logo atrás: o alvo sofre o dano dos dados da faca, sem o mod. de atributo e sem Efeitos, e o corte abre Ferida normalmente. Contra a Presa com o Sinal de Rastro, o Corte Gêmeo soma o mod. de atributo ao dano.\n\nAs duas mãos armadas têm um preço. Sem mão livre, o lutador não pode Agarrar, e as técnicas da arte que deixam o alvo Agarrado (o Gancho de Nuca e a Faca no Rim) causam o dano e os outros efeitos, mas não agarram. Ele também não consegue estancar as próprias Feridas sem antes guardar uma das facas. A Prontidão do Passo na Neve permite guardar ou sacar a segunda faca como Ação Livre, uma vez por turno, e é assim que o caçador passa da faca dupla para a mão que segura e volta."
+      }
+    ],
+    "bases": [
+      {
+        "name": "Guarda de Esfola",
+        "graduation": "BEGINNER",
+        "description": "A faca em pegada reversa, a lâmina deitada ao longo do antebraço com o fio para fora, e a mão livre aberta à frente do peito, na altura do queixo. Quem ataca essa guarda bate contra um braço que tem gume. É a ideia que as escolas de faca das ilhas do sul chamam de \"desdentar a serpente\", e que Varg aprendeu sozinho com os lobos: não se defende da boca que morde, corta-se a boca que morde, e ela não volta inteira.",
+        "rules": [
+          {
+            "name": "Desdentar a Serpente",
+            "text": "quando o lutador Defende com sucesso um golpe corpo a corpo de alcance Curto, desarmado ou de arma curta, o membro que atacou passa pela lâmina: o atacante faz um teste de Constituição contra o resultado da Defesa e, se falhar, sofre 1 Ferida."
+          }
+        ],
+        "effect": "+1 em Defender.",
+        "restrictions": "−1 em Esquiva: a guarda fica e corta, não foge.",
+        "function": "Postura",
+        "assembly": "Guarda +1 Defender (1), Desdentar a Serpente (única, 3), Penalidade −1 Esquiva (−1)",
+        "complexity": 3,
+        "trainingPoints": 3,
+        "items": [
+          {
+            "module": "Guarda",
+            "label": "Guarda +1 Defender",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Desdentar a Serpente",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Penalidade",
+            "label": "Penalidade −1 Esquiva",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Passo na Neve",
+        "graduation": "BEGINNER",
+        "description": "O passo de quem segue bicho na neve: o pé desce devagar, a sola sente a crosta antes de entregar o peso, e o caçador sempre chega pelo lado de onde o vento vem, para que o cheiro dele vá embora em vez de ir à frente. É mais lento que andar, mas não faz barulho, e o corpo nunca se compromete com um passo que ainda não testou. As facas do cinto ficam com o cabo virado para a mão, prontas para sair.",
+        "rules": [
+          {
+            "name": "Vento Contra",
+            "text": "o primeiro ataque do lutador em cada combate tem vantagem, e também o primeiro ataque dele, em cada turno, contra um alvo que atacou outra pessoa desde o fim do último turno do lutador. O caçador chega pelo lado em que a presa não está olhando."
+          }
+        ],
+        "effect": "cada Movimentação do lutador aumenta em 1,5 m, e sacar, guardar ou trocar de faca é uma Ação Livre uma vez por turno.",
+        "restrictions": null,
+        "function": "Deslocamento",
+        "assembly": "Passada +1,5 m (1), Prontidão (1), Vento Contra (única, 2)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "items": [
+          {
+            "module": "Passada",
+            "label": "Passada +1,5 m",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Prontidão",
+            "label": "Prontidão",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Vento Contra",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Fôlego de Légua",
+        "graduation": "BEGINNER",
+        "description": "Os caçadores do norte perseguem o alce na neve funda até ele afundar e não levantar mais. Quem vence essa corrida não é o mais rápido: é quem respira melhor. Pelo nariz, para que o ar gelado não queime o pulmão, dois passos inspirando e dois expirando, o ritmo preso ao chão e não ao medo. Varg leva essa cadência para a luta. Enquanto o oponente gasta o ar em explosões, ele recupera o dele entre um corte e outro.",
+        "rules": [],
+        "effect": "no início de cada turno nesta base, o lutador recupera SP igual ao seu mod. de Constituição (mínimo 1), e recebe +2 nos Testes de Vontade.",
+        "restrictions": null,
+        "function": "Respiração",
+        "assembly": "Fôlego (3), Calma +2 (1)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "items": [
+          {
+            "module": "Fôlego",
+            "label": "Fôlego",
+            "qty": 1,
+            "cost": 3,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Calma",
+            "label": "Calma +2",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Peso sobre a Presa",
+        "graduation": "INTERMEDIATE",
+        "description": "A posição de quem segura o animal abatido na neve para trabalhar a faca: um joelho sobre o esterno, o outro pé plantado no chão, o quadril baixo e o peso inteiro descendo por uma única articulação. O lutador que nunca aprendeu a se enraizar descobre, na presa derrubada, o único lugar em que precisa ficar parado.",
+        "rules": [
+          {
+            "name": "Joelho no Esterno",
+            "text": "um alvo Derrubado adjacente ao lutador só se levanta se vencer uma competição de Força ou Destreza contra a Força do lutador, que soma a Tração da base. Enquanto o lutador estiver sobre ele, o alvo não consegue estancar as próprias Feridas, como se estivesse Agarrado."
+          }
+        ],
+        "effect": "+4 nas competições de Força ou Destreza em agarres e +2 para resistir a Empurrar, Derrubar e Quebrar Base.",
+        "restrictions": "só pode ser usada no chão, por cima de um alvo.",
+        "function": "Transferência de Peso",
+        "assembly": "Joelho no Esterno (única, 3), Tração +4 (2), Enraizado +2 (1), Posição (−1)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": null,
+            "label": "Joelho no Esterno",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Tração",
+            "label": "Tração +4",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Enraizado",
+            "label": "Enraizado +2",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Espera no Respiradouro",
+        "graduation": "MASTER",
+        "description": "Os caçadores de foca do gelo passam horas imóveis ao lado de um buraco no mar congelado, a lança erguida, esperando o único instante em que o animal sobe para respirar. Varg luta do mesmo jeito. A faca baixa, a mão livre à frente, os pés a meio passo um do outro, e o olhar no peito do oponente, onde o fôlego aparece primeiro. Ele não precisa atacar: precisa que o outro ataque, erre e pague pelo erro. Cada golpe que passa no vazio custa ao oponente o ar que ele não vai ter no fim.",
+        "rules": [
+          {
+            "name": "Paciência Mortal",
+            "text": "sempre que um oponente no alcance da faca usa uma técnica contra o lutador e ela falha (o lutador Defende ou Esquiva com sucesso), o oponente perde SP igual a metade do Gasto de Uso dessa técnica, além do que já pagou."
+          },
+          {
+            "name": "Olho no Fôlego",
+            "text": "o lutador tem vantagem em Esquiva contra a sua Presa quando ela mostra o Sinal de Cansaço."
+          }
+        ],
+        "effect": "+2 em Esquiva e +1 em Defender. Quem entra no alcance da faca do lutador provoca Ataque de Oportunidade, mesmo que o seu alcance seja igual ou maior ou Engaje.",
+        "restrictions": "cada Movimentação do lutador é reduzida em 1,5 m.",
+        "function": "Postura",
+        "assembly": "Paciência Mortal (única, 3), Olho no Fôlego (única, 1), Guarda +2 Esquiva (2), Guarda +1 Defender (1), Controle de Distância (2), Pesada −1,5 m (−1)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "items": [
+          {
+            "module": null,
+            "label": "Paciência Mortal",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Olho no Fôlego",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Guarda",
+            "label": "Guarda +2 Esquiva",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Guarda",
+            "label": "Guarda +1 Defender",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Controle de Distância",
+            "label": "Controle de Distância",
+            "qty": 1,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Pesada",
+            "label": "Pesada −1,5 m",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      }
+    ],
+    "techniques": [
+      {
+        "name": "Corte de Pulso",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "Um golpe de punho, não de braço: a faca sai num estalo curto, como quem sacode neve da luva, e o fio passa pela parte interna do punho ou pelo dorso da mão que segura a arma do oponente. É o corte que abre o rastro. Não derruba ninguém, mas quase nunca erra, e um punho aberto segura mal qualquer coisa, ainda mais com os dedos frios.",
+        "rules": [],
+        "effect": "a técnica é uma Ação Menor, com +1 no acerto. Cada novo uso contra o mesmo alvo, no mesmo combate, sofre −2 cumulativo no acerto.",
+        "restrictions": null,
+        "range": "O da Arma",
+        "side": null,
+        "assembly": "Golpe, Precisão +1 (1), Dado Maior ×2 (2), Ponta no Fôlego (única, 1)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "spCost": "11",
+        "spCostBase": 11,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Precisão",
+                "label": "Precisão +1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ponta no Fôlego",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Arremesso de Cinto",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "A faca sai do cinto e do punho no mesmo movimento, lançada sem giro, com o indicador estendido sobre a lâmina para guiá-la até o fim. Não é arma de matar: é arma de não deixar a presa ir embora. Na neve funda, o bicho que foge corre em linha reta e afunda a cada passo, e é nas costas dele que a faca chega, melhor ainda quando ele já está ofegante.",
+        "rules": [
+          {
+            "name": "Ponta no Fôlego",
+            "text": "contra a Presa com o Sinal de Cansaço, o acerto abre +1 Ferida (resistido por Constituição)."
+          }
+        ],
+        "effect": "a faca é arremessada com +1 no acerto, compensando a penalidade de arma Pequena, e causa +1d4 de dano. Ela fica no chão depois do golpe, conforme as regras de Arremesso.",
+        "restrictions": null,
+        "range": "Arremesso da faca",
+        "side": null,
+        "assembly": "Golpe, Precisão +1 (1), Dado Maior ×2 (2), Ponta no Fôlego (única, 1)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "spCost": "11",
+        "spCostBase": 11,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Precisão",
+                "label": "Precisão +1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ponta no Fôlego",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Talho de Jarrete",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "O corte que Varg aprendeu vendo os lobos: eles não atacam o alce pela frente, atacam as patas de trás, onde os tendões passam atrás do joelho. O lutador abaixa o corpo de uma vez, a faca entra por fora da perna de apoio e sai puxando por trás, onde os tendões dos isquiotibiais se prendem à tíbia. A perna continua lá, mas para de obedecer. Para alcançar tão baixo, porém, a cabeça desce até a altura do joelho do outro, e é exatamente lá que um joelho costuma subir.",
+        "rules": [
+          {
+            "name": "Tendão Cortado",
+            "text": "contra a Presa com o Sinal de Acuada, se ela falhar em resistir, a perna atingida fica Manca, conforme o capítulo de Danos Especiais, em vez de só perder metade da Movimentação."
+          }
+        ],
+        "effect": "os dados da faca sobem um degrau e o golpe causa +1d2 de dano. A Movimentação do alvo cai pela metade até o fim do seu próximo turno (resistido por Destreza). Ao errar, o lutador fica Vulnerável até o início do seu próximo turno.",
+        "restrictions": null,
+        "range": "O da Arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado (2), Dado Maior ×1 (1), Aleijar (2), Tendão Cortado (única, 3), Desguarnecida (−2)",
+        "complexity": 6,
+        "trainingPoints": 6,
+        "spCost": "15",
+        "spCostBase": 15,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Aleijar",
+                "label": "Aleijar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Tendão Cortado",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Desguarnecida",
+                "label": "Desguarnecida",
+                "qty": 1,
+                "cost": -2,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Gancho de Esfola",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "Com a faca em pegada reversa, o fio fica voltado para o próprio lutador, e a lâmina vira um gancho. É o gesto de quem tira o couro de uma rena: a lâmina não entra, ela arrasta, e o que está preso nela vem junto. Varg usa o gancho para tirar a presa do lugar e colocá-la onde as outras técnicas da arte a esperam, presa no braço dele ou deitada na neve. O gesto nasce sempre igual, a faca passando por trás do corpo do outro, e termina em uma de duas alturas.",
+        "rules": [
+          {
+            "name": "Variação Alta – Gancho de Nuca",
+            "text": "a lâmina passa por trás do pescoço, o fio deitado contra a nuca, e o caçador puxa a cabeça do oponente para baixo e para dentro, até o ombro dele, onde a mão livre a prende."
+          },
+          {
+            "name": "Variação Baixa – Gancho de Jarrete",
+            "text": "a lâmina passa por trás da dobra do joelho e puxa para cima e para fora, tirando o apoio da perna enquanto o ombro do caçador empurra o peito do outro para trás."
+          }
+        ],
+        "effect": "o golpe causa +1d2 de dano, e o alvo é puxado 1 quadrado em direção ao lutador e cai Derrubado (resistido por Força e por Força ou Destreza).",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Alta: Golpe, Puxar (1), Prender (3), Dado Maior ×1 (1), Couro Solto (única, 1) = 6. Baixa: Golpe, Puxar (1), Derrubar (2), Dado Maior ×1 (1), Couro Solto (única, 1) = 5. Variações: maior + 1",
+        "complexity": 7,
+        "trainingPoints": 7,
+        "spCost": "13 / 12",
+        "spCostBase": 13,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": "Alta",
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Puxar",
+                "label": "Puxar",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Couro Solto",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          },
+          {
+            "name": "Baixa",
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Puxar",
+                "label": "Puxar",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Derrubar",
+                "label": "Derrubar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Couro Solto",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Faca no Rim",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "A mão livre prende o braço armado do oponente contra o corpo dele, o peito do caçador cola no ombro do outro, e a faca entra por trás, curta e repetida, abaixo das costelas flutuantes. O rim fica ali, protegido só por músculo, e a dor de um golpe nele corta o fôlego antes de cortar qualquer outra coisa.",
+        "rules": [
+          {
+            "name": "Abaixo das Costelas",
+            "text": "contra a Presa que já mostrava o Sinal de Acuada antes do golpe, o dano dos dados da faca também é causado no SP."
+          }
+        ],
+        "effect": "os dados da faca sobem um degrau, com +1 no acerto, e o alvo fica Agarrado (resistido por Força).",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Prender (3), Golpe Pesado (2), Precisão +1 (1), Abaixo das Costelas (única, 1)",
+        "complexity": 7,
+        "trainingPoints": 7,
+        "spCost": "14",
+        "spCostBase": 14,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Precisão",
+                "label": "Precisão +1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Abaixo das Costelas",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Sangria Femoral",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O caçador cai sobre um joelho e corta para cima, pela parte interna da coxa, onde a artéria femoral passa a dois dedos da pele. Na neve, o sangue desse corte sai quente o bastante para fumegar. A perna aquece, a pressão cai, e os golpes do outro perdem o peso antes de ele entender o porquê. Para chegar lá, o caçador oferece a cabeça.",
+        "rules": [
+          {
+            "name": "Sangue que Cede",
+            "text": "contra a Presa com o Sinal de Cansaço, os Efeitos da técnica se aplicam sem teste de resistência."
+          }
+        ],
+        "effect": "os dados da faca sobem dois degraus, e a técnica ignora a penalidade de Ataque Localizado contra a coxa. Se o alvo já tem uma Ferida aberta, abre +1 Ferida, e ele causa −2 de dano em todos os golpes até o fim do seu próximo turno (cada efeito resistido por Constituição). Ao errar, o lutador fica Vulnerável até o início do seu próximo turno.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Controle, Dado Maior ×2 (2), Prender (3), Escorpião (único, 3), Exige Posição (−1)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "spCost": "18",
+        "spCostBase": 18,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escorpião",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Corte de Passagem",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "O caçador não fica no caminho da galhada: sai dela no último instante, girando para o lado de fora, e deixa a faca parada onde o braço do outro vai passar. Quem corta é o próprio impulso do atacante. Quando ele percebe que errou, o caçador já está ao lado dele, e não à frente.",
+        "rules": [
+          {
+            "name": "Lâmina Parada",
+            "text": "se a Esquiva for bem-sucedida contra um ataque corpo a corpo, o atacante sofre o dano da faca, sem o mod. de atributo, e 1 Ferida."
+          }
+        ],
+        "effect": "usada como Esquiva, com +2. Se a Esquiva for bem-sucedida, o lutador se desloca 1 quadrado sem provocar Ataque de Oportunidade.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Reação (Esquiva), Reforço +2 (2), Reposicionar (2), Lâmina Parada (única, 2)",
+        "complexity": 6,
+        "trainingPoints": 6,
+        "spCost": "13",
+        "spCostBase": 13,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "REACTION",
+            "items": [
+              {
+                "module": "Reforço",
+                "label": "Reforço +2 em Esquiva",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Reposicionar",
+                "label": "Reposicionar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Lâmina Parada",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Esfola",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "O trabalho do caçador sobre o animal caído, levado para a luta. Dois cortes longos, um de ida e um de volta, abrindo o couro em vez de procurar fundo. Contra uma presa ainda inteira, o segundo corte é só um aviso. Contra uma presa sem fôlego para se mexer, os dois são trabalho completo.",
+        "rules": [
+          {
+            "name": "Esfolar",
+            "text": "contra a Presa com o Sinal de Cansaço, o segundo acerto causa o dano inteiro e também aplica os Efeitos da técnica."
+          }
+        ],
+        "effect": "só pode ser usada contra um alvo Derrubado, Agarrado ou Imobilizado. A técnica faz dois testes de acerto: os dados da faca sobem um degrau e o golpe causa +1d4 de dano; o segundo acerto causa metade do dano e não aplica Efeitos. Se o alvo já tem uma Ferida aberta, o primeiro acerto abre +1 Ferida (resistido por Constituição).",
+        "restrictions": null,
+        "range": "O da Arma",
+        "side": null,
+        "assembly": "Golpe, Sequência (3), Golpe Pesado (2), Dado Maior ×2 (2), Aprofundar Ferida (2), Esfolar (única, 3), Exige Posição (−1)",
+        "complexity": 13,
+        "trainingPoints": 13,
+        "spCost": "18",
+        "spCostBase": 18,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Sequência",
+                "label": "Sequência",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Aprofundar Ferida",
+                "label": "Aprofundar Ferida",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Esfolar",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Golpe na Nuca",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "É assim que os pastores de rena do norte matam o animal: uma faca curta, uma única entrada atrás da cabeça, no vão entre o crânio e a primeira vértebra, onde a medula passa sem osso por cima. O animal não sofre, não corre, não entende. Varg só usa esse golpe quando a caçada já terminou e o outro ainda não sabe.",
+        "rules": [
+          {
+            "name": "Fim da Caçada",
+            "text": "contra a Presa que mostra os três Sinais (Rastro, Cansaço e Acuada), um acerto é sempre um acerto crítico."
+          }
+        ],
+        "effect": "só pode ser usada contra um alvo Derrubado, Agarrado ou Imobilizado. Os dados da faca sobem dois degraus e o golpe causa +1d8 de dano, ignora a Redução de Dano do alvo e a penalidade de Ataque Localizado contra a nuca.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado ×2 (4), Dado Maior ×4 (4), Atravessar (2), Ponto Vital (2), Fim da Caçada (única, 3), Exige Posição (−1)",
+        "complexity": 14,
+        "trainingPoints": 14,
+        "spCost": "22",
+        "spCostBase": 22,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado ×2",
+                "qty": 2,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×4",
+                "qty": 4,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Ponto Vital",
+                "label": "Ponto Vital",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Fim da Caçada",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Duas Bocas",
+        "graduation": "BEGINNER",
+        "group": "Técnicas Secretas",
+        "description": "Um corte que desce em diagonal e, sem parar no fim do arco, gira o punho e sobe pelo mesmo caminho em sentido contrário. A primeira passagem abre a pele; a segunda encontra a ferida aberta e a alarga. Nas mãos de Varg, os dois cortes saem tão juntos que quem bloqueia o primeiro ainda está no lugar errado para o segundo.",
+        "rules": [
+          {
+            "name": "Boca Dupla",
+            "text": "contra a Presa com o Sinal de Rastro, o segundo acerto causa o dano inteiro."
+          }
+        ],
+        "effect": "a técnica faz dois testes de acerto: os dados da faca sobem um degrau; o segundo acerto causa metade do dano e não aplica Efeitos. O alvo que Defender não recebe a Mitigação Garantida.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Sequência (3), Golpe Pesado (2), Romper Guarda (2), Boca Dupla (única, 1)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "15",
+        "spCostBase": 15,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Sequência",
+                "label": "Sequência",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Romper Guarda (armada)",
+                "label": "Romper Guarda (armada)",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Boca Dupla",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Rastro que Não Fecha",
+        "graduation": "INTERMEDIATE",
+        "group": "Técnicas Secretas",
+        "description": "A faca entra e, antes de sair, o caçador gira o cabo um quarto de volta. É o que se faz para sangrar um animal grande: a ferida deixa de ser uma linha e vira um rasgo de bordas soltas, que nenhum pano apertado consegue fechar de uma vez. O oponente pressiona o corte e sente o sangue passar pelos dedos, quente demais para o frio que faz.",
+        "rules": [
+          {
+            "name": "Ferida Rasgada",
+            "text": "as Feridas abertas por esta técnica são Rasgadas. Estancar fecha as outras Feridas normalmente, mas cada Ferida Rasgada exige uma Ação Maior própria para ser fechada."
+          }
+        ],
+        "effect": "os dados da faca sobem dois degraus, o golpe causa +1d4 de dano, e o alvo que Defender não recebe a Mitigação Garantida.",
+        "restrictions": null,
+        "range": "O da Arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado ×2 (4), Dado Maior ×2 (2), Romper Guarda (2), Ferida Rasgada (única, 4)",
+        "complexity": 12,
+        "trainingPoints": 12,
+        "spCost": "19",
+        "spCostBase": 19,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado ×2",
+                "qty": 2,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Romper Guarda (armada)",
+                "label": "Romper Guarda (armada)",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ferida Rasgada",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "A Última Légua",
+        "graduation": "MASTER",
+        "group": "Técnicas Secretas",
+        "description": "Os caçadores do norte não vencem o alce no golpe: vencem na distância, correndo atrás dele pela neve funda até que ele afunde e não levante mais. O golpe que encerra essa corrida não precisa ser forte. Ele só cobra a conta de tudo o que veio antes: cada légua de neve, cada corte que sangrou no caminho, cada fôlego que o animal gastou fugindo. A Última Légua é esse golpe. Varg dispara em linha reta, sem esconder a intenção, e chega com o corpo todo atrás da faca, derrubando o que encontra. Num oponente inteiro, é uma investida pesada. Numa presa que já sangra e já não respira, é o fim da caçada inteira cobrado de uma vez: as feridas abertas despejam o que ainda tinham, e o ar que faltava não volta mais.",
+        "rules": [
+          {
+            "name": "Sangria Final",
+            "text": "contra a Presa com o Sinal de Rastro, o acerto faz o sangue correr de uma vez: a Presa perde imediatamente o dobro do HP que as suas Feridas abertas tirariam no início de um turno, contando a Ferida aberta pelo próprio golpe. As Feridas continuam abertas."
+          },
+          {
+            "name": "Légua Corrida",
+            "text": "contra a Presa com o Sinal de Cansaço, o dano total do golpe, depois de qualquer redução, também é causado no SP."
+          }
+        ],
+        "effect": "a técnica inclui um deslocamento de até uma Movimentação, sem gastar PA, e causa +2 de dano para cada 1,5 m percorrido em linha reta antes do impacto (até +6). Os dados da faca sobem dois degraus, e o alvo cai Derrubado (resistido por Força ou Destreza).",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Investida (2), Ímpeto (3), Golpe Pesado ×2 (4), Derrubar (2), Sangria Final (única, 3), Légua Corrida (única, 2)",
+        "complexity": 16,
+        "trainingPoints": 16,
+        "spCost": "23",
+        "spCostBase": 23,
+        "weaponClass": "Facas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Investida",
+                "label": "Investida",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Ímpeto",
+                "label": "Ímpeto",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado ×2",
+                "qty": 2,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Derrubar",
+                "label": "Derrubar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Sangria Final",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Légua Corrida",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      }
+    ],
+    "borrowed": []
+  },
+  {
+    "name": "Arte da Espada de Lâmina Cega",
+    "category": "LOST",
+    "rank": "Perdida",
+    "martialType": "Lâmina",
+    "attackSpecializations": [
+      "Saques",
+      "Cortes",
+      "Estocadas"
+    ],
+    "reactionSpecializations": [
+      "Contra-Ataque",
+      "Defesa"
+    ],
+    "requirement": null,
+    "description": "Antes de Fuya fechar as montanhas, os vales do leste eram dos Jan Wali. Era um povo de artesãos, astrônomos e engenheiros de mecanismos delicados, que aquecia as próprias casas com o calor que subia das profundezas da terra e acreditava, segundo as suas lendas, que cada pessoa carregava uma Chama Interior: a verdadeira força nascia da mente e do trabalho em conjunto, e não da imposição. Na fronteira do seu território, onde os vales desciam em direção às terras de Galadiel, as duas culturas se misturavam havia gerações. Os Jan Wali levavam para o outro lado o seu engenho, e traziam de volta a disciplina da espada que as escolas de Galadiel lapidavam havia séculos.\nFoi nesse encontro que nasceu a Arte da Espada de Lâmina Cega. Não nasceu nos quartéis nem nos dojos dos grandes mestres, mas nas casas de cuidado da fronteira, onde viviam os que não podiam lutar como os outros: cegos de nascença, mineiros que perderam a vista no brilho das fornalhas geotérmicas, velhos de olhos turvos, homens que voltaram das minas sem uma perna. Para os Jan Wali, um corpo debilitado não apagava a chama de ninguém, e os espadachins de Galadiel que cruzavam a fronteira perceberam o que os outros não viam: quem perde os olhos não perde a atenção, ela apenas muda de lugar. O cérebro de um cego empresta ao ouvido e ao tato a parte que antes servia à visão, e em poucos anos ele sabe o tamanho de uma sala pelo eco dos próprios passos, sabe onde está uma parede pelo estalo da língua, sabe que um homem vai atacar porque a respiração dele parou meio segundo antes. A arte uniu a fraqueza dos debilitados à precisão dos instintos que essa fraqueza os obrigou a afiar. De Galadiel veio o iai, o saque que corta no mesmo gesto em que deixa a bainha. Dos Jan Wali vieram o ouvido, a paciência e a Hamarema, a espada que só as suas forjas sabiam fazer. É uma lâmina de metal negro, retorcida sobre o próprio eixo como uma raiz, sem gume nenhum: passe o dedo por ela e nada acontece. As torções, porém, formam arestas em espiral que mordem a carne quando a lâmina é puxada em arco, no ângulo e na velocidade exatos, e o que ela abre não é um corte limpo, é um rasgo. Na mão de quem não conhece a arte, a Hamarema é uma barra de ferro torto; na mão de um mestre, corta. Para levá-la sem chamar atenção, os Jan Wali a guardavam em uma bainha de madeira escura, reta e grossa, que fechada parecia apenas o bastão de um cego. A mão livre que segurava esse bastão para tatear o caminho é a mesma que o puxa para trás no instante do saque, e por isso a arte inteira se luta com uma só mão na espada. O espadachim cego não procura o inimigo: espera que ele faça barulho, e todo inimigo faz.\nO nome diz duas verdades. A lâmina é cega, porque a Hamarema não tem gume, e quem a empunha também é, porque a arte foi feita para quem não tem olhos. Os alunos que enxergavam treinavam anos de olhos vendados, até que a venda deixasse de atrapalhar. Os maiores mestres iam além: furavam os próprios olhos no Voto, entregando de vez a visão para que nada mais disputasse a atenção do ouvido. Diziam que um homem com olhos sempre olha, mesmo vendado, e que só quem não tem para onde olhar escuta por inteiro.\nA arte morreu com os Jan Wali. Quando os Silverstrongs desceram das montanhas do norte e os vales foram anexados a Fuya, a Coroa absorveu a tecnologia que servia à guerra e queimou todo o resto. Para um regime que mede o valor de uma pessoa pela sua capacidade de combate, uma escola de cegos, mancos e velhos era a imagem exata daquilo que precisava ser apagado. Os debilitados foram os primeiros a desaparecer nos invernos, os sobreviventes foram marcados como Sangue-Ralo e levados aos Fossos, e as casas de cuidado da fronteira foram derrubadas pedra por pedra. Contam que alguns mestres cruzaram para Galadiel, e que outros se esconderam nas cavernas aquecidas onde os últimos Jan Wali ainda guardam o que restou da sua cultura. Nenhum deles, até onde se sabe, voltou a ensinar. O segredo da forja da Hamarema morreu junto com os ferreiros Jan Wali, e as poucas que restam são relíquias passadas de mão em mão, ou guardadas pela Coroa como curiosidade de um povo vencido.\nO que sobrou não foi escrito para olhos. São placas de metal gravadas em relevo e cordas de nós que se leem com os dedos, feitas pelos próprios mestres cegos para que a arte sobrevivesse a eles. Quem quiser aprender com elas precisa, antes de tudo, aprender a ler no escuro.",
+    "sections": [
+      {
+        "name": "Hamarema",
+        "text": "A espada clássica da arte, forjada apenas pelos ferreiros Jan Wali. O metal negro é torcido ainda quente, volta após volta, até que a lâmina vire uma espiral fechada, sem fio em lugar nenhum. Quem a segura sem conhecer a arte acerta com ela como se fosse uma barra de ferro. Quem conhece puxa a lâmina pelo arco certo, e as arestas da espiral rasgam a carne em vez de fatiá-la: uma ferida de bordas irregulares, que sangra mais e fecha pior que um corte limpo.\n\n| Arma | Classe | Dano | Tipo | Alcance | Propriedades |\n|---|---|---|---|---|---|\n| Hamarema | Espadas | 2d8 | Cortante | Médio | Gume Cego, Rasgo, Meia-Espada |\n- Gume Cego. Nas mãos de quem não possui a Arte da Espada de Lâmina Cega, o dano da Hamarema é Contundente, e ela não abre Feridas.\n- Rasgo. Nas mãos de um praticante da arte, um acerto crítico da Hamarema abre +1 Ferida, além das duas do crítico.\n- Meia-Espada. Como a lâmina não tem fio, o lutador pode soltar o cabo e segurar a Hamarema pela própria lâmina, sem se cortar, encurtando a arma para um golpe curto e rápido. Uma vez por turno, ele pode atacar com a Hamarema como Ação Menor ofensiva (2 PA), mas esse ataque não soma o Mod. de Força ao dano. Mudar a pegada faz parte do próprio ataque e não custa ação.\n\nSegurar uma espada pela lâmina não é invenção dos Jan Wali: os mestres de espada longa de outras terras já faziam isso para encurtar a arma no corpo a corpo, mas precisavam de luvas de malha ou de uma pegada perfeita para não abrir a palma. A Hamarema dispensa os dois. A mão desliza do cabo para a espiral negra sem medo, o braço dobra, e a ponta, agora a um palmo do punho, entra curta e rápida. O que se ganha em velocidade se perde em alavanca: com a mão no meio da lâmina, o golpe não tem o arco nem o peso do corpo atrás dele.\n\nA Hamarema é uma arma de uma mão, sem Empunhadura Variável. Não existe à venda: a forja morreu com os Jan Wali, e cada uma das que restam tem dono, história ou preço decidido pelo narrador."
+      },
+      {
+        "name": "Critério de Vitória",
+        "text": "Ippon no Escuro. O duelo de graduação é disputado com espadas de madeira, e o graduando luta de olhos vendados, ou cego. Vence quem acertar primeiro um golpe limpo com uma técnica da arte: um corte na cabeça, no punho ou no tronco, ou uma estocada na garganta, que cause dano. O golpe só vale se o graduando não for acertado pelo oponente na mesma troca; o golpe mútuo não conta ponto para nenhum dos dois, porque, com lâminas de verdade, os dois estariam mortos. O graduando que tirar a venda ou abrir os olhos perde o duelo. São proibidos os golpes desarmados, os agarrões, segurar a lâmina do oponente e os cortes abaixo da cintura.\n\nExemplo do Grão-Mestre: \"O rapaz anda em círculos há quase um minuto, os pés leves, sem atacar, esperando que o velho vendado se mexa primeiro. O velho não se mexe. Está ajoelhado, a espada de madeira ainda na bainha, a cabeça levemente inclinada, como quem tenta ouvir uma conversa na sala ao lado. O rapaz perde a paciência e entra de uma vez, um corte de cima, rápido e silencioso. Não tão silencioso: o fôlego que ele prendeu antes de entrar foi alto como um grito. A madeira do velho sai da bainha e para encostada na garganta dele antes que o corte desça. O velho não levantou a cabeça em nenhum momento\"."
+      },
+      {
+        "name": "Técnicas Emprestadas",
+        "text": "A Arte da Espada de Lâmina Cega é uma arte fechada. O seu currículo foi feito para quem luta sem olhos, e nenhum gesto de outra tradição foi pensado para isso."
+      }
+    ],
+    "passives": [
+      {
+        "name": "Escuta",
+        "group": "Passivas",
+        "description": "A arte inteira foi pensada para um corpo que escuta, e ela cresce na mesma medida em que o lutador escuta melhor. Toda técnica e toda base da Arte da Espada de Lâmina Cega funciona normalmente para qualquer praticante, e cada uma traz um efeito de Escuta, que se abre em dois graus:\n\n- Grau do Domínio: vale enquanto o Domínio Simples do lutador estiver ativo. Os efeitos que se referem a um alvo só valem contra alvos dentro do Domínio.\n- Grau do Voto: vale enquanto o Domínio Simples estiver ativo, para o lutador que fez o Voto de Privação: Ápice Auditivo da Hipersensibilidade, entregando a visão. Ele soma-se ao Grau do Domínio, exceto quando o texto diz \"em vez de\".\n\nO Ápice Visual não abre o Grau do Voto: quem sacrificou a audição não tem com que ouvir a arte. A Escuta entra na Complexidade das técnicas, mas não no seu Gasto de Uso: o preço de ouvir é pago pelo Domínio, e não pela lâmina."
+      },
+      {
+        "name": "Kikimimi (聞き耳) – Ouvido Atento",
+        "group": "Passivas",
+        "description": "Todo oponente faz barulho. O pé que muda o peso range no chão, a roupa raspa no braço que se arma, o fôlego para antes do golpe e volta depois dele. O espadachim cego não tenta adivinhar nada: ele acumula esses sons até que o oponente esteja desenhado inteiro dentro da sua cabeça, e cada ataque lançado contra ele é mais um traço do desenho.\n\nO lutador acumula Ecos contra cada oponente separadamente, até o máximo de 3 por oponente. Ele ganha 1 Eco contra um oponente a até 5 m quando esse oponente:\n\n- Ataca o lutador, acertando ou errando;\n- Se desloca a até 5 m do lutador (uma vez por turno dele).\n\nAntes de rolar um ataque ou uma reação contra um oponente, o lutador pode gastar 1 Eco contra ele, como Ação Livre, para receber +2 naquela rolagem, um Eco por rolagem. Os gastos pedidos por técnicas e bases da arte somam-se a este. Os Ecos contra um oponente zeram quando ele passa uma rodada inteira a mais de 5 m do lutador, e todos os Ecos zeram quando o lutador fica Desorientado ou Atordoado: o golpe que sacode o labirinto do ouvido apaga o mapa. Em um ambiente de ruído ensurdecedor, como uma cachoeira, uma multidão em pânico ou um incêndio, o lutador só ganha Ecos pelos ataques. Os Ecos se perdem no fim do combate.\nEscuta: - Domínio: o máximo de Ecos por oponente sobe para 4, e um ataque que erra o lutador concede +1 Eco adicional contra o atacante: o ar cortado no vazio é um som que ninguém esconde.\n- Voto: o máximo sobe para 5, e o lutador ganha 1 Eco contra cada oponente dentro do Domínio no início do turno dele. O coração, a respiração e o atrito do tecido não param, mesmo quando o oponente para."
+      },
+      {
+        "name": "Mekakushi Geiko (目隠し稽古) – Treino Vendado",
+        "group": "Passivas",
+        "description": "Quem chega à arte enxergando passa os primeiros anos de olhos vendados, até que a venda deixe de ser uma deficiência e passe a ser só um pano. Empunhando uma espada, o lutador Cego, Meio-Cego ou com Olho Irritado luta contra oponentes a até 5 m, contra quem tenha ao menos 1 Eco, como se a penalidade fosse menor: a Desvantagem Absoluta de Cego vira desvantagem comum, e Meio-Cego e Olho Irritado não impõem penalidade. O teste para escolher um alvo pelo som tem ND 12, em vez de 17.\nEscuta: - Domínio: dentro do Domínio, o lutador não sofre nenhuma penalidade de visão.\n- Voto: Fintar contra o lutador não tem efeito, e Ataques Localizados nos olhos dele não aplicam nada além do dano. A finta é um gesto feito para os olhos, e ele não os tem."
+      },
+      {
+        "name": "Saque (抜刀)",
+        "group": "Passivas",
+        "description": "O iai é a arte de sacar cortando. As técnicas marcadas como Saque só podem ser usadas com a espada embainhada e terminam com ela desembainhada. Fora da Tate-hiza no Kamae, reembainhar é uma Ação Menor. Com uma espada sem bainha, as técnicas de Saque não podem ser usadas."
+      }
+    ],
+    "bases": [
+      {
+        "name": "Tate-hiza no Kamae (立膝構え) – Postura do Joelho Erguido",
+        "graduation": "BEGINNER",
+        "description": "A postura em que os cegos da fronteira passavam a maior parte da vida: sentados sobre um calcanhar, o outro joelho erguido, a espada guardada no bastão-bainha e atravessada no quadril esquerdo e a mão direita pousada no cabo como quem descansa. Para quem olha, é um cego esperando a esmola. Para quem conhece a arte, é o iai inteiro antes de começar: a mão esquerda já segura a bainha para puxá-la para trás no instante do saque, o joelho erguido é a mola que levanta o corpo junto com a lâmina, e a cabeça inclinada não está pedindo nada, está apontando o ouvido para quem se aproxima. A espada volta para a bainha tão rápido quanto saiu, porque a vitória da arte começa e termina dentro dela.",
+        "rules": [
+          {
+            "name": "Mão no Cabo",
+            "text": "enquanto a espada estiver embainhada, o lutador recebe +2 na Iniciativa. O iai começa antes da luta: quem já está com a mão no cabo não precisa decidir sacar, só soltar."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: um Contra-Ataque com técnica de Saque que acerta um alvo dentro do Domínio concede +1 Eco contra ele.\n- Voto: um oponente que entra no alcance da espada do lutador, dentro do Domínio, provoca Ataque de Oportunidade, mesmo que o alcance dele seja igual ou maior. O passo que encurta a distância é o mais barulhento de todos."
+          }
+        ],
+        "effect": "+2 em Contra-Ataque. Uma vez por turno, sacar ou reembainhar a espada é uma Ação Livre. O lutador pode manter esta base em pé ou ajoelhado, e a sua Movimentação é reduzida em 1,5 m.",
+        "restrictions": null,
+        "function": "Postura",
+        "assembly": "Guarda +2 em Contra-Ataque (2), Prontidão (não afim, 2), Mão no Cabo (única, 1), Escuta (única, 2), Pesada −1,5 m (−1)",
+        "complexity": 6,
+        "trainingPoints": 6,
+        "items": [
+          {
+            "module": "Guarda",
+            "label": "Guarda +2 em Contra-Ataque",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Prontidão",
+            "label": "Prontidão",
+            "qty": 1,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": true,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Mão no Cabo",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Escuta",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Pesada",
+            "label": "Pesada −1,5 m",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Suriashi (摺り足) – Passo Arrastado",
+        "graduation": "BEGINNER",
+        "description": "O cego não levanta os pés: arrasta-os. A sola nunca perde o contato com o chão, e cada degrau, cada pedra solta, cada tábua que range chega ao corpo antes de virar tropeço. A arte fez desse hábito um método. O passo arrastado é curto e silencioso, o quadril não sobe nem desce, e o tronco desliza como se estivesse sobre trilhos, sem aquele balanço que anuncia a direção do movimento. Quem tenta acertar o espadachim no meio do passo descobre que ele já sabia onde o pé ia pousar, e onde o pé do outro estava.",
+        "rules": [
+          {
+            "name": "Chão que Fala",
+            "text": "o deslocamento do lutador não provoca Ataque de Oportunidade de oponentes contra quem ele tenha ao menos 1 Eco."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: uma vez por turno, o lutador pode se deslocar até 1,5 m sem desativar o Domínio Simples.\n- Voto: a Movimentação do lutador aumenta em 1,5 m enquanto o Domínio estiver ativo."
+          }
+        ],
+        "effect": "+1 em Esquiva e +2 para resistir a Derrubar e Quebrar Base: o pé que nunca sai do chão também nunca é pego no ar.",
+        "restrictions": "enquanto nela, o lutador só usa técnicas do tipo Lâmina.",
+        "function": "Postura",
+        "assembly": "Guarda +1 em Esquiva (1), Enraizado +2 (não afim, 2), Chão que Fala (única, 2), Escuta (única, 3), Exclusiva de Tipo: Lâmina (−2)",
+        "complexity": 6,
+        "trainingPoints": 6,
+        "items": [
+          {
+            "module": "Guarda",
+            "label": "Guarda +1 em Esquiva",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Enraizado",
+            "label": "Enraizado +2",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": true,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Chão que Fala",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Escuta",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exclusiva de Tipo",
+            "label": "Exclusiva de Tipo: Lâmina",
+            "qty": 1,
+            "cost": -2,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Tanden Kokyū (丹田呼吸) – Respiração do Ventre",
+        "graduation": "BEGINNER",
+        "description": "O primeiro inimigo do ouvido é o próprio corpo. Um coração acelerado bate dentro da cabeça, o sangue chia nos tímpanos, o fôlego curto encobre o passo do adversário. Os mestres ensinavam a respirar pelo baixo-ventre, abaixo do umbigo: o ar entra devagar pelo nariz, o diafragma desce, o abdômen se expande e o peito quase não se mexe. A frequência cardíaca cai, o tremor das mãos some, e o silêncio que o espadachim cria dentro de si é o que deixa o barulho dos outros aparecer. O preço é a rigidez do tronco, que não foge com a mesma facilidade.",
+        "rules": [
+          {
+            "name": "Ouvido Quieto",
+            "text": "o máximo de Ecos do lutador contra cada oponente aumenta em 1."
+          },
+          {
+            "name": "Silêncio Interior",
+            "text": "quando o lutador usa a ação Respirar, também ganha 1 Eco contra cada oponente a até 5 m. O fôlego que se acalma é o momento em que o barulho dos outros aparece."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: manter o Domínio Simples custa 1 SP por turno, em vez de 3.\n- Voto: ativar o Domínio Simples é uma Ação Menor, não exige ficar parado e não causa Desgaste Mental."
+          }
+        ],
+        "effect": "+2 nos Testes de Vontade. O lutador sofre −1 em Esquiva.",
+        "restrictions": null,
+        "function": "Respiração",
+        "assembly": "Calma +2 (1), Ouvido Quieto (única, 2), Silêncio Interior (única, 1), Escuta (única, 3), Penalidade −1 em Esquiva (−1)",
+        "complexity": 6,
+        "trainingPoints": 6,
+        "items": [
+          {
+            "module": "Calma",
+            "label": "Calma +2",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Ouvido Quieto",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Silêncio Interior",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Escuta",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Penalidade",
+            "label": "Penalidade −1 em Esquiva",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Mugamae (無構え) – Postura Sem Guarda",
+        "graduation": "INTERMEDIATE",
+        "description": "O graduado deixa de se proteger. Em pé, os braços soltos ao longo do corpo, a espada embainhada e a cabeça baixa, ele oferece ao oponente o que todo espadachim procura: uma abertura. É um convite, o sasoi das escolas de espada, e é mentira. O corpo relaxado não tem tensão para trair, e cada golpe que o oponente aceita lançar é mais um som para o cego ouvir. Quem entra pela abertura descobre que ela tinha o tamanho exato da lâmina que saiu da bainha para fechá-la.",
+        "rules": [
+          {
+            "name": "Sasoi",
+            "text": "como Ação Menor, o lutador abre a guarda para um oponente a até 5 m. Até o início do próximo turno do lutador, esse oponente recebe +2 no acerto contra ele, mas cada ataque dele contra o lutador concede +2 Eco adicional, e o primeiro Contra-Ataque do lutador contra ele tem vantagem."
+          },
+          {
+            "name": "Corpo Vazio",
+            "text": "um oponente sob o Sasoi não recebe vantagem de Fintar nem de Analisar contra o lutador. Não há guarda para enganar nem postura para ler: o corpo solto não promete nada."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o Sasoi vale contra todos os oponentes dentro do Domínio ao mesmo tempo.\n- Voto: um oponente que erra um ataque contra o lutador enquanto está sob o Sasoi fica Vulnerável até o fim do seu próximo turno, sem teste."
+          }
+        ],
+        "effect": "+2 em Contra-Ataque e +1 no acerto de técnicas e ataques de Lâmina. O lutador sofre −2 em Defender.",
+        "restrictions": null,
+        "function": "Postura",
+        "assembly": "Sasoi (única, 4), Corpo Vazio (única, 1), Guarda +2 em Contra-Ataque (2), Escuta (única, 3), Penalidade −2 em Defender (−2)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "items": [
+          {
+            "module": null,
+            "label": "Sasoi",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Corpo Vazio",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Guarda",
+            "label": "Guarda +2 em Contra-Ataque",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Escuta",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Penalidade",
+            "label": "Penalidade −2 em Defender",
+            "qty": 2,
+            "cost": -2,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Kyōmei no Kurai (共鳴の位) – Posição da Ressonância",
+        "graduation": "MASTER",
+        "description": "Por toda a vida, o espadachim cego plantou pouco os pés, porque precisava estar pronto para seguir o som. O mestre finalmente se enraíza, porque já não precisa procurar nada: a sala inteira chega até ele. Ele não escuta um oponente de cada vez, escuta o lugar, e cada passo, cada fôlego e cada lâmina que corta o ar entram no mesmo mapa. Cercado por cinco homens, ele não luta contra cinco; luta contra um único ruído com cinco origens, e sabe sempre qual delas vai falar primeiro.",
+        "rules": [
+          {
+            "name": "Ressonância",
+            "text": "enquanto nesta base, os Ecos do lutador não são contados por oponente: ele tem um único conjunto de Ecos, que ganha de qualquer oponente a até 5 m e gasta contra qualquer um deles, com máximo igual ao seu máximo por oponente +2. Ao entrar na base, os Ecos que ele tinha contra cada oponente se somam, até esse máximo; ao sair, todos se perdem. O conjunto zera quando nenhum oponente estiver a até 5 m por uma rodada inteira."
+          },
+          {
+            "name": "Desvio do Som",
+            "text": "após uma Esquiva bem-sucedida contra um ataque corpo a corpo, o lutador pode gastar 2 Ecos para que o golpe siga em frente e atinja outro oponente a até 1,5 m do lutador e no alcance do atacante. O novo alvo reage ao mesmo resultado de acerto, como um intermediário. O mestre não sai da frente do golpe: ele sai da frente e deixa outra pessoa no lugar."
+          },
+          {
+            "name": "Resposta em Coro",
+            "text": "quando um Contra-Ataque do lutador acerta, ele pode gastar 2 Ecos para que outro oponente no alcance da espada, que tenha atacado o lutador desde o fim do último turno dele, sofra metade do dano do golpe, sem os Efeitos. A lâmina que sai para responder a um passa pelo caminho do outro."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o máximo do conjunto de Ecos aumenta em 1, e o lutador ganha a ação Mapa Fechado: como Ação Menor, gasta 3 Ecos; até o início do seu próximo turno, todo oponente dentro do Domínio que se deslocar provoca Ataque de Oportunidade do lutador, um por oponente, mesmo que o deslocamento normalmente não o provocasse. O mestre parado é o único que pode se mexer na sala.\n- Voto: o Desvio do Som e a Resposta em Coro custam 1 Eco, e, uma vez por rodada, quando um oponente dentro do Domínio ataca outro alvo, o lutador pode fazer um Ataque de Oportunidade contra ele."
+          }
+        ],
+        "effect": "+2 de dano em técnicas e ataques de Lâmina e +2 para resistir a Empurrar, Derrubar e Quebrar Base.",
+        "restrictions": "enquanto nela, o lutador só usa técnicas da Arte da Espada de Lâmina Cega. A Movimentação do lutador é reduzida em 1,5 m, e, se ele se afastar voluntariamente de um oponente, a base se desfaz e ele não pode voltar a ela até o fim do seu próximo turno.",
+        "function": "Transferência de Peso",
+        "assembly": "Ressonância (única, 4), Desvio do Som (única, 2), Resposta em Coro (única, 2), Força do Golpe +2 em Lâmina (2), Enraizado +2 (1), Escuta (única, 4), Exclusiva de Arte (−3), Sem Recuo (−1), Pesada −1,5 m (−1)",
+        "complexity": 10,
+        "trainingPoints": 10,
+        "items": [
+          {
+            "module": null,
+            "label": "Ressonância",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Desvio do Som",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Resposta em Coro",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Força do Golpe",
+            "label": "Força do Golpe +2 em Lâmina",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Enraizado",
+            "label": "Enraizado +2",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Escuta",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exclusiva de Arte",
+            "label": "Exclusiva de Arte",
+            "qty": 1,
+            "cost": -3,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Sem Recuo",
+            "label": "Sem Recuo",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Pesada",
+            "label": "Pesada −1,5 m",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      }
+    ],
+    "techniques": [
+      {
+        "name": "Nukitsuke (抜き付け) – Saque Cortante (Saque)",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "O primeiro gesto do iai e o mais estudado de todos. A mão esquerda puxa a bainha para trás enquanto a direita empurra o cabo para a frente, e a lâmina sai já cortando, na horizontal, na altura da têmpora e dos olhos do oponente. Não há um instante de espada parada no ar: o saque e o corte são o mesmo movimento. O espadachim cego não dispara o Nukitsuke cedo. Ele espera, de mão no cabo, enquanto cada passo e cada fôlego do oponente se somam ao desenho que carrega na cabeça, e quanto mais nítido o desenho, mais fundo a lâmina entra, porque não sobra um centímetro de dúvida sobre onde a cabeça está. Os mestres da fronteira tinham um gosto amargo por esse corte: ele vai aos olhos, e o cego devolve ao oponente a escuridão em que vive.",
+        "rules": [
+          {
+            "name": "Peso do Silêncio",
+            "text": "o golpe causa +2 de dano para cada Eco que o lutador tem contra o alvo no momento do acerto. Os Ecos não são gastos. Usado como Contra-Ataque, o Eco que o próprio ataque do oponente concede já conta."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: antes de rolar o acerto, o lutador pode gastar 1 Eco contra o alvo para que o corte seja um Ataque Localizado nos olhos, sem a penalidade da região: se acertar, o alvo fica Meio-Cego por 1 rodada. O Eco gasto deixa de somar ao Peso do Silêncio.\n- Voto: o Peso do Silêncio soma +3 por Eco, em vez de +2, e, com os Ecos contra o alvo no máximo, a Margem de Crítico da técnica aumenta em 1."
+          }
+        ],
+        "effect": "pode ser usado como Contra-Ataque. Os dados da espada sobem um degrau, e o golpe causa +1d2 + mod. de Força de dano. Deve ser usado como saque.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Contragolpe (3), Golpe Pesado (2), Dado Maior ×1 (1), Peso do Silêncio (única, 2), Escuta (única, 3), Exige Posição: espada embainhada (−1)",
+        "complexity": 10,
+        "trainingPoints": 10,
+        "spCost": "15",
+        "spCostBase": 15,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Contragolpe",
+                "label": "Contragolpe",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Peso do Silêncio",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição: espada embainhada",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Kirioroshi (切り下ろし) – Corte Descendente",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "O corte que fecha o saque. Depois do Nukitsuke, a espada sobe acima da cabeça em um arco curto, enquanto a mão livre recolhe a bainha junto ao quadril, e a lâmina desce na vertical, do alto da cabeça até o esterno, com o peso do corpo inteiro caindo junto com os joelhos. Ninguém bloqueia esse corte com o braço: quem tenta segurá-lo com a própria espada sente a lâmina atravessar a guarda.",
+        "rules": [
+          {
+            "name": "Escuta",
+            "text": "- Domínio: gastando 1 Eco contra o alvo, um acerto abre 1 Ferida adicional.\n- Voto: a Margem de Crítico da técnica aumenta em 1."
+          }
+        ],
+        "effect": "os dados da espada sobem um degrau, e o alvo que Defender não recebe a Mitigação Garantida. Só pode ser usada depois de uma técnica de Saque da arte, no mesmo turno ou desde o fim do último turno do lutador.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado (2), Romper Guarda (2), Técnica Rápida (3), Escuta (única, 2), Gatilho: após um Saque (−1)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "14",
+        "spCostBase": 14,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Romper Guarda (armada)",
+                "label": "Romper Guarda (armada)",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Técnica Rápida",
+                "label": "Técnica Rápida",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Gatilho",
+                "label": "Gatilho: após um Saque",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Tsuki (突き) – Estocada",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "A ponta vai em linha reta, sem arco e sem aviso, levada pelo quadril e não pelo braço. É o golpe mais curto em tempo e o mais longo em alcance, e a ponta de uma espada passa por onde o fio escorrega: entre as placas de uma armadura, por dentro do couro, na cavidade da garganta. Para o cego, a estocada tem outra virtude: ela vai aonde o passo do oponente vai terminar, e não aonde ele está.",
+        "rules": [
+          {
+            "name": "Escuta",
+            "text": "- Domínio: gastando 1 Eco contra o alvo, a técnica ignora a penalidade do Ataque Localizado na garganta.\n- Voto: contra um alvo que se deslocou neste turno, o golpe causa +1d6 de dano."
+          }
+        ],
+        "effect": "causa o dano da espada + mod. de Força e ignora a Redução de Dano do alvo.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Atravessar (2), Escuta (única, 2)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "spCost": "9",
+        "spCostBase": 9,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Uke Nagashi (受け流し) – Aparar Deslizante",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "O cego não bloqueia de frente, porque não sabe o peso do golpe que vem. Ele inclina a lâmina, a ponta para baixo e o cabo acima da cabeça, e deixa o corte inimigo deslizar pelo dorso da espada como água em um telhado. Mas é nesse instante que ele aprende tudo: o aço do oponente raspa no seu, e a vibração desce pela lâmina até os ossos da mão. Pelo tremor, ele sabe o peso do braço que golpeou, o ângulo do pulso, onde estava o pé de apoio. Um cego lê com os dedos, e a espada é o dedo mais longo que ele tem. Quando o golpe termina de escorrer, o atacante, que esperava encontrar resistência, chega meio passo além de onde queria, com o peso inteiro na perna errada.",
+        "rules": [
+          {
+            "name": "Ouvir o Peso",
+            "text": "quando o lutador Defende com sucesso usando esta técnica, ganha Ecos contra o atacante conforme a redução alcançada: +1 com 50%, +2 com 75% e +3 com 100%."
+          },
+          {
+            "name": "Água que Desce",
+            "text": "depois de Defender com sucesso, o lutador pode gastar 2 Ecos contra o atacante: a força do próprio golpe o leva adiante, e ele perde a base em que está, sem teste."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o lutador pode usar a técnica para Defender um aliado que esteja dentro do Domínio e no alcance da sua espada, e não só um aliado adjacente. O Ouvir o Peso funciona normalmente contra o atacante.\n- Voto: a Água que Desce custa 1 Eco, e, após uma Defesa bem-sucedida, o lutador sacode a lâmina e a reembainha como Ação Livre, pronto para o próximo Saque."
+          }
+        ],
+        "effect": "usada ao Defender com a espada: a redução de dano sobe um grau na escala, e um atacante desarmado sofre metade do dano da espada.",
+        "restrictions": null,
+        "range": null,
+        "side": null,
+        "assembly": "Reação, Aparar (2), Ouvir o Peso (única, 2), Água que Desce (única, 2), Escuta (única, 3)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "spCost": "13",
+        "spCostBase": 13,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "REACTION",
+            "items": [
+              {
+                "module": "Aparar",
+                "label": "Aparar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ouvir o Peso",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Água que Desce",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Kesagiri (袈裟斬り) – Corte do Manto",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O corte diagonal que desce do ombro ao quadril oposto, seguindo a linha da faixa que os monges usam sobre o manto. É o corte que mais mata na história das espadas, porque passa pela clavícula, pelas costelas e pelo ventre em um único arco, e cada um desses lugares sangra de um jeito. O graduado o lança com o corpo todo atrás da lâmina, e não há como recolhê-lo no meio do caminho.",
+        "rules": [
+          {
+            "name": "Escuta",
+            "text": "- Domínio: Sangue que Fala. Um corpo que sangra não consegue ficar em silêncio: o fôlego encurta, o sangue pinga, o tecido molhado gruda e solta a cada passo. Ao acertar, o lutador ganha +1 Eco contra o alvo para cada Ferida aberta nele depois do golpe, até +2.\n- Voto: Trajeto do Manto. Antes de rolar o acerto, o lutador pode gastar 2 Ecos contra o alvo para escolher onde o corte termina. Se acertar, o efeito escolhido se aplica sem teste, até o fim do próximo turno do alvo:\n  - Clavícula: a lâmina abre o ombro, e o braço perde a alavanca: o alvo causa −2 de dano em todos os golpes.\n  - Costelas: o corte atravessa a parede do tórax, e cada respiração dói: o alvo perde 1/4 do SP atual.\n  - Quadril: a lâmina sai pela virilha, e a perna não sustenta o peso: a Movimentação do alvo cai pela metade."
+          }
+        ],
+        "effect": "os dados da espada sobem um degrau, e o golpe causa +1d4 de dano. O alvo que Defender não recebe a Mitigação Garantida. Se o alvo já tem ao menos uma Ferida aberta, um acerto abre +1 Ferida (resistido por Constituição). Ao errar, o lutador fica Vulnerável até o início do seu próximo turno.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado (2), Dado Maior ×2 (2), Aprofundar Ferida (2), Romper Guarda (2), Escuta (única, 4), Desguarnecida (−2)",
+        "complexity": 10,
+        "trainingPoints": 10,
+        "spCost": "15",
+        "spCostBase": 15,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Aprofundar Ferida",
+                "label": "Aprofundar Ferida",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Romper Guarda (armada)",
+                "label": "Romper Guarda (armada)",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Desguarnecida",
+                "label": "Desguarnecida",
+                "qty": 1,
+                "cost": -2,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Kiri-otoshi (切り落とし) – Corte que Cai",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O segredo das escolas de uma só espada: não se defende um corte, corta-se por cima dele. Quando o golpe inimigo desce, o espadachim corta na mesma linha central, um instante depois e um palmo acima, e a sua lâmina cai sobre a do oponente, empurra-a para fora do centro e segue sozinha até o alvo. Os dois cortes partem juntos; só um chega. O cego não vê a linha central, mas ouve exatamente por onde ela passa, porque é por ali que o ar assobia.",
+        "rules": [
+          {
+            "name": "Linha Central",
+            "text": "usada como Contra-Ataque Direto, se o resultado do lutador for maior que o do ataque, ele acerta e não recebe o dano do ataque inimigo, como se tivesse vencido por 50%."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: um acerto concede +1 Eco contra o atacante.\n- Voto: a técnica pode ser usada como Contra-Ataque contra um ataque dirigido a um aliado dentro do Domínio e no alcance da espada do lutador. Usada assim, a Linha Central protege o aliado, e não o lutador."
+          }
+        ],
+        "effect": "os dados da espada sobem um degrau, e a arma do alvo cai a 1d3 quadrados de distância (resistido por Força ou Destreza). Só pode ser usada como Contra-Ataque Direto.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Contragolpe (3), Golpe Pesado (2), Desarmar (2), Linha Central (única, 4), Escuta (única, 3), Gatilho: só como Contra-Ataque Direto (−1)",
+        "complexity": 13,
+        "trainingPoints": 13,
+        "spCost": "18",
+        "spCostBase": 18,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Contragolpe",
+                "label": "Contragolpe",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Desarmar",
+                "label": "Desarmar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Linha Central",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Gatilho",
+                "label": "Gatilho: só como Contra-Ataque Direto",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Oikaze (追風) – Vento que Passa (Saque)",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O saque em corrida, feito para atravessar uma fila de homens em vez de enfrentá-los um a um. O espadachim avança em passos curtos e rasantes, a mão já no cabo, e a lâmina sai da bainha no primeiro passo e só volta a ela no último. Ele não para em ninguém: corta quem está à direita, quem está à esquerda e quem está no caminho, sempre no instante em que passa, quando o oponente ainda está virando o corpo para onde ele estava. O cego atravessa pelo som: cada homem na linha é um ruído diferente, e a lâmina visita um de cada vez.",
+        "rules": [
+          {
+            "name": "Vento que Passa",
+            "text": "o lutador se desloca em linha reta por até uma Movimentação, e todo oponente que fique no alcance da espada em algum ponto do trajeto é um alvo da técnica. O lutador rola um teste de acerto separado para cada alvo, e cada um reage ao seu. O deslocamento não provoca Ataque de Oportunidade dos alvos da técnica. O Gasto de Uso cobre o primeiro alvo, e cada alvo adicional custa +4 SP, pagos antes das rolagens: o lutador escolhe quantos alvos da linha corta, e os que não pagar ele apenas atravessa, sem a proteção contra o Ataque de Oportunidade."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o deslocamento da técnica não desativa o Domínio Simples.\n- Voto: cada alvo atingido concede +1 Eco contra ele."
+          }
+        ],
+        "effect": "causa o dano da espada + mod. de Força +1d4 em cada alvo atingido. Só pode ser usado como Saque.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Investida (2), Dado Maior ×2 (2), Vento que Passa (única, 4), Escuta (única, 3), Exige Posição: espada embainhada (−1)",
+        "complexity": 10,
+        "trainingPoints": 10,
+        "spCost": "15, +4 SP por alvo adicional",
+        "spCostBase": 15,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Investida",
+                "label": "Investida",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Vento que Passa",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição: espada embainhada",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Shihō-giri (四方切り) – Corte das Quatro Direções (Saque)",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "A forma ensinada para quando o espadachim está cercado. O saque corta o homem da frente, o giro sobre o calcanhar leva a lâmina ao das costas, e a espada segue girando, sem parar e sem voltar à bainha, até que os quatro pontos cardeais tenham sido visitados. O mestre cego não precisa olhar para cada um: ele já sabe onde estão, porque nenhum dos quatro conseguiu ficar em silêncio enquanto o cercava.",
+        "rules": [
+          {
+            "name": "Escuta",
+            "text": "- Domínio: Roda Fechada. Se ao menos um oponente a até 5 m estiver com os Ecos no máximo e todos os outros oponentes a até 5 m tiverem ao menos 1 Eco, o lutador fecha o círculo: antes do teste de acerto, ele recebe um deslocamento de 1,5 m para cada oponente a até 5 m, sem gastar PA e sem provocar Ataque de Oportunidade, e a técnica atinge todos os oponentes a até 5 m, e não só os do alcance da espada. O lutador termina o giro em qualquer ponto do trajeto. O mestre não espera que o cerco chegue à lâmina: quando já ouviu cada um dos que o cercam, é a lâmina que vai até eles.\n- Voto: a Roda Fechada dispara bastando que todos os oponentes a até 5 m tenham ao menos 1 Eco, sem que nenhum precise estar no máximo, e o giro termina com a espada de volta na bainha, como Ação Livre, pronta para o próximo Saque."
+          }
+        ],
+        "effect": "um único teste de acerto atinge todos os oponentes no alcance, cada um com a sua reação. Os dados da espada sobem um degrau, e o golpe causa +1d6 de dano. Custa 4 PA. Só pode ser usada como Saque.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Círculo (4), Golpe Pesado (2), Dado Maior ×3 (3), Escuta (única, 4), Exige Posição: espada embainhada (−1), Lenta (−2)",
+        "complexity": 10,
+        "trainingPoints": 10,
+        "spCost": "16",
+        "spCostBase": 16,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Círculo",
+                "label": "Círculo",
+                "qty": 1,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×3",
+                "qty": 3,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição: espada embainhada",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Lenta",
+                "label": "Lenta",
+                "qty": 1,
+                "cost": -2,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Sen-sen no Sen (先々の先) – Antes do Antes",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "As escolas de espada falam de três tempos. O primeiro é responder ao golpe depois que ele vem. O segundo é atacar junto com ele. O terceiro, que só os mestres alcançam, é cortar o oponente no instante em que ele decide atacar, antes que o corpo dele tenha começado o movimento. Quem enxerga vê esse instante como um piscar de olhos. O mestre cego o ouve como um silêncio: o fôlego que para, o pé que firma, a mão que aperta o cabo, e a sua lâmina já está saindo.",
+        "rules": [
+          {
+            "name": "Antes do Antes",
+            "text": "usada como Contra-Ataque, gastando 2 Ecos contra o atacante, a técnica é resolvida antes do ataque inimigo. Se acertar, causa o dano e anula a Ação Maior do atacante. Se errar, o ataque segue normalmente, e o lutador não tem outra reação contra ele."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o Antes do Antes custa 1 Eco, em vez de 2.\n- Voto: se a técnica anular a Ação Maior do atacante, o lutador recupera metade do SP gasto nela."
+          }
+        ],
+        "effect": "só pode ser usada como Contra-Ataque, por meio do Antes do Antes, a partir da 3ª rodada do combate, quando o mestre já ouviu o tempo do oponente. Os dados da espada sobem um degrau, e o golpe causa +1d8 de dano.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Contragolpe (3), Interromper (3), Antes do Antes (única, 3), Golpe Pesado (2), Dado Maior ×4 (4), Escuta (única, 1), Tardia: 2 rodadas (−1)",
+        "complexity": 15,
+        "trainingPoints": 15,
+        "spCost": "22",
+        "spCostBase": 22,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Contragolpe",
+                "label": "Contragolpe",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Interromper",
+                "label": "Interromper",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Antes do Antes",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×4",
+                "qty": 4,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 1,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Tardia",
+                "label": "Tardia: 2 rodadas",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Kurayami no Ichi-no-Tachi (暗闇の一の太刀) – O Primeiro Corte da Escuridão (Saque)",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "As velhas escolas de Galadiel guardavam a lenda de um corte que dispensava o segundo, e os mestres cegos da fronteira acreditavam tê-lo encontrado. O mestre espera. Deixa o oponente atacar, recuar, girar, respirar, e não responde a nada, até que não exista mais nenhum som dele que não conheça. Então saca uma única vez, e o corte não procura o oponente: vai ao lugar exato onde ele estará. Quem recebe esse golpe conta sempre a mesma coisa, quando sobrevive: que por um instante a sala ficou escura, e que não havia para onde ir. Não é a lâmina que escurece o mundo. É o oponente que descobre, tarde demais, que tudo o que fazia era ouvido, e que lutar contra o mestre cego é lutar dentro da escuridão dele. Depois do corte, o mestre fica parado, a espada fora da bainha e o corpo aberto, surdo para tudo o que não era aquele homem, porque não há mais nada a fazer.",
+        "rules": [
+          {
+            "name": "Escuridão Compartilhada",
+            "text": "antes de rolar o acerto, o lutador gasta todos os seus Ecos contra o alvo (mínimo 1). Quanto mais ele ouviu, menos o alvo consegue responder:\n\n- 1 ou mais Ecos: o alvo não pode reagir com Contra-Ataque. O tempo dele já foi ouvido, e não há instante livre para entrar.\n- 3 ou mais Ecos: o alvo reage com desvantagem.\n- Ecos no máximo: o alvo reage como se estivesse Cego, com Desvantagem Absoluta, e um acerto causa Dano Crítico."
+          },
+          {
+            "name": "Surdo para o Resto",
+            "text": "depois do golpe, acertando ou errando, o lutador perde todos os Ecos contra todos os outros oponentes. Toda a atenção foi para um só homem."
+          },
+          {
+            "name": "Escuta",
+            "text": "- Domínio: o Surdo para o Resto não zera os Ecos contra os oponentes dentro do Domínio: o lutador perde metade deles, arredondada para cima. Ele não precisou parar de ouvir a sala para ouvir o homem.\n- Voto: a técnica pode ser usada como Contra-Ataque, sacando no instante em que o alvo ataca. Usada assim, o Eco que o próprio ataque do alvo concede já conta para a Escuridão Compartilhada, e o lutador não fica Vulnerável depois do golpe: quem corta antes de ser cortado não deixa abertura."
+          }
+        ],
+        "effect": "os dados da espada sobem um degrau, e o golpe causa +1d8 + mod. de Força de dano. O alvo que Defender não recebe a Mitigação Garantida, e o golpe ignora a sua Redução de Dano. Acertando ou errando, o lutador fica Vulnerável até o início do seu próximo turno.",
+        "restrictions": null,
+        "range": "O da arma",
+        "side": null,
+        "assembly": "Golpe, Golpe Pesado (2), Dado Maior ×4 (4), Romper Guarda (2), Atravessar (2), Escuridão Compartilhada (única, 7), Escuta (única, 5), Exige Posição: espada embainhada (−1), Exposta (−3)",
+        "complexity": 18,
+        "trainingPoints": 18,
+        "spCost": "24",
+        "spCostBase": 24,
+        "weaponClass": "Espadas",
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Golpe Pesado",
+                "label": "Golpe Pesado",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×4",
+                "qty": 4,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Romper Guarda (armada)",
+                "label": "Romper Guarda (armada)",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuridão Compartilhada",
+                "qty": 1,
+                "cost": 7,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Escuta",
+                "qty": 1,
+                "cost": 5,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição: espada embainhada",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exposta",
+                "label": "Exposta",
+                "qty": 1,
+                "cost": -3,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      }
+    ],
+    "borrowed": []
   }
 ]

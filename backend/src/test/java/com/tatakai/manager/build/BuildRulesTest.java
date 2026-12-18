@@ -122,4 +122,14 @@ class BuildRulesTest {
         assertThat(out).containsEntry("STR", 3).containsEntry("HP", 10).containsEntry("KP", 1).hasSize(3);
         assertThat(BuildRules.limiterAdjustments(null)).isEmpty();
     }
+
+    @Test
+    @DisplayName("resourcePercent reduz o máximo do recurso depois dos valores fixos")
+    void resourcePercentReduzMaximo() {
+        BuildGains g = BuildGains.builder().resourcePercent(Map.of("SP", -50)).build();
+        var base = BuildRules.resources(20, List.of());
+        var out = BuildRules.resources(20, List.of(g));
+        assertThat(out.spMax()).isEqualTo(base.spMax() / 2);
+        assertThat(out.hpMax()).isEqualTo(base.hpMax());
+    }
 }

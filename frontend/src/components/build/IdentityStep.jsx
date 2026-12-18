@@ -37,6 +37,7 @@ export default function IdentityStep({ build, canAct, busy, act, confirm }) {
         </label>
         <label className="label">Peso (kg, opcional)
           <input className="field mt-1 w-full" type="number" step="0.1" min="0" value={f.weightKg} onChange={set('weightKg')} />
+          <span className="hint">Vazio: calculado no envio da ficha por (altura − 0,20) × (peso base + CON/4), dentro dos limites do tipo corporal.</span>
         </label>
       </fieldset>
       {f.dominance === 'LEFT' && <p className="caption">Canhoto reserva 3 dos 6 pontos livres.</p>}

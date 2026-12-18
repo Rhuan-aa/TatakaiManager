@@ -62,6 +62,7 @@ public class BookingService {
     private final SlotEventPublisher slotEventPublisher;
     private final InteractionLogRepository logRepository;
     private final TimeSkipSubmissionRepository submissionRepository;
+    private final com.tatakai.manager.martial.repository.CharacterTechniqueRepository techniqueRepository;
 
     public BookingService(BookingRepository bookingRepository,
                           TimeSkipRepository timeSkipRepository,
@@ -73,8 +74,10 @@ public class BookingService {
                           TimeSkipActivityRepository timeSkipActivityRepository,
                           SlotEventPublisher slotEventPublisher,
                           InteractionLogRepository logRepository,
-                          TimeSkipSubmissionRepository submissionRepository) {
+                          TimeSkipSubmissionRepository submissionRepository,
+                          com.tatakai.manager.martial.repository.CharacterTechniqueRepository techniqueRepository) {
         this.submissionRepository = submissionRepository;
+        this.techniqueRepository = techniqueRepository;
         this.bookingRepository = bookingRepository;
         this.timeSkipRepository = timeSkipRepository;
         this.timeSkipDayRepository = timeSkipDayRepository;
@@ -157,6 +160,13 @@ public class BookingService {
         String target = interaction.target();
         if (TrainingRules.TECHNIQUE.equals(target) && req.techniqueId() == null) {
             throw new InvalidBookingException("escolha a técnica que o NPC vai ensinar");
+        }
+        if (TrainingRules.TECHNIQUE.equals(target) && interaction.getArtId() != null && !interaction.getArtId().isBlank()) {
+            // Interação de uma arte: só técnicas e bases dela (o bônus vale para qualquer uma)
+            var tech = techniqueRepository.findById(req.techniqueId()).orElse(null);
+            if (tech == null || tech.getCharacterArt() == null || !tech.getCharacterArt().getArtId().toString().equalsIgnoreCase(interaction.getArtId())) {
+                throw new InvalidBookingException("esta interação só treina técnicas e bases da arte dela");
+            }
         }
         if (TrainingRules.GRADUATION.equals(target) && req.characterArtId() == null) {
             throw new InvalidBookingException("escolha a arte a graduar com o Sensei");

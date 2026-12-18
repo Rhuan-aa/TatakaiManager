@@ -37,6 +37,7 @@ const RULES = {
   GM_REROLLS: ['Rerrolagem pelo Mestre', 'Mestre pode mandar rerrolar na Construção Inicial'],
   FREE_CREATION: ['Criação livre', 'Jogadores criam ficha livremente, sem Construção Inicial'],
   AMMO_STOCK: ['Estoque de munição', 'Recarregar gasta munição do inventário'],
+  PRIVATE_PRESSURE: ['Bombas em segredo', 'Rolagens de Pressão só para o Mestre, que pode revelar uma a uma'],
 };
 
 // Regras que só mexem na Construção Inicial

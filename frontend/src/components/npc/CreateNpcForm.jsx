@@ -68,6 +68,7 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
         description: i.description?.trim() || null,
         idlePointCost: i.idlePointCost === '' ? 0 : Number(i.idlePointCost),
         trainingTarget: i.trainingTarget || null,
+        artId: i.trainingTarget === 'TECHNIQUE' || i.type === 'Aula' ? i.artId || null : null,
       }));
   }
 
@@ -175,7 +176,7 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
         <DidacticsFields didactics={didactics} temperament={temperament}
           onDidactics={setDidactics} onTemperament={setTemperament} />
 
-        <InteractionListEditor items={interactions} onChange={setInteractions} />
+        <InteractionListEditor items={interactions} onChange={setInteractions} campaignId={campaignId} />
 
         {catalog == null ? <div className="skeleton h-12 w-full" /> : (
           <TraitPicker campaignId={campaignId} catalog={catalog} onCatalogChange={setCatalog}

@@ -103,7 +103,7 @@ function Participant({ sheet, row, milestones, update, npcListId }) {
                             {m.seriousOnly && <span className="tag ml-1">só Real/Letal</span>}
                             {m.minOtherDisadvantage && <span className="tag ml-1">exige {m.minOtherDisadvantage} outros de Desvantagem</span>}
                             {m.grantsArtPoint && <span className="tag ml-1">+1 ponto à arte escolhida</span>}
-                            {m.description && <span className="block text-xs opacity-80">{m.description}</span>}
+                            {m.description && <span className="block whitespace-pre-line text-xs opacity-80">{m.description}</span>}
                           </span>
                         </label>
                         );

@@ -75,9 +75,14 @@ public final class BuildRules {
 
     public static ResourceMaxes resources(int finalCon, List<BuildGains> allGains) {
         return new ResourceMaxes(
-                SheetRules.initialHpMax(finalCon) + sum(allGains, BuildGains::getMaxHp),
-                SheetRules.initialSpMax(finalCon) + sum(allGains, BuildGains::getMaxSp),
-                SheetRules.initialKpMax(finalCon) + sum(allGains, BuildGains::getMaxKp));
+                percent(SheetRules.initialHpMax(finalCon) + sum(allGains, BuildGains::getMaxHp), allGains, "HP"),
+                percent(SheetRules.initialSpMax(finalCon) + sum(allGains, BuildGains::getMaxSp), allGains, "SP"),
+                percent(SheetRules.initialKpMax(finalCon) + sum(allGains, BuildGains::getMaxKp), allGains, "KP"));
+    }
+
+    private static int percent(int max, List<BuildGains> gains, String resource) {
+        int pct = sum(gains, g -> g.getResourcePercent() == null ? 0 : g.getResourcePercent().getOrDefault(resource, 0));
+        return max * (100 + pct) / 100;
     }
 
     /** Soma os ajustes de limitador por chave (nome de Attribute, HP, SP, KP). */

@@ -68,6 +68,7 @@ class BookingServiceTest {
     @Mock private SlotEventPublisher slotEventPublisher;
     @Mock private com.tatakai.manager.log.repository.InteractionLogRepository logRepository;
     @Mock private com.tatakai.manager.timeskip.repository.TimeSkipSubmissionRepository submissionRepository;
+    @Mock private com.tatakai.manager.martial.repository.CharacterTechniqueRepository techniqueRepository;
 
     private BookingService service;
 
@@ -82,7 +83,7 @@ class BookingServiceTest {
     void setUp() {
         service = new BookingService(bookingRepository, timeSkipRepository, timeSkipDayRepository,
                 campaignNpcRepository, memberRepository, userRepository, npcRepository,
-                timeSkipActivityRepository, slotEventPublisher, logRepository, submissionRepository);
+                timeSkipActivityRepository, slotEventPublisher, logRepository, submissionRepository, techniqueRepository);
 
         master = User.builder().id(UUID.randomUUID()).name("Mestre").build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
@@ -662,6 +663,46 @@ class BookingServiceTest {
                 .isInstanceOf(InvalidBookingException.class)
                 .hasMessageContaining("técnica");
         verify(bookingRepository, never()).save(any());
+    }
+
+    private com.tatakai.manager.martial.entity.CharacterTechnique techniqueOfArt(UUID techniqueId, UUID artId) {
+        var art = com.tatakai.manager.martial.entity.CharacterArt.builder().id(UUID.randomUUID()).artId(artId).build();
+        return com.tatakai.manager.martial.entity.CharacterTechnique.builder().id(techniqueId).characterArt(art).build();
+    }
+
+    @Test
+    @DisplayName("Aula de uma arte: técnica ou base de outra arte é recusada (400)")
+    void book_artLesson_otherArt_rejected() {
+        UUID arte = UUID.randomUUID(), tid = UUID.randomUUID();
+        aldric.getInteractions().add(new NpcInteraction("Aula", "Aula de técnica", "Ensino", (short) 1, null, arte.toString()));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(techniqueRepository.findById(tid)).thenReturn(Optional.of(techniqueOfArt(tid, UUID.randomUUID())));
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), lessonReq("TECHNIQUE", tid)))
+                .isInstanceOf(InvalidBookingException.class).hasMessageContaining("arte");
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Aula de uma arte: técnica da arte da interação é aceita")
+    void book_artLesson_sameArt_accepted() {
+        UUID arte = UUID.randomUUID(), tid = UUID.randomUUID();
+        aldric.getInteractions().add(new NpcInteraction("Aula", "Aula de técnica", "Ensino", (short) 1, null, arte.toString()));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(techniqueRepository.findById(tid)).thenReturn(Optional.of(techniqueOfArt(tid, arte)));
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.book(campaign.getId(), activeSkip.getId(), player.getId(), lessonReq("TECHNIQUE", tid));
+
+        verify(bookingRepository).save(any(Booking.class));
     }
 
     @Test

@@ -31,10 +31,17 @@ public record NpcInteractionDto(
         Short idlePointCost,
 
         @Pattern(regexp = "^(STR|DEX|CON|INT|CHA|MEN|HP|SP|KP|TECHNIQUE|GRADUATION|TRAIT)?$", message = "alvo de treino inválido")
-        String trainingTarget
+        String trainingTarget,
+
+        @Pattern(regexp = "^[0-9a-fA-F-]{0,36}$", message = "arte inválida")
+        String artId
 
 ) {
     public NpcInteractionDto(String type, String name, String description, Short idlePointCost) {
-        this(type, name, description, idlePointCost, null);
+        this(type, name, description, idlePointCost, null, null);
+    }
+
+    public NpcInteractionDto(String type, String name, String description, Short idlePointCost, String trainingTarget) {
+        this(type, name, description, idlePointCost, trainingTarget, null);
     }
 }

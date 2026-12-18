@@ -11,7 +11,7 @@ const DAMAGE = { BLUNT: 'Contundente', SLASH: 'Cortante', PIERCE: 'Perfurante', 
 const REACH = { CURTO: 'Curto', MEDIO: 'Médio', LONGO: 'Longo', ARREMESSO: 'Arremesso', DISPARO: 'Disparo' };
 const ARMOR = { LIGHT: 'Leve', MEDIUM: 'Média', HEAVY: 'Pesada' };
 const REGION = { CABECA: 'Cabeça', TRONCO: 'Tronco', BRACOS: 'Braços', PERNAS: 'Pernas' };
-const USE ={ SELF: 'Em si', ALLY: 'Em aliado', OFFENSIVE: 'Ofensivo' };
+const USE ={ SELF: 'Em si', ALLY: 'Em aliado', MAJOR: 'Ação Maior', OFFENSIVE: 'Ofensivo' };
 
 const KINDS = {
   weapon: {

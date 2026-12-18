@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getNpcSheet, getCampaignNpcSheet } from '../../api/characterSheets';
+import { getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
+import { listTraits } from '../../api/catalog';
+import { KnowledgeList, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import NpcVisibilityButton from './NpcVisibilityButton';
 import { parseApiError } from '../../api/parseApiError';
 import { useAuth } from '../../contexts/AuthContext';
@@ -14,6 +16,76 @@ const PREFILL = (a) => (a ? {
   str: a.STR || 10, dex: a.DEX || 10, con: a.CON || 10, intl: a.INT || 10, men: a.MEN || 10, tal: a.TAL || 10,
   cha: a.CHA || '',
 } : { cha: '' });
+
+// Ficha leve: o dono monta Traços, Specs e Conhecimentos do catálogo sem precisar completar atributos e recursos.
+function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
+  const toast = useToast();
+  const ref = useRefCatalogs();
+  const [traits, setTraits] = useState([]);
+  useEffect(() => {
+    if (!isOwner) return undefined;
+    let active = true;
+    listTraits(campaignId).then((d) => active && setTraits(d)).catch(() => {});
+    return () => { active = false; };
+  }, [campaignId, isOwner]);
+  async function gm(body, msg) {
+    try { onChange?.(await gmAdjust(sheet.id, { reason: 'Ajuste do dono', ...body })); toast(msg, 'success'); }
+    catch (err) { toast(parseApiError(err).message, 'error'); }
+  }
+  const traitList = (sheet.traits ?? []).filter((t) => t.kind !== 'SPEC');
+  const specList = (sheet.traits ?? []).filter((t) => t.kind === 'SPEC');
+  const knowList = sheet.knowledge ?? [];
+  const haveIds = new Set(traitList.map((t) => t.traitId));
+  const free = traits.filter((t) => !haveIds.has(t.id));
+  return (
+    <>
+      <div className="panel p-4">
+        <h3 className="panel-title mb-3">Traços</h3>
+        {traitList.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
+          <ul className="flex flex-col gap-2">
+            {traitList.map((t) => (
+              <li key={t.id} className="bubble flex items-start justify-between gap-2 p-2 text-sm">
+                <span><strong className="panel-title">{t.name}</strong>{t.description && <p className="mt-1 opacity-80">{t.description}</p>}</span>
+                {isOwner && <button type="button" className="btn-ghost" onClick={() => gm({ action: 'REMOVE_TRAIT', targetId: t.id }, 'Traço removido')}>Remover</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isOwner && (
+          <label className="mt-3 flex flex-col gap-1 text-xs uppercase">Adicionar traço do catálogo
+            <select className="field" value="" onChange={(e) => e.target.value && gm({ action: 'ADD_TRAIT', targetId: e.target.value }, 'Traço adicionado')}>
+              <option value="">Escolha…</option>
+              {free.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      {(specList.length > 0 || isOwner) && (
+        <div className="panel p-4">
+          <h3 className="panel-title mb-3">Specs</h3>
+          {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
+            <ul className="sheet-traits">
+              {specList.map((t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isOwner}
+                onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />)}
+            </ul>
+          )}
+        </div>
+      )}
+      {(knowList.length > 0 || isOwner) && (
+        <div className="panel p-4">
+          <h3 className="panel-title mb-3">Conhecimentos</h3>
+          <div className="flex flex-col gap-3">
+            <KnowledgeList items={knowList} canEdit={isOwner}
+              onSet={(key, level) => gm({ action: 'SET_KNOWLEDGE', field: key, value: level }, 'Nível atualizado')}
+              onRemove={(k) => gm({ action: 'REMOVE_KNOWLEDGE', field: k.key }, 'Conhecimento removido')} />
+            {isOwner && <SpecKnowledgeAdder sheetId={sheet.id} specs={ref.specs} knowledge={ref.knowledge} onChange={onChange}
+              have={{ specs: new Set(specList.map((t) => t.name)), knowledge: new Set(knowList.map((k) => k.key)) }} />}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) {
   const { user } = useAuth();
@@ -72,16 +144,7 @@ export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) 
           <p className="mt-2 text-sm">Este NPC ainda não pode entrar em combate nem rolar. Complete atributos e recursos para liberar.</p>
           {isOwner && <button type="button" className="btn-primary mt-3" onClick={() => setCreating(true)}>Completar ficha</button>}
         </div>
-        {sheet.traits?.length > 0 && (
-          <div className="panel p-4">
-            <h3 className="panel-title mb-3">Traços</h3>
-            <ul className="flex flex-col gap-2">
-              {sheet.traits.map((t) => (
-                <li key={t.id} className="bubble p-2 text-sm"><strong className="panel-title">{t.name}</strong>{t.description && <p className="mt-1 opacity-80">{t.description}</p>}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <LightCatalogBlocks sheet={sheet} campaignId={campaignId} isOwner={isOwner} onChange={changed} />
         <MartialPanel sheetId={sheet.id} campaignId={campaignId} isMaster={isMaster} isOwner={isOwner} refreshKey={tick} />
         {isOwner && isMaster && <NpcVisibilityButton campaignId={campaignId} npcId={npc.id} />}
       </div>

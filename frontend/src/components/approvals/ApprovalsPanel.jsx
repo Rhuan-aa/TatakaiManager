@@ -14,6 +14,7 @@ const KIND_LABELS = {
   TECHNIQUE_REQUEST: 'Técnicas solicitadas',
   NOTEBOOK_DRAFT: 'Caderno Marcial',
   OVERCOME: 'Pontos de Superação',
+  BOMB_CHOICE: 'Bombas: escolha do narrador',
   CREATED_ART: 'Artes criadas (catálogo)',
   LOG: 'Logs',
   TIMESKIP_SUBMISSION: 'Agendamentos do TimeSkip',

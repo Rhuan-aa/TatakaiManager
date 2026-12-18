@@ -881,5 +881,16 @@
     "slowCock": true,
     "explosiveRadius": 4.5,
     "ammo": "FOGUETE"
+  },
+  {
+    "key": "HAMAREMA",
+    "name": "Hamarema",
+    "group": "MELEE",
+    "weaponClass": "Espadas",
+    "dice": "2d8",
+    "damageType": "SLASH",
+    "reach": "MEDIO",
+    "price": "—",
+    "access": "Livre (quase impossível de obter)"
   }
 ]
