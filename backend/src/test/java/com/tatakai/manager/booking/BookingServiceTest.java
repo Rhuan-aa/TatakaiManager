@@ -559,8 +559,6 @@ class BookingServiceTest {
                 .thenReturn(Optional.of(day3));
         mockVisibleAssociation();
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
-        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
-                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(false);
         when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId()))
                 .thenReturn(java.util.List.of());
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -634,8 +632,6 @@ class BookingServiceTest {
                 .thenReturn(Optional.of(festival));
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
 
-        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
-                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(false);
         when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId()))
                 .thenReturn(java.util.List.of());
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -656,13 +652,84 @@ class BookingServiceTest {
                 .thenReturn(Optional.of(day3));
         mockVisibleAssociation();
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
-        when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
-                day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(true);
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId()))
+                .thenReturn(java.util.List.of(extraBooking(aldric.getId(), null)));
 
         assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), extraDialogueReq()))
                 .isInstanceOf(InvalidBookingException.class)
                 .hasMessageContaining("já usou");
 
+        verify(bookingRepository, never()).save(any());
+    }
+
+    /** Reserva já existente do jogador no slot extra do dia 3: conversa com NPC (restQuality nulo) ou Repouso extra. */
+    private Booking extraBooking(UUID npcId, com.tatakai.manager.progression.entity.RestQuality rest) {
+        return Booking.builder().id(UUID.randomUUID()).timeSkipDay(day3).user(player)
+                .slotNumber(TimeSkipDay.EXTRA_SLOT_NUMBER).idlePointCost((short) 0)
+                .npcId(npcId).restQuality(rest).build();
+    }
+
+    private void mockRestExtraEnv(TimeSkipActivity sesta, java.util.List<Booking> mine) {
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        when(timeSkipActivityRepository.findByIdAndTimeSkipId(sesta.getId(), activeSkip.getId())).thenReturn(Optional.of(sesta));
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId())).thenReturn(mine);
+    }
+
+    private TimeSkipActivity sestaActivity() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        return TimeSkipActivity.builder().id(UUID.randomUUID()).timeSkip(activeSkip).name("Sesta")
+                .description("Descanso extra").idlePointCost((short) 0)
+                .restQuality(com.tatakai.manager.progression.entity.RestQuality.COMFORTABLE).build();
+    }
+
+    @Test
+    @DisplayName("Repouso extra não limita o extra de NPC: com conversa no extra, o Repouso extra do mesmo dia entra")
+    void book_restExtra_afterNpcExtra_sameDay_accepted() {
+        TimeSkipActivity sesta = sestaActivity();
+        mockRestExtraEnv(sesta, java.util.List.of(extraBooking(aldric.getId(), null)));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, sesta.getId()));
+
+        assertThat(res.soloActivityType()).isEqualTo(SoloActivityType.REPOUSO);
+    }
+
+    @Test
+    @DisplayName("Repouso extra não limita o extra de NPC: com Repouso extra no dia, a conversa no extra ainda entra")
+    void book_npcExtra_afterRestExtra_sameDay_accepted() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        aldric.getInteractions().add(new NpcInteraction("Diálogo", "Conversa", "Papo rápido", (short) 0));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId()))
+                .thenReturn(java.util.List.of(extraBooking(null, com.tatakai.manager.progression.entity.RestQuality.COMFORTABLE)));
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = service.book(campaign.getId(), activeSkip.getId(), player.getId(), extraDialogueReq());
+
+        assertThat(res.slotNumber()).isEqualTo(TimeSkipDay.EXTRA_SLOT_NUMBER);
+        assertThat(res.npcId()).isEqualTo(aldric.getId());
+    }
+
+    @Test
+    @DisplayName("Repouso extra: só um por dia (400)")
+    void book_secondRestExtraSameDay_rejected() {
+        TimeSkipActivity sesta = sestaActivity();
+        mockRestExtraEnv(sesta, java.util.List.of(
+                extraBooking(null, com.tatakai.manager.progression.entity.RestQuality.COMFORTABLE)));
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                customActivityReq(TimeSkipDay.EXTRA_SLOT_NUMBER, sesta.getId())))
+                .isInstanceOf(InvalidBookingException.class)
+                .hasMessageContaining("já usou");
         verify(bookingRepository, never()).save(any());
     }
 

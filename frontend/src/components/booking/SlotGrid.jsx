@@ -438,21 +438,20 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   if (loading) return <SlotGridSkeleton />;
   if (error) return <p className="text-sm text-[var(--accent)]">{error}</p>;
 
-  // O jogador já usou o slot extra deste dia? (uma ação de custo zero por dia,
-  // contando agendamentos com NPC e solo)
-  const usedExtraToday =
-    Object.values(bookings).some(
-      (b) => b.dayNumber === day && b.slotNumber === EXTRA_SLOT && b.userId === user?.userId
-    ) ||
-    Object.values(soloBookings).some(
-      (b) => b.dayNumber === day && b.slotNumber === EXTRA_SLOT && b.userId === user?.userId
-    );
-
   // Reservas minhas no dia (NPC ou solo): o mesmo slot não pode ser usado duas vezes pelo mesmo jogador
   const myDayBookings = [...Object.values(bookings), ...Object.values(soloBookings)]
     .filter((b) => b.dayNumber === day && b.userId === user?.userId);
-  const myBusyAt = (slot, cost = 1) => myDayBookings.find(
-    (b) => b.slotNumber <= slot + Math.max(cost, 1) - 1 && slot <= bookingEnd(b));
+  // No Período Ocioso o slot extra tem duas faixas independentes: conversa com NPC e Repouso extra
+  // (uma de cada por dia); fora dele é uma só. Espelha BookingService.sameExtraLane.
+  const isIdle = timeSkip.mode === 'IDLE_PERIOD';
+  const laneOf = (b) => (isIdle && b.restQuality ? 'rest' : 'npc');
+  const soloLane = isIdle ? 'rest' : 'npc';
+  const usedExtra = (lane) => myDayBookings.some((b) => b.slotNumber === EXTRA_SLOT && laneOf(b) === lane);
+  const usedExtraToday = usedExtra('npc');
+  const usedExtraSolo = usedExtra(soloLane);
+  const myBusyAt = (slot, cost = 1, lane = 'npc') => myDayBookings.find(
+    (b) => (slot !== EXTRA_SLOT || b.slotNumber !== EXTRA_SLOT || laneOf(b) === lane)
+      && b.slotNumber <= slot + Math.max(cost, 1) - 1 && slot <= bookingEnd(b));
 
   // Desktop: a reserva de custo N vira um recorte só, ocupando N colunas (nunca entra no extra)
   function npcCells(npc) {
@@ -618,10 +617,10 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     // Tipos fixos custam 1 ponto (cabem em qualquer slot 1-4, nunca no extra);
     // atividades customizadas dependem do custo e do espaço restante do dia; o extra é só de NPC
     const fixedOptions = isExtra ? [] : SOLO_TYPES;
-    const customOptions = customActivities.filter((a) => !(isExtra && timeSkip.mode === 'IDLE_PERIOD' && !a.restQuality)).filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost));
-    const npcBusy = !mineCovering ? myBusyAt(slot) : null;
+    const customOptions = customActivities.filter((a) => !(isExtra && timeSkip.mode === 'IDLE_PERIOD' && !a.restQuality)).filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost, soloLane));
+    const npcBusy = !mineCovering ? myBusyAt(slot, 1, soloLane) : null;
     const canOpenForm =
-      (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraToday);
+      (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraSolo);
 
     return (
       <div className="flex flex-col gap-1">
@@ -731,7 +730,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             <span
               className="text-xs text-[var(--text)] opacity-40"
               title={
-                isExtra && usedExtraToday
+                isExtra && usedExtraSolo
                   ? 'Você já usou o slot extra deste dia'
                   : isExtra
                     ? (timeSkip.mode === 'IDLE_PERIOD' ? 'O slot extra do Período Ocioso aceita apenas conversa rápida com NPC' : 'O slot extra aceita apenas ações de custo zero')
@@ -822,7 +821,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 <th
                   key={slot}
                   className={`slot-th ${slot === EXTRA_SLOT ? 'is-extra' : ''}`}
-                  title={slot === EXTRA_SLOT ? (timeSkip.mode === 'IDLE_PERIOD' ? 'Slot extra: uma conversa rápida com NPC (custo zero) por dia' : 'Slot extra: uma ação de custo zero por dia') : undefined}
+                  title={slot === EXTRA_SLOT ? (timeSkip.mode === 'IDLE_PERIOD' ? 'Slot extra: uma conversa rápida com NPC (custo zero) e um Repouso extra por dia' : 'Slot extra: uma ação de custo zero por dia') : undefined}
                 >
                   {slotLabel(slot)}
                 </th>

@@ -332,8 +332,9 @@ public class BookingService {
             if (cost != 0) {
                 throw new InvalidBookingException("o slot extra aceita apenas ações de custo zero");
             }
-            if (bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
-                    day.getId(), requesterId, extra)) {
+            // O Repouso extra e a conversa com NPC são faixas separadas do extra: cada uma cabe uma vez por dia
+            if (bookingRepository.findByTimeSkipDayIdAndUserId(day.getId(), requesterId).stream()
+                    .anyMatch(b -> b.getSlotNumber() == extra && sameExtraLane(b, booking))) {
                 throw new InvalidBookingException("você já usou o slot extra deste dia");
             }
         } else {
@@ -354,9 +355,16 @@ public class BookingService {
         }
         // O jogador (Mestre inclusive) tem um personagem só por slot: nem NPC nem solo sobrepõem o que ele já reservou
         if (bookingRepository.findByTimeSkipDayIdAndUserId(day.getId(), requesterId).stream()
+                .filter(b -> slot != extra || b.getSlotNumber() != extra || sameExtraLane(b, booking))
                 .anyMatch(b -> overlaps(b, slot, cost))) {
             throw new SlotTakenException();
         }
+    }
+
+    /** No Período Ocioso o extra tem duas faixas (Repouso extra e conversa com NPC); fora dele é uma só. */
+    private static boolean sameExtraLane(Booking existing, Booking incoming) {
+        if (incoming.getTimeSkipDay().getTimeSkip().getMode() != TimeSkipMode.IDLE_PERIOD) return true;
+        return (existing.getRestQuality() != null) == (incoming.getRestQuality() != null);
     }
 
     /** Faixa ocupada por uma reserva: [slot, slot + max(custo,1) - 1]; o slot extra ocupa só ele mesmo. */
