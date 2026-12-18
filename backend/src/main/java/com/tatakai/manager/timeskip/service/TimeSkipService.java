@@ -217,6 +217,9 @@ public class TimeSkipService {
     public TimeSkipResponse setVenue(UUID timeSkipId, UUID requesterId, TrainingVenue venue) {
         TimeSkip timeSkip = timeSkipRepository.findById(timeSkipId).orElseThrow(TimeSkipNotFoundException::new);
         requireCampaignMaster(timeSkip.getCampaign().getId(), requesterId);
+        if (venue == TrainingVenue.UNLIMITED && (timeSkip.getMode() != com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD || timeSkip.getTotalDays() <= 1)) {
+            throw new InvalidTimeSkipException("Treino sem limite de Plenos só vale no TimeSkip especial");
+        }
         timeSkip.setVenue(venue);
         return changed(timeSkipRepository.save(timeSkip));
     }

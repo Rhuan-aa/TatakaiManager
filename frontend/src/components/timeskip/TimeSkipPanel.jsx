@@ -485,6 +485,7 @@ export default function TimeSkipPanel({ campaignId, isMaster, npcs, focusTimeSki
                       <option value="COMMON_GYM">Academia Comum (3)</option>
                       <option value="FIGHT_GYM">Academia de Luta (3)</option>
                       <option value="HIGH_PERFORMANCE">Centro de Alto Rendimento (4)</option>
+                      {kindLabel(selected) === 'TimeSkip Especial' && <option value="UNLIMITED">Sem limite de Plenos (TimeSkip especial)</option>}
                     </select>
                   </label>
                 </>

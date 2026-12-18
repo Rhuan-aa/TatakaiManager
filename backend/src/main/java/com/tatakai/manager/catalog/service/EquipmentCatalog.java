@@ -40,6 +40,21 @@ public class EquipmentCatalog {
     public record Container(String location, int slots, Double maxItemKg, Double maxKg) { }
 
     private List<Def> defs;
+    private CustomItemService custom;
+
+    /** Itens criados pelo Mestre (chave `c-…`); opcional para os testes que usam o catálogo puro. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCustom(CustomItemService custom) {
+        this.custom = custom;
+    }
+
+    /** Lista do livro mais os itens do Mestre na campanha. */
+    public List<Def> allFor(java.util.UUID campaignId, java.util.UUID userId) {
+        if (campaignId == null || custom == null) return all();
+        var out = new java.util.ArrayList<>(all());
+        out.addAll(custom.list(campaignId, com.tatakai.manager.catalog.entity.CatalogItemKind.EQUIPMENT, Def.class, userId));
+        return out;
+    }
 
     public synchronized List<Def> all() {
         if (defs == null) {
@@ -53,7 +68,10 @@ public class EquipmentCatalog {
     }
 
     public Optional<Def> find(String key) {
-        return key == null ? Optional.empty() : all().stream().filter(d -> d.key().equals(key)).findFirst();
+        if (key == null) return Optional.empty();
+        var base = all().stream().filter(d -> d.key().equals(key)).findFirst();
+        return base.isPresent() || custom == null ? base
+                : custom.find(com.tatakai.manager.catalog.entity.CatalogItemKind.EQUIPMENT, key, Def.class);
     }
 
     /** O que o lutador está vestindo (itens com equipamento do catálogo em WORN). */

@@ -98,9 +98,17 @@ export async function checkAssembly(body) {
   return data;
 }
 // Catálogos estáticos de combate (§42–§44)
-export const listWeapons = async () => (await client.get('/catalog/weapons')).data;
-export const listEquipment = async () => (await client.get('/catalog/equipment')).data;
-export const listConsumables = async () => (await client.get('/catalog/consumables')).data;
+// Com campaignId a lista inclui os itens criados pelo Mestre naquela campanha.
+const withCampaign = (campaignId) => ({ params: campaignId ? { campaignId } : {} });
+export const listWeapons = async (campaignId) => (await client.get('/catalog/weapons', withCampaign(campaignId))).data;
+export const listEquipment = async (campaignId) => (await client.get('/catalog/equipment', withCampaign(campaignId))).data;
+export const listConsumables = async (campaignId) => (await client.get('/catalog/consumables', withCampaign(campaignId))).data;
+
+const customBase = (cid) => `/campaigns/${cid}/catalog/custom-items`;
+export const listCustomItems = async (cid) => (await client.get(customBase(cid))).data;
+export const createCustomItem = async (cid, kind, def) => (await client.post(customBase(cid), { kind, def })).data;
+export const updateCustomItem = async (cid, id, kind, def) => (await client.put(`${customBase(cid)}/${id}`, { kind, def })).data;
+export const deleteCustomItem = async (cid, id) => { await client.delete(`${customBase(cid)}/${id}`); };
 
 export async function listSpecs() {
   const { data } = await client.get('/catalog/specs');

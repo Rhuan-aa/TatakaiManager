@@ -92,4 +92,15 @@ class TrainingRulesTest {
         Outcome oMental = TrainingRules.train("INT", 25, BodyType.MESOMORPH, 1, 2, 1, FatigueBand.RESTED, TrainingVenue.FIELD, true);
         // Mental doesn't use weeklyFullLimit check the same way (it's always true unless exhausted)
     }
+
+    @Test
+    @DisplayName("Local sem limite (TimeSkip Especial): todo treino físico da semana é Pleno")
+    void unlimitedVenue_neverCapsFulls() {
+        var o = TrainingRules.train("STR", 10, null, 1, 50, 1, com.tatakai.manager.sheet.entity.FatigueBand.RESTED,
+                com.tatakai.manager.progression.entity.TrainingVenue.UNLIMITED);
+        assertThat(o.full()).isTrue();
+        var normal = TrainingRules.train("STR", 10, null, 1, 3, 1, com.tatakai.manager.sheet.entity.FatigueBand.RESTED,
+                com.tatakai.manager.progression.entity.TrainingVenue.COMMON_GYM);
+        assertThat(normal.full()).isFalse();
+    }
 }

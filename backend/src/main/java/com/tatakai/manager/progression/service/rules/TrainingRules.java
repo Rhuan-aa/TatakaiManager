@@ -61,6 +61,7 @@ public final class TrainingRules {
             case FIELD -> 2;
             case COMMON_GYM, FIGHT_GYM -> 3;
             case HIGH_PERFORMANCE -> 4;
+            case UNLIMITED -> Integer.MAX_VALUE;
         };
     }
 
@@ -75,6 +76,7 @@ public final class TrainingRules {
 
     /** Plenos por semana e alvo físico: local, Estação portátil, bônus de Ciclo/Abstinência, Teto de 4 (§55). */
     public static int fullLimit(TrainingVenue venue, boolean portableKit, FatigueBand band, int bonus) {
+        if (venue == TrainingVenue.UNLIMITED) return Integer.MAX_VALUE; // sem teto; Exaustão ainda impede o Pleno em `train`
         int base = weeklyFullLimit(venue) + (venue == TrainingVenue.FIELD && portableKit ? 1 : 0) + bonus;
         return Math.max(1, Math.min(4, base) - (band == FatigueBand.DRAINED ? 1 : 0));
     }

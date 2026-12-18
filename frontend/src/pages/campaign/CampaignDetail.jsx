@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { setCatalogCampaign } from '../../components/ui/useCatalog';
 import { getCampaign } from '../../api/campaigns';
 import { listCampaignNpcs } from '../../api/npcs';
 import { parseApiError } from '../../api/parseApiError';
@@ -18,6 +19,7 @@ import { useCampaignTopic } from '../../hooks/useWebSocket';
 
 export default function CampaignDetail() {
   const { id } = useParams();
+  setCatalogCampaign(id); // itens do Mestre entram nos catálogos desta campanha
   const [campaign, setCampaign] = useState(null);
   const [npcs, setNpcs] = useState([]);
   // NPC associado, removido, editado ou com visibilidade trocada em outro cliente

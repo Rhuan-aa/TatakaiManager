@@ -51,18 +51,18 @@ public class CombatController {
     }
 
     @GetMapping("/catalog/weapons")
-    public ResponseEntity<List<com.tatakai.manager.catalog.service.WeaponCatalog.Def>> weapons() {
-        return ResponseEntity.ok(weaponCatalog.all());
+    public ResponseEntity<List<com.tatakai.manager.catalog.service.WeaponCatalog.Def>> weapons(@org.springframework.web.bind.annotation.RequestParam(required = false) java.util.UUID campaignId) {
+        return ResponseEntity.ok(weaponCatalog.allFor(campaignId, com.tatakai.manager.shared.security.AuthenticatedUser.id()));
     }
 
     @GetMapping("/catalog/equipment")
-    public ResponseEntity<List<com.tatakai.manager.catalog.service.EquipmentCatalog.Def>> equipment() {
-        return ResponseEntity.ok(equipmentCatalog.all());
+    public ResponseEntity<List<com.tatakai.manager.catalog.service.EquipmentCatalog.Def>> equipment(@org.springframework.web.bind.annotation.RequestParam(required = false) java.util.UUID campaignId) {
+        return ResponseEntity.ok(equipmentCatalog.allFor(campaignId, com.tatakai.manager.shared.security.AuthenticatedUser.id()));
     }
 
     @GetMapping("/catalog/consumables")
-    public ResponseEntity<List<com.tatakai.manager.catalog.service.ConsumableCatalog.Def>> consumables() {
-        return ResponseEntity.ok(consumableCatalog.all());
+    public ResponseEntity<List<com.tatakai.manager.catalog.service.ConsumableCatalog.Def>> consumables(@org.springframework.web.bind.annotation.RequestParam(required = false) java.util.UUID campaignId) {
+        return ResponseEntity.ok(consumableCatalog.allFor(campaignId, com.tatakai.manager.shared.security.AuthenticatedUser.id()));
     }
 
     @GetMapping("/catalog/conditions")

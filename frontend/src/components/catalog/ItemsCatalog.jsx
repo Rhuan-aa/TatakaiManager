@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { listConsumables, listEquipment, listWeapons } from '../../api/catalog';
+import { deleteCustomItem, listConsumables, listCustomItems, listEquipment, listWeapons } from '../../api/catalog';
+import CustomItemForm from './CustomItemForm';
+import { invalidateCatalog } from '../ui/useCatalog';
 import { deleteCatalogItemImage, uploadCatalogItemImage } from '../../api/catalogItemImages';
 import ItemImage, { useItemImageIndex } from '../ui/ItemImage';
 import Icon from '../ui/Icon';
@@ -144,7 +146,7 @@ function ImageControls({ item, kind, campaignId, targets, scope, onChanged }) {
   );
 }
 
-function Row({ item, kind, campaignId, images, targets }) {
+function Row({ item, kind, campaignId, images, targets, custom, isMaster, onEdit, onDelete }) {
   const [open, setOpen] = useState(false);
   const [tags, details] = VIEW[kind];
   const { img, icon } = KINDS[kind];
@@ -170,7 +172,13 @@ function Row({ item, kind, campaignId, images, targets }) {
             </figure>
           )}
           {details(item) && <p>{details(item)}</p>}
-          <p className="text-fine">Preço {item.price} · Acesso {item.access}</p>
+          <p className="text-fine">Preço {item.price} · Acesso {item.access}{custom ? ' · item da campanha' : ''}</p>
+          {custom && isMaster && (
+            <div className="flex gap-2">
+              <button type="button" className="btn-secondary" onClick={() => onEdit(custom)}>Editar</button>
+              <button type="button" className="btn-secondary" onClick={() => onDelete(custom)}>Excluir</button>
+            </div>
+          )}
           {targets.length > 0 && (
             <ImageControls item={item} kind={kind} campaignId={campaignId} targets={targets} scope={scope} onChanged={images.reload} />
           )}
@@ -191,15 +199,37 @@ export default function ItemsCatalog({ campaignId, isMaster, globalEditor }) {
   const [kind, setKind] = useState('weapon');
   const [data, setData] = useState({});
   const [q, setQ] = useState('');
+  const [customs, setCustoms] = useState({}); // chave -> { id, kind, def } dos itens do Mestre
+  const [editing, setEditing] = useState(null); // null | {} (novo) | item custom
+  const [rev, setRev] = useState(0);
+
+  useEffect(() => {
+    if (!campaignId) return undefined;
+    let active = true;
+    listCustomItems(campaignId).then((l) => active && setCustoms(Object.fromEntries(l.map((i) => [i.key, i])))).catch(() => {});
+    return () => { active = false; };
+  }, [campaignId, rev]);
+
+  function refresh() {
+    invalidateCatalog();
+    setData({});
+    setEditing(null);
+    setRev((r) => r + 1);
+  }
+
+  async function remove(c) {
+    if (!window.confirm(`Excluir "${c.def.name}"? Fichas que já tenham o item ficam com uma referência inválida.`)) return;
+    try { await deleteCustomItem(campaignId, c.id); toast('Item excluído.'); refresh(); } catch (err) { toast(parseApiError(err).message, 'error'); }
+  }
 
   useEffect(() => {
     if (data[kind]) return undefined;
     let active = true;
-    KINDS[kind].load()
+    KINDS[kind].load(campaignId)
       .then((d) => active && setData((prev) => ({ ...prev, [kind]: d })))
       .catch((err) => active && toast(parseApiError(err).message, 'error'));
     return () => { active = false; };
-  }, [kind, data, toast]);
+  }, [kind, data, toast, campaignId]);
 
   const { groups, groupBy } = KINDS[kind];
   const term = q.trim().toLowerCase();
@@ -214,10 +244,16 @@ export default function ItemsCatalog({ campaignId, isMaster, globalEditor }) {
               onClick={() => setKind(k)}>{label}</button>
           ))}
         </div>
-        <label className="flex flex-col text-xs uppercase gap-1 ml-auto" role="search">Buscar
+        {isMaster && campaignId && !editing && (
+          <button type="button" className="btn-primary ml-auto" onClick={() => setEditing({})}>Novo item</button>
+        )}
+        <label className="flex flex-col text-xs uppercase gap-1" role="search">Buscar
           <input className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome…" />
         </label>
       </div>
+
+      {editing && <CustomItemForm key={editing.id ?? 'novo'} kind={kind} campaignId={campaignId} item={editing.id ? editing : undefined}
+        onDone={refresh} onCancel={() => setEditing(null)} />}
 
       {!data[kind] ? <div className="skeleton h-24 w-full" /> : items.length === 0 ? <p className="text-fine">Nenhum item encontrado.</p> : (
         Object.entries(groups).map(([g, title]) => {
@@ -225,7 +261,8 @@ export default function ItemsCatalog({ campaignId, isMaster, globalEditor }) {
           return list.length > 0 && (
             <Collapse key={g} title={<>{title}<span className="text-fine ml-2 font-sans normal-case opacity-70">{list.length}</span></>}>
               <ul className="flex flex-col gap-2">
-                {list.map((i) => <Row key={i.key} item={i} kind={kind} campaignId={campaignId} images={images} targets={targets} />)}
+                {list.map((i) => <Row key={i.key} item={i} kind={kind} campaignId={campaignId} images={images} targets={targets}
+                  custom={customs[i.key]} isMaster={isMaster} onEdit={setEditing} onDelete={remove} />)}
               </ul>
             </Collapse>
           );

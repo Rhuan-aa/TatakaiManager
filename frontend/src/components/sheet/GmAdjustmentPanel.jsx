@@ -69,11 +69,12 @@ export default function GmAdjustmentPanel({ sheet, campaignId, onDone, only, onS
   useEffect(() => {
     if (!ACTIONS[action].item || weapons.length) return undefined;
     let active = true;
-    listWeapons().then((w) => active && setWeapons(w.filter((x) => !x.hidden))).catch(() => {});
-    listEquipment().then((q) => active && setEquipment(q)).catch(() => {});
-    listConsumables().then((q) => active && setConsumables(q)).catch(() => {});
+    const cid = campaignId ?? sheet.campaignId;
+    listWeapons(cid).then((w) => active && setWeapons(w.filter((x) => !x.hidden))).catch(() => {});
+    listEquipment(cid).then((q) => active && setEquipment(q)).catch(() => {});
+    listConsumables(cid).then((q) => active && setConsumables(q)).catch(() => {});
     return () => { active = false; };
-  }, [action, weapons.length]);
+  }, [action, weapons.length, campaignId, sheet.campaignId]);
 
   const cfg = ACTIONS[action];
   const reset = () => { setField(''); setValue(''); setTargetId(''); };
