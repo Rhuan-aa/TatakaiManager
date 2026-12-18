@@ -300,6 +300,20 @@ class TrainingServiceTest {
     }
 
     @Test
+    @DisplayName("Didática fora da marcial vale uma vez por semana: dia 2 não recebe, dia 8 (semana seguinte) recebe")
+    void attributeTraining_didacticsOncePerWeek() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, "DEX", (short) 1);
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, "DEX", (short) 2);
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, "DEX", (short) 8);
+        service.processUpTo(ts, (short) 9);
+        var byDay = entries.stream().sorted(java.util.Comparator.comparing(TrainingEntry::getDayNumber)).toList();
+        assertThat(byDay.get(0).getGain()).isEqualTo(3);  // dia 1: base 2 + 1
+        assertThat(byDay.get(1).getGain()).isEqualTo(2);  // dia 2: mesma semana, sem bônus
+        assertThat(byDay.get(1).getNote()).contains("já usado nesta semana");
+        assertThat(byDay.get(2).getGain()).isEqualTo(3);  // dia 8: semana nova
+    }
+
+    @Test
     @DisplayName("Traço/Spec: treino com Sábio soma 1 + metade do Talento + 2 de didática e usa o Desgaste do traço")
     void traitTraining_withSage() {
         attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, "TRAIT");

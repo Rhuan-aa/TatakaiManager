@@ -211,6 +211,13 @@ public class TrainingService {
         return b.getNpcId() != null && b.getSoloActivityType() == SoloActivityType.TREINO && b.getTrainingTarget() != null;
     }
 
+    /** Treino não marcial (atributo, recurso, traço/Spec): o bônus de didática vale 1× por semana do TimeSkip. */
+    private boolean didacticUsedThisWeek(CharacterSheet sheet, TimeSkip ts, short day) {
+        int week = (day - 1) / 7;
+        return entryRepository.findBySheetIdAndTimeSkipId(sheet.getId(), ts.getId()).stream()
+                .anyMatch(e -> e.isDidacticBonus() && (e.getDayNumber() - 1) / 7 == week);
+    }
+
     /** Interação do NPC limitada a uma arte: o bônus de didática vale para qualquer técnica ou base dela. */
     private boolean isArtLesson(Booking b) {
         return isLesson(b) && npcRepository.findById(b.getNpcId())
@@ -302,14 +309,20 @@ public class TrainingService {
         if (TrainingRules.TRAIT.equals(target)) {
             int gain = MasteryRules.trainingGain(sheet.getTal());
             String didNote = null;
+            boolean didBonus = false;
             if (isLesson(b)) {
-                var d = didactics(sheet, b);
-                gain += d.bonus();
-                didNote = "treino com " + b.getNpcName() + " (" + d.note() + ")";
+                if (didacticUsedThisWeek(sheet, ts, day)) {
+                    didNote = "treino com " + b.getNpcName() + " (bônus de didática já usado nesta semana)";
+                } else {
+                    var d = didactics(sheet, b);
+                    gain += d.bonus();
+                    didBonus = true;
+                    didNote = "treino com " + b.getNpcName() + " (" + d.note() + ")";
+                }
             }
             var r = traitTrainingService.apply(sheet, b, gain);
             addFatigue(sheet, r != null && r.mental(), 1);
-            entryRepository.save(entry.gain(r == null ? 0 : gain).full(true)
+            entryRepository.save(entry.gain(r == null ? 0 : gain).full(true).didacticBonus(didBonus && r != null)
                     .status(r == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
                     .note(r == null ? "Traço indisponível para treino" : r.note() + (didNote == null ? "" : " | " + didNote)).build());
             log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "trait", null, r == null ? 0 : gain, r == null ? null : r.note());
@@ -394,12 +407,18 @@ public class TrainingService {
         addFatigue(sheet, mental, o.fatigue());
         int gain = o.lost() ? o.gain() : traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, target, o.gain());
         String note = o.note();
-        if (!o.lost() && isLesson(b) && !"KP".equals(target)) { // treino com instrutor: bônus de didática no ganho
-            var d = didactics(sheet, b);
-            gain += d.bonus();
-            note = (note == null ? "" : note + " | ") + "treino com " + b.getNpcName() + " (" + d.note() + ")";
+        boolean didBonus = false;
+        if (!o.lost() && isLesson(b) && !"KP".equals(target)) { // treino com instrutor: bônus de didática no ganho (1× por semana)
+            if (didacticUsedThisWeek(sheet, ts, day)) {
+                note = (note == null ? "" : note + " | ") + "treino com " + b.getNpcName() + " (bônus de didática já usado nesta semana)";
+            } else {
+                var d = didactics(sheet, b);
+                gain += d.bonus();
+                didBonus = true;
+                note = (note == null ? "" : note + " | ") + "treino com " + b.getNpcName() + " (" + d.note() + ")";
+            }
         }
-        entryRepository.save(entry.gain(gain).full(o.full())
+        entryRepository.save(entry.gain(gain).full(o.full()).didacticBonus(didBonus)
                 .status(o.lost() ? TrainingEntryStatus.LOST : TrainingEntryStatus.PENDING).note(note).build());
         log(sheet, ActivityCategory.PROGRESSION, "TRAINING", target, null, gain, o.note());
     }

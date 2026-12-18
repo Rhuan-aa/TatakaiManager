@@ -1859,3 +1859,5 @@ CREATE TABLE IF NOT EXISTS public.character_knowledge (
     level integer NOT NULL DEFAULT 0,
     points integer NOT NULL DEFAULT 0
 );
+
+ALTER TABLE training_entries ADD COLUMN IF NOT EXISTS didactic_bonus boolean NOT NULL DEFAULT false;

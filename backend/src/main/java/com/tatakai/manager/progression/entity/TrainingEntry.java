@@ -61,6 +61,10 @@ public class TrainingEntry {
     @Column(length = 300)
     private String note;
 
+    /** Bônus de didática de instrutor aplicado nesta entrada (fora da arte marcial: vale 1× por semana). */
+    @Column(name = "didactic_bonus", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean didacticBonus;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
