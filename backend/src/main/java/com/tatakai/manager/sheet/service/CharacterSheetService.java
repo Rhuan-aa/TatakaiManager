@@ -197,12 +197,28 @@ public class CharacterSheetService {
                 .build();
         applyBuild(sheet, req.name(), req.bodyType(), req.dominance(), req.heightM(), req.weightKg(),
                 req.attributes());
+        addBirthTraits(sheet, campaignId, req.traitIds());
         CharacterSheet saved = sheetRepository.save(sheet);
 
         activityLog.record(saved, requesterId, ActorRole.PLAYER, ActivityCategory.BUILD, "CREATE_SHEET",
                 null, null, saved.getName(), null, null);
         publish(SheetEvent.SHEET_CREATED, saved, ActivityCategory.BUILD, "CREATE_SHEET", member.getUser().getName());
         return toResponse(saved, true, Set.of());
+    }
+
+    /** Criação livre: o jogador escolhe os traços de nascença do catálogo (sem aplicar ganhos, os atributos são digitados). */
+    private void addBirthTraits(CharacterSheet sheet, UUID campaignId, List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) return;
+        if (ids.size() > 30) throw new InvalidCharacterSheetException("Traços demais para a criação");
+        for (UUID id : new java.util.LinkedHashSet<>(ids)) {
+            TraitDefinition t = catalogService.findTrait(id).orElseThrow(SheetEntryNotFoundException::new);
+            if (t.getCampaignId() != null && !t.getCampaignId().equals(campaignId)) throw new SheetEntryNotFoundException();
+            sheet.getTraits().add(CharacterTrait.builder().sheet(sheet).traitId(t.getId()).traitKey(t.getKey())
+                    .traitVersion(t.getVersion()).name(t.getName()).rarity(t.getRarity()).category(t.getCategory())
+                    .description(t.getDescription()).buildGains(t.getBuildGains())
+                    .acquiredIn(TraitAcquisition.INITIAL_BUILD).gainsApplied(false).build());
+        }
+        com.tatakai.manager.trait.service.TraitGrants.add(sheet, traitRegistry, catalogService.globalTraits(), TraitAcquisition.INITIAL_BUILD);
     }
 
     @Transactional(readOnly = true)
@@ -767,6 +783,7 @@ public class CharacterSheetService {
                         .traitVersion(t.getVersion()).name(t.getName()).rarity(t.getRarity())
                         .category(t.getCategory()).description(t.getDescription()).buildGains(t.getBuildGains())
                         .acquiredIn(TraitAcquisition.CAMPAIGN).gainsApplied(false).build());
+                com.tatakai.manager.trait.service.TraitGrants.add(s, traitRegistry, catalogService.globalTraits(), TraitAcquisition.CAMPAIGN);
                 return new Change(ActivityCategory.PROGRESSION, "trait", null, t.getName());
             }
             case ADD_SPEC -> {
@@ -832,6 +849,7 @@ public class CharacterSheetService {
                 CharacterTrait t = s.getTraits().stream().filter(x -> req.targetId().equals(x.getId()))
                         .findFirst().orElseThrow(SheetEntryNotFoundException::new);
                 s.getTraits().remove(t);
+                com.tatakai.manager.trait.service.TraitGrants.removeOrphans(s, traitRegistry); // Físico Perfeito leva os concedidos junto
                 return new Change(ActivityCategory.PROGRESSION, "trait:" + t.getId(), t.getName(), null);
             }
             default -> throw new InvalidCharacterSheetException("Ação inválida");

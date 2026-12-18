@@ -188,6 +188,37 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("Criação livre: o jogador escolhe traços de nascença do catálogo; entram como construção inicial, sem aplicar ganhos")
+    void create_withBirthTraits() {
+        when(ruleService.isEnabled(campaign.getId(), com.tatakai.manager.campaign.entity.OptionalRule.FREE_CREATION)).thenReturn(true);
+        var t = catalogTrait(null);
+        when(catalogService.findTrait(t.getId())).thenReturn(Optional.of(t));
+        var req = new CreateCharacterSheetRequest("Kaito", BodyType.MESOMORPH, Dominance.RIGHT, 1.8, null, attrs(12), List.of(t.getId()));
+
+        service.create(campaign.getId(), req, playerUser.getId());
+
+        var cap = org.mockito.ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheetRepository).save(cap.capture());
+        assertThat(cap.getValue().getTraits()).singleElement().satisfies(x -> {
+            assertThat(x.getName()).isEqualTo(t.getName());
+            assertThat(x.getAcquiredIn()).isEqualTo(com.tatakai.manager.catalog.entity.TraitAcquisition.INITIAL_BUILD);
+            assertThat(x.isGainsApplied()).isFalse();
+        });
+    }
+
+    @Test
+    @DisplayName("Criação livre: traço de outra campanha é recusado")
+    void create_withForeignBirthTrait_rejected() {
+        when(ruleService.isEnabled(campaign.getId(), com.tatakai.manager.campaign.entity.OptionalRule.FREE_CREATION)).thenReturn(true);
+        var foreign = catalogTrait(UUID.randomUUID());
+        when(catalogService.findTrait(foreign.getId())).thenReturn(Optional.of(foreign));
+        var req = new CreateCharacterSheetRequest("Kaito", BodyType.MESOMORPH, Dominance.RIGHT, 1.8, null, attrs(12), List.of(foreign.getId()));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(campaign.getId(), req, playerUser.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.SheetEntryNotFoundException.class);
+    }
+
+    @Test
     @DisplayName("Mestre não pode criar ficha (403)")
     void create_master_denied() {
         assertThatThrownBy(() -> service.create(campaign.getId(), createReq(), masterUser.getId()))

@@ -654,7 +654,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 ))}
                 {customOptions.map((a) => (
                   <option key={a.id} value={`${CUSTOM_OPTION_PREFIX}${a.id}`}>
-                    {a.name} · {a.idlePointCost} pts de ócio
+                    {a.name} · {a.restQuality ? 'Repouso extra (slot extra)' : `${a.idlePointCost} pts de ócio`}
                   </option>
                 ))}
               </select>

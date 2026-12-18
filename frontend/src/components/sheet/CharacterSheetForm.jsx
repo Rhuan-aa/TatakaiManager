@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { listTraits } from '../../api/catalog';
+import { RARITY, compareTraits, rarityTagStyle } from '../ui/rarity';
 import { createSheet, createNpcSheet, updateSheet, submitSheet } from '../../api/characterSheets';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -101,6 +103,49 @@ export function SheetFields({ f, set, errors = {} }) {
   );
 }
 
+/** Criação livre: escolha dos traços de nascença do catálogo, agrupados por raridade (os ganhos não são aplicados; os atributos são digitados). */
+function BirthTraits({ campaignId, value, onChange }) {
+  const [traits, setTraits] = useState([]);
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    let active = true;
+    listTraits(campaignId).then((d) => active && setTraits(d)).catch(() => {});
+    return () => { active = false; };
+  }, [campaignId]);
+  const term = q.trim().toLowerCase();
+  const groups = [];
+  [...traits].sort(compareTraits).filter((t) => !term || t.name.toLowerCase().includes(term)).forEach((t) => {
+    const label = RARITY[t.rarity]?.label ?? 'Outros';
+    const g = groups.find((x) => x.label === label);
+    if (g) g.items.push(t); else groups.push({ label, rarity: t.rarity, items: [t] });
+  });
+  const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  return (
+    <fieldset className="well flex flex-col gap-2">
+      <legend className="label">Traços de nascença ({value.length})</legend>
+      <p className="hint">Escolha os traços que o personagem já tem. Os efeitos valem; os números da ficha continuam os que você digitou acima.</p>
+      <input className="field" placeholder="Buscar traço…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar traço" />
+      <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+        {groups.map((g) => (
+          <div key={g.label}>
+            <span className="tag" style={rarityTagStyle(g.rarity)}>{g.label}</span>
+            <ul className="mt-1 grid gap-x-3 sm:grid-cols-2">
+              {g.items.map((t) => (
+                <li key={t.id}>
+                  <label className="flex items-center gap-1 text-xs">
+                    <input type="checkbox" checked={value.includes(t.id)} onChange={() => toggle(t.id)} />{t.name}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {traits.length > 0 && groups.length === 0 && <p className="hint">Nenhum traço encontrado.</p>}
+      </div>
+    </fieldset>
+  );
+}
+
 /**
  * Criação (sem `sheet`) ou edição. Modo NPC: `npcId` (sem aprovação); `initialValues` pré-preenche a criação.
  * `create(payload)` substitui a criação padrão (ficha instantânea do Mestre) e também dispensa aprovação.
@@ -110,9 +155,11 @@ export default function CharacterSheetForm({ campaignId, npcId, create, initialV
   const [f, setF] = useState(() => initialSheetFields(sheet, initialValues));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [birthTraits, setBirthTraits] = useState([]);
+  const playerCreate = !sheet && !npcId && !create; // criação livre do jogador
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
 
-  const payload = () => sheetPayload(f);
+  const payload = () => (playerCreate && birthTraits.length ? { ...sheetPayload(f), traitIds: birthTraits } : sheetPayload(f));
 
   async function save(andSubmit) {
     setBusy(true);
@@ -144,6 +191,7 @@ export default function CharacterSheetForm({ campaignId, npcId, create, initialV
         </label>
       </div>
       <SheetFields f={f} set={set} errors={errors} />
+      {playerCreate && campaignId && <BirthTraits campaignId={campaignId} value={birthTraits} onChange={setBirthTraits} />}
       {children}
 
       <div className="flex flex-wrap gap-2">

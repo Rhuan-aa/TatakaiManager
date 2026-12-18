@@ -476,6 +476,11 @@ public class CatalogService {
         return result;
     }
 
+    /** Traços do livro (sem campanha), para concessões entre traços. */
+    public List<TraitDefinition> globalTraits() {
+        return traitRepository.findByCampaignIdIsNull();
+    }
+
     public Optional<TraitDefinition> findTrait(UUID id) {
         return traitRepository.findById(id);
     }

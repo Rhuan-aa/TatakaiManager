@@ -672,6 +672,7 @@ public class CharacterBuildService {
                     .description(t.getDescription()).buildGains(t.getBuildGains())
                     .acquiredIn(TraitAcquisition.INITIAL_BUILD).gainsApplied(true).build());
         }
+        com.tatakai.manager.trait.service.TraitGrants.add(s, traits, catalog.globalTraits(), TraitAcquisition.INITIAL_BUILD);
         for (Clan cl : g.clans()) {
             s.getClans().add(CharacterClan.builder().sheet(s).clanId(cl.getId()).clanVersion(cl.getVersion())
                     .name(cl.getName()).buildGains(cl.getBuildGains()).build());

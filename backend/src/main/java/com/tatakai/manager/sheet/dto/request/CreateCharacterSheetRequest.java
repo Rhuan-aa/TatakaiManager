@@ -29,5 +29,13 @@ public record CreateCharacterSheetRequest(
         /** null => SheetRules.initialWeight */
         Double weightKg,
 
-        @NotNull(message = "os atributos são obrigatórios") @Valid AttributesPayload attributes
-) {}
+        @NotNull(message = "os atributos são obrigatórios") @Valid AttributesPayload attributes,
+
+        /** Criação livre: traços de nascença escolhidos do catálogo (opcional). */
+        java.util.List<java.util.UUID> traitIds
+) {
+    public CreateCharacterSheetRequest(String name, BodyType bodyType, Dominance dominance, Double heightM,
+                                       Double weightKg, AttributesPayload attributes) {
+        this(name, bodyType, dominance, heightM, weightKg, attributes, null);
+    }
+}
