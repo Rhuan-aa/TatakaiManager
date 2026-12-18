@@ -7,6 +7,13 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 # JPA / Hibernate — validate em produção (schema via migração); update no compose/dev contra Postgres novo
 spring.jpa.hibernate.ddl-auto=${DDL_AUTO:validate}
 spring.jpa.show-sql=false
+
+# Migração: roda db/upgrade.sql (idempotente) a cada subida, ANTES do Hibernate validar o schema.
+# O arquivo inteiro vai como um comando só (tem blocos DO $$ com ';' dentro). DB_RUN_UPGRADE=never desliga.
+spring.sql.init.mode=${DB_RUN_UPGRADE:always}
+spring.sql.init.schema-locations=classpath:db/upgrade.sql
+spring.sql.init.separator=^^^ END OF SCRIPT ^^^
+spring.sql.init.continue-on-error=false
 spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
 spring.jpa.properties.hibernate.format_sql=true
 
