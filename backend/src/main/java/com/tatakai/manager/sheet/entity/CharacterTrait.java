@@ -43,6 +43,11 @@ public class CharacterTrait {
 
     private String name;
 
+    /** TRAIT ou SPEC: Specs usam a mesma linha da ficha (treino e evolução iguais aos do traço). */
+    @Column(length = 10, nullable = false, columnDefinition = "varchar(10) not null default 'TRAIT'")
+    @Builder.Default
+    private String kind = "TRAIT";
+
     @Column(name = "trait_key", length = 40)
     private String traitKey;
 

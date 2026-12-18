@@ -53,6 +53,9 @@ public final class ChangeSummary {
             case END_BOMB_ENTRY -> "Encerrar Ciclo ou efeito de bomba";
             case RESOLVE_BOMB_PENDING -> "Resolver escolha de bomba: " + c.field();
             case ADJUST_LIMITER -> "Limitador " + ATTR.getOrDefault(String.valueOf(c.field()), RES.getOrDefault(String.valueOf(c.field()), "?")) + " " + signed(v);
+            case ADD_SPEC -> "Adicionar Spec: " + c.field();
+            case SET_KNOWLEDGE -> "Conhecimento " + c.field() + ": nível " + nz(v);
+            case REMOVE_KNOWLEDGE -> "Remover conhecimento: " + c.field();
             case SET_SOCIAL -> "Social " + c.field() + ": " + c.value();
             case SET_MISSING_PART -> (Boolean.TRUE.equals(c.missing()) ? "Marcar parte perdida: " : "Restaurar parte: ") + c.bodyPart();
         };

@@ -5,6 +5,8 @@ export const RARITY = {
   EPIC: { label: 'Épico', color: 'var(--rarity-epic)', order: 2 },
   LEGENDARY: { label: 'Lendário', color: 'var(--rarity-legendary)', order: 3 },
   DIVINE: { label: 'Divino', color: 'var(--rarity-divine)', order: 4 },
+  MYTHIC: { label: 'Mítico', color: 'var(--rarity-mythic)', order: 5 },
+  GENERIC: { label: 'Genérico', color: 'var(--rarity-generic)', order: -1 },
 };
 
 export const TRAIT_CATEGORIES = [

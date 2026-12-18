@@ -1849,3 +1849,13 @@ ALTER TABLE public.character_arts ADD COLUMN IF NOT EXISTS learning_points integ
 ALTER TABLE public.training_entries ADD COLUMN IF NOT EXISTS character_art_id uuid;
 ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS adjustments jsonb DEFAULT '[]';
 ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS edit_reason character varying(200);
+ALTER TABLE public.character_traits ADD COLUMN IF NOT EXISTS kind character varying(10) NOT NULL DEFAULT 'TRAIT';
+CREATE TABLE IF NOT EXISTS public.character_knowledge (
+    id uuid NOT NULL PRIMARY KEY,
+    sheet_id uuid NOT NULL,
+    knowledge_key character varying(60) NOT NULL,
+    name character varying(100) NOT NULL,
+    restricted boolean NOT NULL DEFAULT false,
+    level integer NOT NULL DEFAULT 0,
+    points integer NOT NULL DEFAULT 0
+);

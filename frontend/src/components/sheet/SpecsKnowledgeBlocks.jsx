@@ -1,0 +1,124 @@
+import { useEffect, useState } from 'react';
+import { listKnowledge, listSpecs } from '../../api/catalog';
+import { gmAdjust } from '../../api/characterSheets';
+import { parseApiError } from '../../api/parseApiError';
+import { useToast } from '../../contexts/ToastContext';
+import { RARITY, rarityTagStyle } from '../ui/rarity';
+import RichText from '../ui/RichText';
+import { LEVEL_LABEL } from '../catalog/SpecsKnowledgeCatalog';
+
+const LEVELS = ['Sem nível (estudando)', 'Básico', 'Intermediário', 'Avançado', 'Especialista'];
+
+/** Uma Spec da ficha: nome, raridade e o efeito do catálogo (a ficha guarda só nome/descrição). */
+export function SpecItem({ t, specs, canRemove, onRemove }) {
+  const def = specs?.find((s) => s.name === t.name);
+  return (
+    <li>
+      <details className="bubble min-w-0 p-2 text-sm">
+        <summary className="flex cursor-pointer flex-wrap items-center gap-2">
+          <strong className="panel-title">{t.name}</strong>
+          <span className="tag" style={rarityTagStyle(t.rarity)}>{RARITY[t.rarity]?.label ?? t.rarity}</span>
+          {def?.type && <span className="tag">{def.type}</span>}
+        </summary>
+        <div className="mt-2 flex flex-col gap-2">
+          {(def?.description ?? t.description) && <RichText text={def?.description ?? t.description} />}
+          {def?.effects?.map((e, i) => (
+            <div key={i}>{e.name && <strong className="panel-title">{e.name}</strong>}<RichText text={e.text} /></div>
+          ))}
+          {def?.requirements && <p className="hint"><strong>Requisitos:</strong> {def.requirements}</p>}
+          {def?.evolvesTo?.length > 0 && <p className="hint"><strong>Evolui para:</strong> {def.evolvesTo.join(', ')}</p>}
+          {canRemove && <button type="button" className="btn-ghost self-start" onClick={() => onRemove(t)}>Remover Spec</button>}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+/** Carrega os catálogos uma vez por montagem. */
+export function useRefCatalogs() {
+  const [data, setData] = useState({ specs: null, knowledge: null });
+  useEffect(() => {
+    let active = true;
+    Promise.all([listSpecs(), listKnowledge()]).then(([specs, knowledge]) => active && setData({ specs, knowledge }))
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return data;
+}
+
+export function KnowledgeList({ items, canEdit, onSet, onRemove }) {
+  if (!items.length) return <p className="text-sm">Nenhum conhecimento.</p>;
+  return (
+    <ul className="flex flex-col gap-2">
+      {items.map((k) => (
+        <li key={k.id} className="bubble flex flex-wrap items-center gap-2 p-2 text-sm">
+          <strong className="panel-title">{k.name}</strong>
+          <span className="tag">{k.level > 0 ? `${LEVEL_LABEL[['', 'BASIC', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'][k.level]]} (+${k.bonus})` : 'Estudando'}</span>
+          {k.restricted && <span className="tag-accent tag" title="Conhecimento Restrito">R</span>}
+          {k.area && <span className="hint">{k.area}</span>}
+          {k.cost != null && (
+            <span className="ml-auto flex items-center gap-2" title="Pontos de estudo para o próximo nível">
+              <span className="meter w-24" role="meter" aria-label={`Estudo de ${k.name}`} aria-valuenow={k.points} aria-valuemin={0} aria-valuemax={k.cost}>
+                <span className="meter-fill" style={{ width: `${Math.min(100, (k.points / k.cost) * 100)}%` }} />
+              </span>
+              <span className="tag">{k.points}/{k.cost}</span>
+            </span>
+          )}
+          {canEdit && (
+            <span className="flex items-center gap-2">
+              <select className="field !mt-0 !w-auto" aria-label={`Nível de ${k.name}`} value={k.level}
+                onChange={(e) => onSet(k.key, Number(e.target.value))}>
+                {LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
+              </select>
+              <button type="button" className="btn-ghost" onClick={() => onRemove(k)}>Remover</button>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Mestre: escolhe Spec ou Conhecimento do catálogo e aplica por ajuste da ficha (motivo registrado). */
+export function SpecKnowledgeAdder({ sheetId, specs, knowledge, have, onChange }) {
+  const toast = useToast();
+  const [spec, setSpec] = useState('');
+  const [know, setKnow] = useState('');
+  const [level, setLevel] = useState(1);
+
+  async function apply(body, ok) {
+    try {
+      onChange?.(await gmAdjust(sheetId, { reason: 'Ajuste do Mestre', ...body }));
+      toast(ok, 'success');
+    } catch (err) { toast(parseApiError(err).message, 'error'); }
+  }
+  const free = (specs ?? []).filter((s) => !have.specs.has(s.name));
+  const freeK = (knowledge ?? []).filter((k) => !have.knowledge.has(k.key));
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1 text-xs uppercase">Adicionar Spec
+        <select className="field" value={spec} onChange={(e) => setSpec(e.target.value)}>
+          <option value="">Escolha…</option>
+          {free.map((s) => <option key={s.key} value={s.key}>{s.name} ({RARITY[s.rarity]?.label})</option>)}
+        </select>
+      </label>
+      <button type="button" className="btn-secondary" disabled={!spec}
+        onClick={() => apply({ action: 'ADD_SPEC', field: spec }, 'Spec adicionada').then(() => setSpec(''))}>Adicionar</button>
+      <label className="flex flex-col gap-1 text-xs uppercase">Conhecimento
+        <select className="field" value={know} onChange={(e) => setKnow(e.target.value)}>
+          <option value="">Escolha…</option>
+          {freeK.map((k) => <option key={k.key} value={k.key}>{k.name}{k.restricted ? ' (R)' : ''}</option>)}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-xs uppercase">Nível
+        <select className="field" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+          {LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
+        </select>
+      </label>
+      <button type="button" className="btn-secondary" disabled={!know}
+        onClick={() => apply({ action: 'SET_KNOWLEDGE', field: know, value: level }, 'Conhecimento definido').then(() => setKnow(''))}>
+        Definir
+      </button>
+    </div>
+  );
+}

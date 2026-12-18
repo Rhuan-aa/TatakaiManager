@@ -13,5 +13,6 @@ public record CharacterTraitResponse(
         String traitKey,
         com.tatakai.manager.trait.plugin.Coverage coverage, String note,
         java.util.List<com.tatakai.manager.trait.plugin.TraitCounter> counters,
-        java.util.List<com.tatakai.manager.trait.plugin.TraitAction> actions
+        java.util.List<com.tatakai.manager.trait.plugin.TraitAction> actions,
+        String kind
 ) {}

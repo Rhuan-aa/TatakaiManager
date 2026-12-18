@@ -12,6 +12,8 @@ import com.tatakai.manager.sheet.service.rules.BombRules;
 import com.tatakai.manager.sheet.service.rules.DoseRules;
 import com.tatakai.manager.roll.service.RollService;
 import com.tatakai.manager.sheet.entity.BodyPart;
+import com.tatakai.manager.sheet.entity.CharacterKnowledge;
+import com.tatakai.manager.sheet.dto.response.CharacterKnowledgeResponse;
 import com.tatakai.manager.sheet.dto.response.SheetUpdateMessage.SheetEvent;
 
 import com.tatakai.manager.auth.entity.User;
@@ -29,6 +31,9 @@ import com.tatakai.manager.catalog.entity.TraitAcquisition;
 import com.tatakai.manager.catalog.entity.TraitDefinition;
 import com.tatakai.manager.catalog.service.CatalogService;
 import com.tatakai.manager.catalog.service.ConsumableCatalog;
+import com.tatakai.manager.catalog.service.KnowledgeCatalog;
+import com.tatakai.manager.catalog.service.SpecCatalog;
+import com.tatakai.manager.progression.service.rules.KnowledgeRules;
 import com.tatakai.manager.catalog.service.EquipmentCatalog;
 import com.tatakai.manager.catalog.service.WeaponCatalog;
 import com.tatakai.manager.npc.entity.CampaignNpc;
@@ -136,6 +141,8 @@ public class CharacterSheetService {
     private final RollService rollService;
     private final BombService bombs;
     private final TraitRegistry traitRegistry;
+    private final SpecCatalog specCatalog = new SpecCatalog();
+    private final KnowledgeCatalog knowledgeCatalog = new KnowledgeCatalog();
     private final WeaponCatalog weaponCatalog = new WeaponCatalog();
     private final EquipmentCatalog equipmentCatalog = new EquipmentCatalog();
     private final ConsumableCatalog consumableCatalog = new ConsumableCatalog();
@@ -742,6 +749,44 @@ public class CharacterSheetService {
                         .acquiredIn(TraitAcquisition.CAMPAIGN).gainsApplied(false).build());
                 return new Change(ActivityCategory.PROGRESSION, "trait", null, t.getName());
             }
+            case ADD_SPEC -> {
+                SpecCatalog.Def d = specCatalog.find(req.field() == null ? "" : req.field().trim())
+                        .orElseThrow(() -> new InvalidCharacterSheetException("Spec desconhecida"));
+                if (s.getTraits().stream().anyMatch(x -> "SPEC".equals(x.getKind()) && d.name().equalsIgnoreCase(x.getName()))) {
+                    throw new InvalidCharacterSheetException("A ficha já possui esta Spec");
+                }
+                s.getTraits().add(CharacterTrait.builder().sheet(s).kind("SPEC").name(d.name())
+                        .rarity(com.tatakai.manager.catalog.entity.TraitRarity.valueOf(d.rarity()))
+                        .category(d.category() == null ? null : com.tatakai.manager.catalog.entity.TraitCategory.valueOf(d.category()))
+                        .description(d.description()).acquiredIn(TraitAcquisition.CAMPAIGN).gainsApplied(false).build());
+                return new Change(ActivityCategory.PROGRESSION, "spec", null, d.name());
+            }
+            case SET_KNOWLEDGE -> {
+                KnowledgeCatalog.Def d = knowledgeCatalog.find(req.field() == null ? "" : req.field().trim())
+                        .orElseThrow(() -> new InvalidCharacterSheetException("Conhecimento desconhecido"));
+                int level = requireValue(req);
+                if (level < 0 || level > KnowledgeRules.MAX_LEVEL) {
+                    throw new InvalidCharacterSheetException("Nível de conhecimento de 0 a 4");
+                }
+                CharacterKnowledge k = s.getKnowledge().stream().filter(x -> d.key().equals(x.getKnowledgeKey()))
+                        .findFirst().orElse(null);
+                String before = k == null ? null : String.valueOf(k.getLevel());
+                if (k == null) {
+                    k = CharacterKnowledge.builder().sheet(s).knowledgeKey(d.key()).name(d.name())
+                            .restricted(d.restricted()).build();
+                    s.getKnowledge().add(k);
+                }
+                k.setLevel(level);
+                k.setPoints(0);
+                return new Change(ActivityCategory.PROGRESSION, "knowledge:" + d.key(), before, d.name() + " " + level);
+            }
+            case REMOVE_KNOWLEDGE -> {
+                CharacterKnowledge k = s.getKnowledge().stream().filter(x -> x.getKnowledgeKey().equals(req.field()))
+                        .findFirst().orElseThrow(SheetEntryNotFoundException::new);
+                s.getKnowledge().remove(k);
+                return new Change(ActivityCategory.PROGRESSION, "knowledge:" + k.getKnowledgeKey(),
+                        k.getName() + " " + k.getLevel(), null);
+            }
             case REMOVE_TRAIT -> {
                 if (req.targetId() == null) throw new InvalidCharacterSheetException("Informe o traço");
                 CharacterTrait t = s.getTraits().stream().filter(x -> req.targetId().equals(x.getId()))
@@ -1167,9 +1212,12 @@ public class CharacterSheetService {
                         t.getRarity(), t.getCategory(), t.getDescription(), t.getAcquiredIn(), t.isGainsApplied(),
                         t.isGainsApplied() ? t.getBuildGains() : null, t.getTraitKey(),
                             v == null ? Coverage.TEXT : v.coverage(), v == null ? null : v.note(),
-                            v == null ? List.of() : v.counters(), v == null ? List.of() : v.actions());
+                            v == null ? List.of() : v.counters(), v == null ? List.of() : v.actions(),
+                            t.getKind());
                 })
                 .toList() : null;
+        List<CharacterKnowledgeResponse> knowledgeList = (npc ? privileged : !hidden.contains(SheetSection.KNOWLEDGE))
+                ? s.getKnowledge().stream().map(this::knowledgeResponse).toList() : null;
         boolean showClans = npc ? !hidden.contains(SheetSection.CLANS) : showTraits;
         List<CharacterClanResponse> clans = showClans ? s.getClans().stream()
                 .map(c -> new CharacterClanResponse(c.getId(), c.getClanId(), c.getName(),
@@ -1191,7 +1239,15 @@ public class CharacterSheetService {
                 showInj && !hidden.contains(SheetSection.BODY_MAP)
                         ? s.getWounds().stream().map(WoundMarkResponse::of).toList() : null,
                 npc ? null : com.tatakai.manager.sheet.service.rules.SocialRules.of(s.getFame(), s.getFameAdjustment(),
-                        s.getUnderworldFame(), s.getUnderworldFameAdjustment(), s.getHeat(), s.getHeatAdjustment()));
+                        s.getUnderworldFame(), s.getUnderworldFameAdjustment(), s.getHeat(), s.getHeatAdjustment()),
+                knowledgeList);
+    }
+
+    private CharacterKnowledgeResponse knowledgeResponse(CharacterKnowledge k) {
+        String area = knowledgeCatalog.find(k.getKnowledgeKey()).map(KnowledgeCatalog.Def::area).orElse(null);
+        Integer cost = KnowledgeRules.cost(k.getLevel() + 1, k.isRestricted());
+        return new CharacterKnowledgeResponse(k.getId(), k.getKnowledgeKey(), k.getName(), area, k.isRestricted(),
+                k.getLevel(), KnowledgeRules.bonus(k.getLevel()), k.getPoints(), cost);
     }
 
     /** Tipos de imagem por ficha, numa consulta só e sem carregar os bytes. */

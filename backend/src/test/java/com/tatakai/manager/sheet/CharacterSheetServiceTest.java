@@ -668,6 +668,34 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("Specs e Conhecimentos: Mestre adiciona Spec do catálogo, define e remove nível de conhecimento")
+    void gm_specsEConhecimentos() {
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.ADD_SPEC, "PRECISAO", null,
+                "motivo", null, null, null), masterUser.getId());
+        assertThat(sheet.getTraits()).singleElement().satisfies(t -> {
+            assertThat(t.getKind()).isEqualTo("SPEC");
+            assertThat(t.getName()).isEqualTo("Precisão");
+            assertThat(t.getRarity()).isEqualTo(com.tatakai.manager.catalog.entity.TraitRarity.GENERIC);
+        });
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.ADD_SPEC,
+                "PRECISAO", null, "motivo", null, null, null), masterUser.getId()))
+                .isInstanceOf(InvalidCharacterSheetException.class);
+
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.SET_KNOWLEDGE, "MEDICINA", 2,
+                "motivo", null, null, null), masterUser.getId());
+        assertThat(sheet.getKnowledge()).singleElement().satisfies(k -> {
+            assertThat(k.getLevel()).isEqualTo(2);
+            assertThat(k.isRestricted()).isFalse();
+        });
+        service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(GmAction.REMOVE_KNOWLEDGE, "MEDICINA", null,
+                "motivo", null, null, null), masterUser.getId());
+        assertThat(sheet.getKnowledge()).isEmpty();
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), new GmAdjustmentRequest(
+                GmAction.SET_KNOWLEDGE, "MEDICINA", 5, "motivo", null, null, null), masterUser.getId()))
+                .isInstanceOf(InvalidCharacterSheetException.class);
+    }
+
+    @Test
     @DisplayName("Sprint 10 — F2 Construção Inicial: ADD_TRAIT rejeita traço de outra campanha e duplicado")
     void gm_addTrait_rejections() {
         var foreign = catalogTrait(UUID.randomUUID());

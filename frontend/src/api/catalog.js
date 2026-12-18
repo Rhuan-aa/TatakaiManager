@@ -101,3 +101,13 @@ export async function checkAssembly(body) {
 export const listWeapons = async () => (await client.get('/catalog/weapons')).data;
 export const listEquipment = async () => (await client.get('/catalog/equipment')).data;
 export const listConsumables = async () => (await client.get('/catalog/consumables')).data;
+
+export async function listSpecs() {
+  const { data } = await client.get('/catalog/specs');
+  return data;
+}
+
+export async function listKnowledge() {
+  const { data } = await client.get('/catalog/knowledge');
+  return data;
+}

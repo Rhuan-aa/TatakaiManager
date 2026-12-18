@@ -694,6 +694,118 @@ def structure_borrowed(arts):
                 a["borrowed"].append({"art": source["name"], "name": t["name"], "graduation": grad})
 
 
+# ---------- specs e conhecimentos ----------
+SPECS = ROOT / "contexto/specs/SPECS"
+CONHEC = ROOT / "contexto/conhecimentos/CONHECIMENTO"
+SPEC_RARITIES = [("Genérico", "GENERIC"), ("Comum", "COMMON"), ("Raro", "RARE"), ("Épico", "EPIC"),
+                 ("Lendário", "LEGENDARY"), ("Mítico", "MYTHIC"), ("Divino", "DIVINE")]
+RESTRICTED = {"arte da guerra", "submundo do crime", "conspiracoes verdadeiras", "mundo perdido"}  # (R) do capítulo
+LEVELS = {"basico": "BASIC", "intermediario": "INTERMEDIATE", "avancado": "ADVANCED", "especialista": "EXPERT"}
+
+
+def link_free(s):
+    return re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s or "")
+
+
+def spec_stats(path):
+    """Seção Estatísticas de uma Spec: rank, tipo, evolui para, requisito de, requisitos."""
+    st = {}
+    for raw, lines in headings(read(path)):
+        if htitle(raw) != "estatisticas":
+            continue
+        for ln in lines:
+            m = re.match(r"^([^:]+):\s*(.*)$", clean(link_free(ln)))
+            if m:
+                st[noacc(m.group(1))] = m.group(2).strip()
+    return st
+
+
+def names(v):
+    flat = re.sub(r"\s*\([^)]*\)", "", v or "")  # "Calejamento (Raro, níveis 4-5)" -> "Calejamento"
+    out = []
+    for x in re.split(r",| e ", flat):
+        x = x.strip()
+        if x and x != "—" and x not in out:
+            out.append(x)
+    return out
+
+
+def build_specs():
+    out, seen = [], set()
+    for rname, enum in SPEC_RARITIES:
+        d = SPECS / rname
+        if not d.is_dir():
+            continue
+        best = {}
+        for f in sorted(d.glob("*.md")):
+            n = strip_hash(f.stem)
+            if "(old)" in n.lower():
+                continue
+            k, h = noacc(n), f.stem[-32:]
+            if k not in best or h > best[k][0]:
+                best[k] = (h, f)
+        for k, (_, f) in sorted(best.items()):
+            t = parse_trait(f, enum, [], gains=False)
+            st = spec_stats(f)
+            tipo = noacc(st.get("tipo", ""))
+            cat = ("PHYSICAL" if tipo.startswith("fisic") else "MENTAL" if tipo.startswith("mental")
+                   else "HYBRID" if tipo.startswith("hibrid") else None)
+            pas, ati = "passiv" in tipo, ("ativ" in tipo or "acao" in tipo)
+            act = "BOTH" if pas and ati else "PASSIVE" if pas else "ACTIVE" if ati else None
+            key = slug(t["name"])
+            if key in seen:
+                continue
+            seen.add(key)
+            req = st.get("requisitos", "—")
+            out.append({"key": key, "name": t["name"], "rarity": enum, "category": cat, "activation": act,
+                        "type": nul(st.get("tipo")), "description": t["description"], "effects": t["effects"],
+                        "evolvesTo": names(st.get("evolui para")), "requirementOf": names(st.get("requisito de")),
+                        "requirements": None if req in ("—", "") else req})
+    return out
+
+
+def build_knowledge():
+    out = []
+    for area in sorted(p for p in CONHEC.iterdir() if p.is_dir()):
+        for f in sorted(area.glob("*.md")):
+            name = strip_hash(f.stem)
+            desc, levels, apps, system = [], {}, [], []
+            for raw, lines in headings(read(f)):
+                t = htitle(raw)
+                if t == "descricao":
+                    desc = lines
+                elif t == "no sistema":
+                    system = lines
+                elif t in ("niveis", "aplicacoes", "geral"):
+                    blocks, cur = [], None
+                    for ln in lines:
+                        lt = light(ln)
+                        if "➥" in lt[:6]:
+                            cur = [clean(lt.split("➥", 1)[1]), []]
+                            blocks.append(cur)
+                        elif cur is not None:
+                            cur[1].append(ln)
+                    if t == "niveis":
+                        for head, ls in blocks:
+                            levels[LEVELS.get(noacc(head), head)] = nul(clean_block(ls))
+                    else:
+                        for head, ls in blocks:
+                            m = re.match(r"^(.*?)\s*\(([^)·]+)(?:·\s*([^)]+))?\)\s*$", head)
+                            apps.append({"name": (m.group(1) if m else head).strip(),
+                                         "level": LEVELS.get(noacc(m.group(2).strip())) if m else None,
+                                         "scope": nul(m.group(3)) if m and m.group(3) else None,
+                                         "text": nul(clean_block(ls))})
+            text = read(f)
+            m = re.search(r"\*\*Profiss[^*]*\*\*\.?\s*(.*)", text)
+            jobs = nul(clean(link_free(m.group(1)))) if m else None
+            m = re.search(r"\*\*Fontes:\*\*\s*(.*)", text)
+            sources = nul(clean(link_free(m.group(1)))) if m else None
+            out.append({"key": slug(name), "name": name, "area": area.name, "restricted": noacc(name) in RESTRICTED,
+                        "description": nul(clean_block(desc)), "levels": levels, "applications": apps,
+                        "system": nul(clean_block(system)) if system else None, "jobs": jobs, "sources": sources})
+    return out
+
+
 def dump(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -706,6 +818,10 @@ def main():
     structure_arts(arts)
     structure_borrowed(arts)
     dump(OUT / "arts.json", arts)
+    specs, knowledge = build_specs(), build_knowledge()
+    dump(OUT / "specs.json", specs)
+    dump(OUT / "knowledge.json", knowledge)
+    print(f"specs.json: {len(specs)} specs | knowledge.json: {len(knowledge)} conhecimentos")
     print(f"traits.json: {len(traits)} traços")
     for r, s in tstats.items():
         print(f"  {r}: {s['n']}"

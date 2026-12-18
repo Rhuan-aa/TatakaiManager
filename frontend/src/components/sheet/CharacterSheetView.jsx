@@ -36,6 +36,8 @@ const DOSE_LABELS = { ANALGESICO: 'Analgésico', CALMANTE: 'Calmante', POMADA: '
   PRE_TREINO: 'Pré-Treino', ANFETAMINA: 'Anfetamina', ESTIMULANTE: 'Estimulante de Combate', ADRENALINA_SINTETICA: 'Adrenalina Sintética' };
 import Icon from '../ui/Icon';
 import PressurePanel from './PressurePanel';
+import { KnowledgeList, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
+import { gmAdjust } from '../../api/characterSheets';
 import BleedEdge from '../ui/BleedEdge';
 import AuraLayers from '../ui/AuraLayers';
 import ConditionFx from '../ui/ConditionFx';
@@ -425,6 +427,7 @@ function InteractionsBlock({ items }) {
 export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, campaignId, refreshKey = 0, onChange, onBack, onDeleted, focusSection, interactions }) {
   const { user } = useAuth();
   const toast = useToast();
+  const ref = useRefCatalogs();
   const [editing, setEditing] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const editCtl = useEditDraft();
@@ -570,7 +573,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
           <div className="flex flex-col gap-3">
             {sheet.traits && (sheet.traits.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
               <ul className="sheet-traits">
-                {sheet.traits.map((t) => <TraitItem key={t.id} t={t} campaignId={campaignId} isNpc={isNpc} sheetId={sheet.id}
+                {sheet.traits.filter((t) => t.kind !== 'SPEC').map((t) => <TraitItem key={t.id} t={t} campaignId={campaignId} isNpc={isNpc} sheetId={sheet.id}
                   canUse={isOwner || isMaster} isMaster={isMaster} onChange={onChange} />)}
               </ul>
             ))}
@@ -588,6 +591,34 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
           </div>
         )}
       </Block>
+  );
+
+  const specList = (sheet.traits ?? []).filter((t) => t.kind === 'SPEC');
+  const knowList = sheet.knowledge ?? [];
+  async function gm(body, msg) {
+    try { onChange?.(await gmAdjust(sheet.id, { reason: 'Ajuste do Mestre', ...body })); toast(msg, 'success'); }
+    catch (err) { toast(parseApiError(err).message, 'error'); }
+  }
+  const specsBlock = show(sheet.traits) && (specList.length > 0 || isMaster) && (
+    <Block title="Specs">
+      {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
+        <ul className="sheet-traits">
+          {specList.map((t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isMaster}
+            onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />)}
+        </ul>
+      )}
+    </Block>
+  );
+  const knowledgeBlock = show(sheet.knowledge) && (knowList.length > 0 || isMaster) && (
+    <Block title="Conhecimentos">
+      <div className="flex flex-col gap-3">
+        <KnowledgeList items={knowList} canEdit={isMaster}
+          onSet={(key, level) => gm({ action: 'SET_KNOWLEDGE', field: key, value: level }, 'Nível atualizado')}
+          onRemove={(k) => gm({ action: 'REMOVE_KNOWLEDGE', field: k.key }, 'Conhecimento removido')} />
+        {isMaster && <SpecKnowledgeAdder sheetId={sheet.id} specs={ref.specs} knowledge={ref.knowledge} onChange={onChange}
+          have={{ specs: new Set(specList.map((t) => t.name)), knowledge: new Set(knowList.map((k) => k.key)) }} />}
+      </div>
+    </Block>
   );
 
   const overview = (
@@ -856,7 +887,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
   );
 
   const tabs = [
-    { id: 'overview', label: 'Visão Geral', alert: parts.overview, node: <div className="flex flex-col gap-4">{overview}{traitsBlock}</div> },
+    { id: 'overview', label: 'Visão Geral', alert: parts.overview, node: <div className="flex flex-col gap-4">{overview}{traitsBlock}{specsBlock}{knowledgeBlock}</div> },
     seesPrivate && { id: 'martial', label: 'Artes Marciais', node: martial },
     npcView && ['ARTS', 'BASES', 'TECHNIQUES'].some((s) => sheet.visibleSections.includes(s))
       && { id: 'martial', label: 'Artes Marciais', node: <NpcMartialView campaignId={campaignId} npcId={sheet.npcId} /> },

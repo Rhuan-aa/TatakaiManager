@@ -50,6 +50,8 @@
   --rarity-epic: #c084fc;       /* roxo */
   --rarity-legendary: #fb923c;  /* laranja */
   --rarity-divine: #f472b6;     /* rosa */
+  --rarity-mythic: #facc15;     /* dourado */
+  --rarity-generic: #d4d4d8;    /* cinza claro */
 
   /* Caixas de estatística de bases e técnicas */
   --stat-function: #f472b6;     /* Função: rosa */
@@ -129,6 +131,8 @@ body {
   --rarity-epic: #7e22ce;
   --rarity-legendary: #c2410c;
   --rarity-divine: #be185d;
+  --rarity-mythic: #a16207;
+  --rarity-generic: #3f3f46;
 
   --stat-function: #be185d;
   --stat-complexity: #7e22ce;

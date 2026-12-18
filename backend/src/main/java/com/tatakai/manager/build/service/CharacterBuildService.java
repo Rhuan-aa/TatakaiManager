@@ -755,6 +755,8 @@ public class CharacterBuildService {
             case EPIC -> "Épico";
             case LEGENDARY -> "Lendário";
             case DIVINE -> "Divino";
+            case MYTHIC -> "Mítico";
+            case GENERIC -> "Genérico";
         };
     }
 
@@ -765,6 +767,8 @@ public class CharacterBuildService {
             case EPIC -> "Épicos";
             case LEGENDARY -> "Lendários";
             case DIVINE -> "Divinos";
+            case MYTHIC -> "Míticos";
+            case GENERIC -> "Genéricos";
         };
     }
 

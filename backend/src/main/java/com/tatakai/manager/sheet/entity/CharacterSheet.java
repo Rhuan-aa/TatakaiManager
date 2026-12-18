@@ -175,6 +175,10 @@ public class CharacterSheet {
 
     @OneToMany(mappedBy = "sheet", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    private List<CharacterKnowledge> knowledge = new ArrayList<>();
+
+    @OneToMany(mappedBy = "sheet", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<CharacterClan> clans = new ArrayList<>();
 
     /** Partes do corpo perdidas: só marcação visual, sem efeito mecânico. */

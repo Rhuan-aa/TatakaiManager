@@ -1,0 +1,1304 @@
+[
+  {
+    "key": "ANATOMIA",
+    "name": "Anatomia",
+    "area": "Ciências Biologicas",
+    "restricted": false,
+    "description": "O fisioterapeuta pede que o lutador ande até a parede e volte. Não olha para o rosto dele, olha para o calcanhar. O pé esquerdo toca o chão um instante a menos que o direito, o quadril compensa, o ombro sobe para equilibrar, e a história inteira de um joelho mal curado aparece em oito passos.\nEnquanto a Medicina cuida do corpo que precisa sarar, a Anatomia lê o corpo em movimento: o que cada músculo puxa, onde o nervo passa raso, o que acontece com o resto quando uma peça falha. Massagistas, reabilitadores e treinadores de golpe vivem dela. Um lutador estuda Anatomia por dois motivos que costumam morar na mesma pessoa. Ele quer saber onde bater, e quer saber como voltar a andar direito depois que bateram nele.\nEm Tatakai, onde se luta em ginásio, em rua e em porão, quem sabe fechar um corte nunca fica sem mesa para jantar. Todo ringue tem o seu médico, todo clã tem o seu cirurgião, e todo lutador velho tem o nome de alguém que atende de madrugada sem fazer perguntas.\nPara um grupo, ter alguém assim muda o tamanho do risco que se pode correr. A luta acaba quando o gongo toca. O que sobra do lutador depois dela é trabalho de outra pessoa.",
+    "levels": {
+      "BASIC": "Nomeia ossos, músculos e órgãos, sabe quais doem mais e solta uma contratura com as mãos. Um massagista ou um aluno de educação física está aqui.",
+      "INTERMEDIATE": "Conhece o trajeto dos nervos e dos vasos e o ângulo que expõe cada órgão. Nota uma lesão antiga pelo jeito como alguém sobe uma escada. Um fisioterapeuta de clube está aqui.",
+      "ADVANCED": "Lê compensações em um corpo que não para quieto e conduz a volta de um membro que ficou meses parado. O reabilitador de um atleta profissional está aqui.",
+      "EXPERT": "Entende tão bem como as peças se substituem que ensina um corpo incompleto a fazer o que fazia inteiro. Poucas equipes do mundo podem pagar por alguém assim."
+    },
+    "applications": [
+      {
+        "name": "Soltar o Corpo",
+        "level": "BASIC",
+        "scope": "Corpo",
+        "text": "Com 1 Ponto de Ócio, o lutador remove 1 Desgaste Físico de outra pessoa. Cada pessoa recebe esse benefício uma vez por dia."
+      },
+      {
+        "name": "Linha do Alvo",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "A penalidade dos seus Ataques Localizados cai em 1. No Avançado, cai em 2."
+      },
+      {
+        "name": "Cicatriz Antiga",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Depois de ver alguém se mover por 1 minuto, ele sabe, sem teste, qual é o lado dominante da pessoa e onde ela tem uma lesão antiga ou um ferimento permanente."
+      },
+      {
+        "name": "Reabilitação",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Enquanto o lutador acompanha alguém com 1 Ponto de Ócio por semana, um Membro Inútil volta a funcionar em 1 mês, em vez de 2, e o bloqueio de uma Lesão de Treino dura 1 dia, em vez de 3."
+      },
+      {
+        "name": "Obra: Corpo Reaprendido",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador escolhe uma ação que um ferimento permanente impede alguém de fazer (segurar com uma mão incompleta, chutar com uma perna que não dobra, correr). Concluída a Obra, a pessoa volta a fazê-la, com outro músculo e outro caminho. A redução do HP máximo e do Limitador continua."
+      }
+    ],
+    "system": "- Testes: lesão, recuperação e perícia de golpe. Com Medicina no mesmo problema, vale a regra de duas áreas.\n\nProfissões: Ofício: Massagista · Profissional: Fisioterapeuta · Prestígio: Reabilitador de elite\n\nFontes: cursos livres e academias até o Intermediário; faculdades, laboratórios e clínicas esportivas a partir do Avançado.",
+    "jobs": "Ofício: Massagista · Profissional: Fisioterapeuta · Prestígio: Reabilitador de elite",
+    "sources": "cursos livres e academias até o Intermediário; faculdades, laboratórios e clínicas esportivas a partir do Avançado."
+  },
+  {
+    "key": "BIOLOGIA",
+    "name": "Biologia",
+    "area": "Ciências Biologicas",
+    "restricted": false,
+    "description": "Ele esfrega a folha entre os dedos, cheira, quebra o talo e espera a seiva escurecer. Só então diz ao grupo que aquela não, a outra, a de borda serrilhada, dez metros atrás. As duas parecem iguais para todo mundo.\nA Biologia cobre tudo o que vive além do homem: plantas, fungos, bichos e as toxinas que eles fabricam. Pesquisadores a estudam em laboratório, guardas florestais no mato, e herboristas aprenderam com a avó o que os artigos confirmaram depois.\nOs templos onde se treina de verdade costumam ficar no meio do mato. Quem viaja com alguém que conhece esse mundo come melhor, adoece menos e não morre de uma picada com nome complicado.",
+    "levels": {
+      "BASIC": "Reconhece as espécies comuns da região e sabe quais morder, quais evitar e como não assustar um animal. Um viveirista ou um tratador está aqui.",
+      "INTERMEDIATE": "Identifica venenos naturais e ervas medicinais e interpreta o comportamento de animais selvagens. Um guarda florestal está aqui.",
+      "ADVANCED": "Prepara remédios simples e antídotos com o que colhe, e sabe o que muda entre uma colheita e outra. Um toxicologista de campo ou um herborista respeitado está aqui.",
+      "EXPERT": "Conhece espécies que quase ninguém viu e efeitos que nenhum manual descreve. Laboratórios e envenenadores procuram a mesma pessoa."
+    },
+    "applications": [
+      {
+        "name": "Lidar com Bicho",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes para acalmar, atrair ou afastar um animal."
+      },
+      {
+        "name": "Veneno na Folha",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele identifica, sem teste, um veneno natural, a sua origem e a sua Potência (Fraco, Moderado ou Letal)."
+      },
+      {
+        "name": "Primeira Resposta",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "Com uma Ação Maior, ele socorre um aliado adjacente Envenenado por um veneno natural: o próximo teste de Constituição do aliado para eliminá-lo conta como sucesso. Cada envenenamento recebe esse socorro uma vez."
+      },
+      {
+        "name": "Botica de Mato",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Uma vez por dia, com 1 Ponto de Ócio em um ambiente natural, ele prepara seis doses, em qualquer combinação, de Atadura, Analgésico e Calmante, sem custo. As doses duram 1 semana."
+      },
+      {
+        "name": "Antídoto",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Com 1 Ponto de Ócio, ele prepara uma dose de antídoto para um veneno natural que tenha identificado. Aplicada, ela encerra a condição Envenenado."
+      },
+      {
+        "name": "Obra: Espécie Nova",
+        "level": "EXPERT",
+        "scope": "Bolso",
+        "text": "O lutador isola uma substância natural que não existe em catálogo e cria com ela um consumível novo, com efeito e Colateral combinados com o narrador. Cada lote de três doses custa 1 Ponto de Ócio e os ingredientes."
+      },
+      {
+        "name": "Onde Ela Cresce",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ele sabe, sem teste, em que tipo de lugar vive uma espécie rara e quando procurá-la."
+      }
+    ],
+    "system": "- Duas áreas: combina com Sobrevivencialismo no mato e com Química diante de uma toxina desconhecida.\n\nProfissões: Ofício: Viveirista, tratador · Profissional: Guarda florestal, técnico de laboratório · Prestígio: Toxicologista\n\nFontes: guias de campo, mateiros e herboristas até o Intermediário; universidades, reservas e institutos a partir do Avançado.",
+    "jobs": "Ofício: Viveirista, tratador · Profissional: Guarda florestal, técnico de laboratório · Prestígio: Toxicologista",
+    "sources": "guias de campo, mateiros e herboristas até o Intermediário; universidades, reservas e institutos a partir do Avançado."
+  },
+  {
+    "key": "CIENCIAS_DO_ESPORTE",
+    "name": "Ciências do Esporte",
+    "area": "Ciências Biologicas",
+    "restricted": false,
+    "description": "Na parede da sala há uma planilha com doze semanas e seis cores. O preparador não manda o lutador treinar mais. Manda treinar menos na terça, comer arroz às dez da noite e dormir com o telefone em outro cômodo, e na sexta o recorde cai.\nEsta é a área de quem constrói corpos sem quebrá-los: fisiologia do exercício, nutrição, controle de peso, calendário. Toda equipe séria tem alguém que cuida disso, e toda equipe pobre tem alguém que leu dois livros e faz o que pode.\nPara o lutador, é a diferença entre chegar ao dia da luta no auge e chegar a ele cansado de tanto se preparar.",
+    "levels": {
+      "BASIC": "Monta uma rotina coerente, sabe o que comer antes e depois do treino e reconhece o cansaço que pede descanso. Um monitor de academia está aqui.",
+      "INTERMEDIATE": "Planeja meses de treino, controla peso e entende por que o músculo cresce na cama. Um preparador físico de clube está aqui.",
+      "ADVANCED": "Leva um atleta de alto rendimento ao pico em uma data marcada e traz o peso certo para a balança. O preparador de um lutador de circuito nacional está aqui.",
+      "EXPERT": "Trabalha no limite do que o corpo humano aguenta e cuida de uma equipe inteira sem confundir um corpo com o outro."
+    },
+    "applications": [
+      {
+        "name": "Dose Certa",
+        "level": "BASIC",
+        "scope": "Corpo",
+        "text": "Uma vez por dia, o segundo treino do lutador no mesmo alvo não gera o Desgaste adicional da Sobrecarga."
+      },
+      {
+        "name": "Dois na Mesma Barra",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Quando é o treinador de um Treino Dirigido, ele dirige até dois lutadores com o mesmo Ponto de Ócio (ou Ponto de Rotina)."
+      },
+      {
+        "name": "Balança",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Com Alimentação em Sustento ou melhor, ele decide se o próprio ganho de peso, ou o de quem ele orienta, é músculo ou gordura."
+      },
+      {
+        "name": "Quebra de Platô",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "O Platô do lutador só começa depois de 6 semanas seguidas no mesmo alvo, em vez de 4."
+      },
+      {
+        "name": "Programa",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "Com 1 Ponto de Ócio por semana, ele estende a Dose Certa e a Quebra de Platô a até três lutadores que treinem sob a sua orientação."
+      },
+      {
+        "name": "Olho de Peneira",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ao ver alguém treinar ou lutar, ele sabe, sem teste, a faixa de Desgaste Físico da pessoa e qual é o maior atributo físico dela."
+      }
+    ],
+    "system": "- Treino Dirigido: o teste do treinador é um teste desta área e recebe o bônus do nível (Treinos).\n\nProfissões: Ofício: Monitor de academia · Profissional: Preparador físico, nutricionista · Prestígio: Preparador de disputa de cinturão\n\nFontes: cursos de instrutor e livros no começo; faculdade e centros de alto rendimento a partir do Avançado.",
+    "jobs": "Ofício: Monitor de academia · Profissional: Preparador físico, nutricionista · Prestígio: Preparador de disputa de cinturão",
+    "sources": "cursos de instrutor e livros no começo; faculdade e centros de alto rendimento a partir do Avançado."
+  },
+  {
+    "key": "MEDICINA",
+    "name": "Medicina",
+    "area": "Ciências Biologicas",
+    "restricted": false,
+    "description": "A primeira coisa que um bom médico faz é olhar sem tocar. A cor dos lábios, o lado para o qual o corpo se encolhe, o tamanho das duas pupilas: em dez segundos ele já sabe se aquilo é um susto, uma semana de cama ou uma corrida contra o relógio.\nEm Tatakai, onde se luta em ginásio, em rua e em porão, quem sabe fechar um corte nunca fica sem mesa para jantar. Todo ringue tem o seu médico, todo clã tem o seu cirurgião, e todo lutador velho tem o nome de alguém que atende de madrugada sem fazer perguntas.\nPara um grupo, ter alguém assim muda o tamanho do risco que se pode correr. A luta acaba quando o gongo toca. O que sobra do lutador depois dela é trabalho de outra pessoa.",
+    "levels": {
+      "BASIC": "Estanca, imobiliza, reconhece uma concussão e sabe quando a ambulância é urgente. Para no ponto em que seria preciso cortar ou receitar. Um socorrista ou um estudante dos primeiros anos está aqui.",
+      "INTERMEDIATE": "Sutura cortes fundos, reduz fraturas simples, trata queimaduras e usa antibióticos, sedativos e antídotos comuns com segurança. Um enfermeiro experiente ou o cutman de um lutador profissional está aqui.",
+      "ADVANCED": "Opera em condições ruins, controla hemorragia interna, fixa fratura exposta e conduz a recuperação de um tendão rompido. Um cirurgião de pronto-socorro está aqui.",
+      "EXPERT": "Trata o que os colegas dão como perdido e escreve os protocolos que os outros seguem. O nome dele circula entre clãs, federações e gente que não pode entrar em hospital."
+    },
+    "applications": [
+      {
+        "name": "Triagem",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Ao examinar alguém por 1 minuto, o lutador sabe, sem teste, quais condições e ferimentos a pessoa tem, o que ela precisa e em quanto tempo."
+      },
+      {
+        "name": "Mãos Firmes",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "O lutador aplica Atadura, Tala ou Gaze Hemostática em um aliado adjacente com uma Ação Menor, em vez de uma Ação Maior."
+      },
+      {
+        "name": "Ronda",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Com 1 Ponto de Ócio de Cuidados, ele cuida de até três pacientes no mesmo dia, em vez de um."
+      },
+      {
+        "name": "Hora de Ouro",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Um ferimento permanente tratado por ele no mesmo dia em que aconteceu reduz o Limitador em um grau a menos: −15 vira −10, −10 vira −5, e −5 não reduz nada. O Desmembramento também se beneficia, mas a parte perdida não volta."
+      },
+      {
+        "name": "Mão de Memória",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O tratamento dos efeitos de Ataques Localizados que duram \"até o tratamento\" não exige teste dele, com ou sem kit."
+      },
+      {
+        "name": "Obra: O Caso Perdido",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador trata um ferimento permanente que já seria definitivo, exceto um Desmembramento. Concluída a Obra, o ferimento deixa de reduzir o HP máximo e o Limitador."
+      }
+    ],
+    "system": "- Básico: faz o teste para Estabilizar com vantagem, mesmo sem kit (Danos Especiais).\n- Intermediário: os seus Cuidados elevam o Repouso até Tratado (Tempo Ocioso), e ele usa o Kit de Cutman (Consumíveis).\n- Encerra a condição Envenenado com o tratamento adequado e trata a Perfuração de um órgão, em Repouso Tratado.\n\nProfissões: Ofício: Auxiliar, socorrista · Profissional: Enfermeiro, cutman · Prestígio: Cirurgião, médico de campeão\n\nFontes: cursos de primeiros socorros no Básico; escolas técnicas e enfermarias no Intermediário; faculdade, residência ou anos ao lado de um cirurgião daí em diante.",
+    "jobs": "Ofício: Auxiliar, socorrista · Profissional: Enfermeiro, cutman · Prestígio: Cirurgião, médico de campeão",
+    "sources": "cursos de primeiros socorros no Básico; escolas técnicas e enfermarias no Intermediário; faculdade, residência ou anos ao lado de um cirurgião daí em diante."
+  },
+  {
+    "key": "PSICOLOGIA",
+    "name": "Psicologia",
+    "area": "Ciências Biologicas",
+    "restricted": false,
+    "description": "O lutador jura que está bem. Responde rápido demais, ri no lugar errado e já amarrou a mesma luva três vezes. A pessoa sentada à frente dele não discute. Pergunta o que ele comeu no café da manhã, espera o silêncio trabalhar, e dez minutos depois os dois estão falando da luta de verdade.\nHá psicólogos em hospitais, em delegacias e em cantos de ringue. Alguns nunca pisaram em uma faculdade: são treinadores velhos, donos de bar, gente que passou a vida ouvindo e aprendeu o peso de cada pausa.\nUm golpe no queixo apaga um homem por alguns segundos. O medo do próximo golpe pode apagá-lo por anos, e para isso nenhuma bolsa de gelo serve.",
+    "levels": {
+      "BASIC": "Reconhece estresse, pânico e esgotamento, em si e nos outros, e sabe ficar ao lado sem piorar. Um bom ouvinte com algum estudo está aqui.",
+      "INTERMEDIATE": "Conduz conversas difíceis, acalma quem perdeu o controle e percebe padrões que a própria pessoa não vê. Um terapeuta em começo de carreira está aqui.",
+      "ADVANCED": "Intervém em uma crise enquanto ela acontece, com a voz, no meio do barulho. Um negociador ou o psicólogo de uma equipe profissional está aqui.",
+      "EXPERT": "Descreve com precisão como uma pessoa vai reagir antes de ela mesma saber. O conhecimento que reconstrói alguém é o mesmo que o destrói, e quem chega aqui sabe disso."
+    },
+    "applications": [
+      {
+        "name": "Escuta",
+        "level": "BASIC",
+        "scope": "Corpo",
+        "text": "Os Cuidados que o lutador dá removem também 1 Desgaste Mental do assistido."
+      },
+      {
+        "name": "Baixar a Guarda",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele tem vantagem nos testes de Carisma para acalmar alguém em pânico, em fúria ou em luto, e para evitar uma luta que ainda não começou."
+      },
+      {
+        "name": "O que Ele Teme",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Depois de 10 minutos de conversa, ele sabe, sem teste, uma coisa que a pessoa teme ou uma coisa que ela deseja, à escolha dele."
+      },
+      {
+        "name": "Voz no Canto",
+        "level": "ADVANCED",
+        "scope": "Luta",
+        "text": "Uma vez por combate, com uma Ação Maior, um aliado que possa ouvi-lo refaz um Teste de Vontade que acabou de falhar e fica com o segundo resultado."
+      },
+      {
+        "name": "Alta",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "Quem faz um Repouso sob os Cuidados dele remove Desgaste Físico e Mental, em vez de escolher um dos dois. O ganho extra é de no máximo 2 pontos por Repouso."
+      },
+      {
+        "name": "Perfil",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Com 2 Pontos de Ócio e material sobre uma pessoa (entrevistas, cartas, lutas gravadas), ele faz três perguntas sobre como ela reagiria a uma situação, e o narrador responde a verdade."
+      }
+    ],
+    "system": "- Crime: dá o bônus do nível em um Golpe (Ganhando Grana).\n\nProfissões: Ofício: Acolhimento, recepção de clínica · Profissional: Terapeuta · Prestígio: Negociador de crise\n\nFontes: livros e prática de escuta no Básico; faculdade, clínicas e grupos de apoio a partir do Intermediário.",
+    "jobs": "Ofício: Acolhimento, recepção de clínica · Profissional: Terapeuta · Prestígio: Negociador de crise",
+    "sources": "livros e prática de escuta no Básico; faculdade, clínicas e grupos de apoio a partir do Intermediário."
+  },
+  {
+    "key": "DIREITO",
+    "name": "Direito",
+    "area": "Ciências Humanas",
+    "restricted": false,
+    "description": "O contrato tem onze páginas. Ela lê a primeira, pula para a nona, sublinha uma linha de rodapé e devolve a caneta ao promotor. \"Aqui diz que, se ele quebrar a mão, deve dinheiro a vocês.\" O promotor sorri. O lutador, não.\nEm um mundo que proíbe armas, regula lutas e vende licenças, a lei é mais um adversário com regras próprias. Advogados, despachantes e agentes vivem de conhecer essas regras melhor que os outros.\nMuito lutador ganhou todas as lutas e terminou sem nada. Quase sempre havia uma assinatura no meio do caminho.",
+    "levels": {
+      "BASIC": "Conhece os próprios direitos e as leis do dia a dia e sabe o que não responder a um policial. Um auxiliar de cartório está aqui.",
+      "INTERMEDIATE": "Redige contratos, obtém licenças e domina o regulamento das federações. Um agente de lutadores está aqui.",
+      "ADVANCED": "Atua em processos, negocia com promotores e encontra a brecha. Um advogado de causas grandes está aqui.",
+      "EXPERT": "Conhece as exceções que os governos guardam para si e sabe como pedi-las emprestadas."
+    },
+    "applications": [
+      {
+        "name": "Direito de Ficar Calado",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes com policiais, fiscais e seguranças, para ele ou para alguém que acompanhe."
+      },
+      {
+        "name": "Licença",
+        "level": "INTERMEDIATE",
+        "scope": "Bolso",
+        "text": "Ele tem vantagem no teste de Carisma para obter itens de Acesso Restrito por vias legais, e uma falha não impede uma nova tentativa com o mesmo fornecedor."
+      },
+      {
+        "name": "Letra Miúda",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ao ler um contrato, ele encontra, sem teste, a cláusula feita para prejudicar quem assina."
+      },
+      {
+        "name": "Defesa",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Com 1 Ponto de Ócio por semana, ele reduz em 1 a mais o Calor dele ou de um cliente, mesmo em uma semana em que houve crime."
+      },
+      {
+        "name": "Garantia em Contrato",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Quando ele negocia uma luta de circuito, para si ou para um cliente, o Cachê por vitória paga o valor do Cachê garantido em caso de derrota."
+      },
+      {
+        "name": "Obra: A Brecha",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador escolhe uma consequência legal: um banimento, uma prisão, uma acusação, uma dívida, a perda de uma licença. Concluída a Obra, ela é anulada, e quem a aplicou sabe quem a derrubou."
+      }
+    ],
+    "system": "- Regras: responde sobre federações, antidoping, armas e Melhorias Corporais sem precisar de consulta.\n\nProfissões: Ofício: Auxiliar de cartório · Profissional: Despachante, agente de lutador · Prestígio: Advogado de causa grande\n\nFontes: cartilhas, cursos e cartórios até o Intermediário; faculdade, escritórios e tribunais a partir do Avançado.",
+    "jobs": "Ofício: Auxiliar de cartório · Profissional: Despachante, agente de lutador · Prestígio: Advogado de causa grande",
+    "sources": "cartilhas, cursos e cartórios até o Intermediário; faculdade, escritórios e tribunais a partir do Avançado."
+  },
+  {
+    "key": "GEOGRAFIA",
+    "name": "Geografia",
+    "area": "Ciências Humanas",
+    "restricted": false,
+    "description": "Ela dobra o mapa ao contrário do vinco, porque a estrada desenhada ali fecha com a chuva. Faz uma conta nos dedos, risca outra linha, mais comprida no papel. \"Por aqui a gente chega na quinta. Por ali, não chega.\"\nGeografia é clima, relevo, rota, fronteira e povo. Interessa a viajantes, contrabandistas, generais e a quem organiza circuitos de luta em seis países com um calendário apertado.\nO mundo de Tatakai é grande, e o que vale a pena encontrar nele raramente fica perto de uma estação de trem.",
+    "levels": {
+      "BASIC": "Conhece o próprio país, as rotas principais e o que muda com a estação. Um agente de viagens está aqui.",
+      "INTERMEDIATE": "Conhece outros países, os seus costumes, fronteiras e perigos. Um planejador de rota está aqui.",
+      "ADVANCED": "Organiza viagens complexas, lê qualquer mapa e entende como um lugar vive. Um cartógrafo ou um consultor de expedição está aqui.",
+      "EXPERT": "Sabe de lugares que não aparecem em mapa nenhum e desconfia do motivo."
+    },
+    "applications": [
+      {
+        "name": "Melhor Caminho",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Uma viagem planejada por ele encurta: até um dia, leva metade do tempo; acima disso, 1 dia a menos a cada 4."
+      },
+      {
+        "name": "O Risco da Rota",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Uma vez por viagem, antes de partir, o narrador conta a ele qual é o maior perigo do caminho, e ele pode trocar de rota para evitá-lo, perdendo o tempo ganho com o Melhor Caminho."
+      },
+      {
+        "name": "Terra Alheia",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Em um lugar onde nunca esteve, ele sabe, sem teste, onde dormir, com quem falar e o que não fazer."
+      },
+      {
+        "name": "Nome que Atravessa",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Fora do Alcance da própria Fama, o seu Modificador de Fama, ou o de um lutador que ele agencie, conta como +1, em vez de +0, em uma região que ele tenha escolhido para o mês."
+      },
+      {
+        "name": "Estação Certa",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Em um timeskip que ele planejou, uma vez por Temporada, o grupo rola de novo um Evento do Mês e fica com o segundo resultado."
+      },
+      {
+        "name": "Obra: Fora do Mapa",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador escolhe um lugar escondido, perdido ou negado: um templo, uma ilha, uma base. Concluída a Obra, ele sabe onde fica e como chegar."
+      },
+      {
+        "name": "O Último Paradeiro",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Com 2 Pontos de Ócio em arquivos, bibliotecas ou casas antigas, o lutador escolhe uma arte perdida de que tenha ouvido falar. Ele descobre a região onde está a fonte mais completa dela que ainda existe, o tipo dessa fonte (Fragmentária, Sólida ou Legado) e quem a guardou por último."
+      }
+    ],
+    "system": "- Duas áreas: combina com Sobrevivencialismo na travessia e com História em ruínas e fronteiras antigas.\n\nProfissões: Ofício: Agente de viagens · Profissional: Cartógrafo, planejador de rota · Prestígio: Consultor de expedição\n\nFontes: mapas, viajantes e cursos até o Intermediário; institutos, expedições e arquivos militares a partir do Avançado.",
+    "jobs": "Ofício: Agente de viagens · Profissional: Cartógrafo, planejador de rota · Prestígio: Consultor de expedição",
+    "sources": "mapas, viajantes e cursos até o Intermediário; institutos, expedições e arquivos militares a partir do Avançado."
+  },
+  {
+    "key": "HISTORIA",
+    "name": "História",
+    "area": "Ciências Humanas",
+    "restricted": false,
+    "description": "A bandeja de prata tem um brasão gasto no fundo, e o vendedor jura que é imitação. O professor passa o polegar sobre o metal, conta as pontas da coroa e fica em silêncio um segundo a mais do que deveria. O vendedor dobra o preço.\nA História guarda o que aconteceu, por que aconteceu e quem preferia que não tivesse acontecido: reinos, guerras, clãs, acordos de casamento que viraram fronteiras. Vive em arquivos, museus e na memória de famílias muito antigas.\nEm um mundo onde o sobrenome de um homem pode explicar o joelho dele, saber de onde as pessoas vieram é uma forma de saber como elas lutam.",
+    "levels": {
+      "BASIC": "Conhece os grandes acontecimentos do país e do mundo e os clãs que todo mundo conhece. Um guia de museu está aqui.",
+      "INTERMEDIATE": "Conhece as guerras, as instituições e os costumes dos clãs, inclusive o que se diz e o que não se diz na casa de cada um. Um professor está aqui.",
+      "ADVANCED": "Lê fontes primárias, data objetos e separa a relíquia da cópia. O avaliador de uma casa de leilões está aqui.",
+      "EXPERT": "Conhece o que foi arrancado dos livros e sabe quem arrancou."
+    },
+    "applications": [
+      {
+        "name": "Nome e Brasão",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador reconhece, sem teste, o clã de alguém por um símbolo, um sobrenome ou um costume visível."
+      },
+      {
+        "name": "O que Houve Aqui",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Ao chegar a um lugar conhecido, ele sabe, sem teste, o acontecimento mais importante que se passou ali."
+      },
+      {
+        "name": "Protocolo da Casa",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele tem vantagem nos testes de Carisma com membros de um clã ou de uma tradição que tenha reconhecido, enquanto respeitar os costumes deles."
+      },
+      {
+        "name": "O Estilo da Família",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele sabe, sem teste, qual arte um clã reconhecido ensina e contra quem ela foi criada."
+      },
+      {
+        "name": "Olho de Leilão",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Ele identifica a época e a origem de um objeto antigo e vende artefatos e armas antigas pelo preço cheio, em vez da metade."
+      },
+      {
+        "name": "Fonte Primária",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Para ele, uma fonte Fragmentária de uma arte perdida vale como fonte Sólida: as lacunas que o texto deixa, o contexto preenche."
+      },
+      {
+        "name": "Obra: A Página Arrancada",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador reconstrói um fato apagado. Concluída a Obra, o narrador revela o que aconteceu, e o resultado é um documento que serve como Material de nível Especialista em História ou como material confirmado de um Conhecimento Restrito ligado ao fato."
+      },
+      {
+        "name": "O Último Paradeiro",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Com 2 Pontos de Ócio em arquivos, bibliotecas ou casas antigas, o lutador escolhe uma arte perdida de que tenha ouvido falar. Ele descobre a região onde está a fonte mais completa dela que ainda existe, o tipo dessa fonte (Fragmentária, Sólida ou Legado) e quem a guardou por último."
+      }
+    ],
+    "system": "- Fama: reconhece nomes e linhagens de lutadores (Ganhando Grana).\n- Duas áreas: combina com Mundo Perdido para encontrar e estudar artes perdidas.\n\nProfissões: Ofício: Guia de museu · Profissional: Professor, arquivista · Prestígio: Avaliador de leilão\n\nFontes: livros, museus e gente velha até o Intermediário; arquivos, universidades e bibliotecas de clã a partir do Avançado.",
+    "jobs": "Ofício: Guia de museu · Profissional: Professor, arquivista · Prestígio: Avaliador de leilão",
+    "sources": "livros, museus e gente velha até o Intermediário; arquivos, universidades e bibliotecas de clã a partir do Avançado."
+  },
+  {
+    "key": "INVESTIGACAO",
+    "name": "Investigação",
+    "area": "Ciências Humanas",
+    "restricted": false,
+    "description": "Todo mundo no quarto olha para a janela quebrada. A investigadora olha para o chão do lado de dentro, onde não há vidro nenhum, e pergunta quem foi o primeiro a dizer que alguém tinha entrado.\nInvestigar é juntar o que as pessoas dizem, o que os papéis mostram e o que as coisas não conseguem esconder. Detetives e jornalistas fazem isso por salário. Há também quem faça de madrugada, em fóruns cheios de teorias absurdas, e de vez em quando acerte.\nEm Tatakai, muita gente poderosa conta com a preguiça dos outros. Este é o conhecimento de quem foi conferir.",
+    "levels": {
+      "BASIC": "Repara no que está fora do lugar e conhece os boatos que circulam. Um pesquisador curioso está aqui.",
+      "INTERMEDIATE": "Reconhece um documento falso, encontra fontes que não queriam ser encontradas e apresenta o que sabe de modo que acreditem. Um jornalista está aqui.",
+      "ADVANCED": "Cruza versões, reconstrói uma noite inteira e percebe quando uma prova foi deixada para ele. Um detetive experiente está aqui.",
+      "EXPERT": "Chega a verdades que mudariam o mundo se fossem publicadas, e vive o bastante para decidir se publica."
+    },
+    "applications": [
+      {
+        "name": "Fora do Lugar",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes para encontrar pistas em uma cena."
+      },
+      {
+        "name": "Versão dos Fatos",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Com ao menos uma prova na mão, ele tem vantagem nos testes de Carisma para convencer pessoas ou espalhar uma história, mesmo que ela pareça absurda."
+      },
+      {
+        "name": "Papel Falso",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele reconhece, sem teste, um documento falsificado por alguém de nível igual ou menor que o dele."
+      },
+      {
+        "name": "Fonte Quente",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Ao examinar um material de um Conhecimento Restrito, ele sabe, sem teste, se é Verdadeiro, Falso ou Isca."
+      },
+      {
+        "name": "Dossiê",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Com 2 Pontos de Ócio investigando uma pessoa, ele descobre três coisas: onde ela dorme, de quem depende e o que esconde dos outros. Pessoas protegidas exigem antes um teste contra ND 19."
+      },
+      {
+        "name": "Obra: Caso Encerrado",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador escolhe um mistério. Concluída a Obra, ele tem a verdade e a prova dela, que serve como material confirmado de Conspirações Verdadeiras ou derruba a reputação de quem foi exposto."
+      }
+    ],
+    "system": "- Material confirmado: verifica a autenticidade de um material Restrito contra ND 16 (Conhecimento).\n\nProfissões: Ofício: Pesquisador · Profissional: Jornalista, detetive · Prestígio: Investigador de seguradora\n\nFontes: redações, fóruns e bibliotecas até o Intermediário; polícia, agências e jornalistas veteranos a partir do Avançado.",
+    "jobs": "Ofício: Pesquisador · Profissional: Jornalista, detetive · Prestígio: Investigador de seguradora",
+    "sources": "redações, fóruns e bibliotecas até o Intermediário; polícia, agências e jornalistas veteranos a partir do Avançado."
+  },
+  {
+    "key": "LINGUAS",
+    "name": "Línguas",
+    "area": "Ciências Humanas",
+    "restricted": false,
+    "description": "O mestre repete a palavra pela terceira vez, e o tradutor oferece \"relaxar\". Um dos alunos balança a cabeça. A palavra é mais parecida com \"deixar cair\", e muda o ombro, o joelho e o golpe inteiro.\nCada idioma é um Conhecimento separado, com o seu próprio nível. Intérpretes, contrabandistas, diplomatas e filhos de imigrantes dependem deles todos os dias.\nAs artes marciais nasceram em muitas línguas, e boa parte do que ensinam ficou presa nelas. Quem só lê a tradução aprende a versão de outra pessoa.",
+    "levels": {
+      "BASIC": "Pede comida, pergunta o caminho e lê uma placa sem pressa. Um turista dedicado está aqui.",
+      "INTERMEDIATE": "Conversa, negocia e lê um livro inteiro. Um tradutor comum está aqui.",
+      "ADVANCED": "Usa gírias e sotaques até passar por nativo e lê as formas antigas da escrita. Um intérprete de negociação está aqui.",
+      "EXPERT": "Escreve melhor que os nativos e entende o que um autor morto há seiscentos anos preferiu deixar ambíguo."
+    },
+    "applications": [
+      {
+        "name": "Frase Pronta",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador resolve, sem teste, conversas simples no idioma: comprar, pedir ajuda, combinar um encontro."
+      },
+      {
+        "name": "No Original",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Materiais de estudo no idioma rendem pontos de estudo a ele. Ao treinar por meios externos uma arte nascida nesse idioma, cada treino rende 1 ponto a mais, sem passar do que renderia com um instrutor Sem Aptidão."
+      },
+      {
+        "name": "Sem Intérprete",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele entende, sem teste, o que é dito perto dele no idioma, mesmo baixo, rápido ou com sotaque."
+      },
+      {
+        "name": "Passar por Nativo",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Ele tem vantagem nos testes para se passar por alguém do lugar."
+      },
+      {
+        "name": "Letra Antiga",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Ele lê manuais, cartas e inscrições nas formas antigas do idioma, e pode estudá-los como fonte."
+      },
+      {
+        "name": "Obra: Tradução",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador traduz uma fonte que saiba ler. Concluída a Obra, a tradução vale como o original para qualquer pessoa: um Material do mesmo nível ou uma fonte de arte perdida do mesmo tipo."
+      }
+    ],
+    "system": "- Materiais estrangeiros: sem o Intermediário no idioma, um Material nele não rende pontos de estudo. Manuais antigos exigem o Avançado.\n\nProfissões: Ofício: Recepção bilíngue · Profissional: Tradutor · Prestígio: Intérprete de negociação\n\nFontes: cursos, viagens e convivência até o Intermediário; anos no país, universidades e textos clássicos a partir do Avançado.",
+    "jobs": "Ofício: Recepção bilíngue · Profissional: Tradutor · Prestígio: Intérprete de negociação",
+    "sources": "cursos, viagens e convivência até o Intermediário; anos no país, universidades e textos clássicos a partir do Avançado."
+  },
+  {
+    "key": "ARTE_DA_GUERRA",
+    "name": "Arte da Guerra",
+    "area": "Ciências Marciais",
+    "restricted": true,
+    "description": "O manuscrito começa com o terreno. Depois vêm o horário, o sol nas costas, o chão molhado, o que o inimigo comeu. Só na última parte aparece um corpo humano desenhado a tinta, com pontos marcados ao lado de palavras curtas. Para quem escreveu aquilo, era tudo o mesmo assunto.\nAs escolas antigas ensinavam a vencer, e lutar era um dos meios. Emboscada, cerco, armadilha e a cartografia dos pontos que desligam o homem, o Kyūsho, passavam de mestre para um único discípulo, quase nunca por escrito. O que sobrou está em poucas mãos, e nenhuma delas é universidade.\nQuem aprende isso muda de um jeito que os amigos notam. Senta de frente para a porta. Escolhe a mesa. E, quando a briga começa, já está no lugar onde queria estar.",
+    "levels": {
+      "BASIC": "Entende terreno, cobertura e emboscada e já viu o mapa dos pontos vitais, ainda sem saber usá-lo. Um aluno aceito há pouco está aqui.",
+      "INTERMEDIATE": "Sabe o ângulo e o tempo de cada ponto de nocaute e como trazer de volta quem apagou por causa dele. Um discípulo de confiança está aqui.",
+      "ADVANCED": "Encontra os pontos em corpos fora do comum e planeja um ataque contra quem espera por ele. Os mestres de uma escola fechada estão aqui.",
+      "EXPERT": "Vence uma luta dias antes de ela acontecer. Conhece pontos que nenhum mapa registra e reconhece a mão de outros mestres pelo que deixam no caminho."
+    },
+    "applications": [
+      {
+        "name": "Posição Escolhida",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Fora de combate, o lutador tem vantagem nos testes para preparar uma emboscada e para montar ou esconder uma armadilha."
+      },
+      {
+        "name": "Ler o Chão",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Ao entrar em um lugar, ele sabe, sem teste, onde está a melhor cobertura e quais são as saídas visíveis."
+      },
+      {
+        "name": "Kyūsho",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "A penalidade dos seus Ataques Localizados contra Pontos de Nocaute cai em 2."
+      },
+      {
+        "name": "Kuatsu",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Fora de combate ou no intervalo entre rounds, com 1 minuto de massagem, ele acorda quem está Inconsciente por PQ. A pessoa acorda com 1 PQ e sem ficar Desorientada."
+      },
+      {
+        "name": "Ponto Exato",
+        "level": "ADVANCED",
+        "scope": "Luta",
+        "text": "Os golpes contundentes dele que acertam um Ponto de Nocaute causam +1 PQ."
+      },
+      {
+        "name": "Obra: O Cerco",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador estuda um lugar ou um inimigo. Concluída a Obra, ele escolhe três destes resultados, que valem até o fim da próxima ação contra o alvo: conhecer as rotinas e os horários; ter uma entrada que ninguém vigia; ter uma saída garantida; separar o alvo de um aliado importante; escolher o dia e o lugar do confronto."
+      },
+      {
+        "name": "Assinatura do Armador",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ao examinar uma armadilha ou uma emboscada, ele sabe, sem teste, de que escola é quem a preparou."
+      }
+    ],
+    "system": "- Requisito da Spec Armadilhas Perfeitas (Specs Raras).\n- O Kyūsho e a Linha do Alvo da Anatomia reduzem a mesma penalidade: vale a maior redução.\n\nGuardiões: mestres de escolas fechadas, estrategistas e médicos tradicionais, em dojos antigos, clãs e templos isolados.\n\nPeso: as escolas que o guardam, que não toleram quem o usa fora das suas regras.",
+    "jobs": null,
+    "sources": null
+  },
+  {
+    "key": "ARTES_MARCIAIS",
+    "name": "Artes Marciais",
+    "area": "Ciências Marciais",
+    "restricted": false,
+    "description": "No bar, a televisão está sem som. O lutador de calção azul entra na base, e um velho na ponta do balcão diz de que cidade ele é, quem foi o mestre dele e por que vai perder no segundo round. Ninguém estranha. Em Tatakai, é assim que se fala do tempo.\nPoucos saberes são tão espalhados. Fãs, jornalistas, apostadores e mestres o carregam em graus diferentes: a história das escolas, o que cada uma valoriza, como treina, onde ainda se ensina e o que nunca se conta a quem é de fora.\nQuem conhece as artes dos outros luta melhor contra elas. E quem quer inventar a própria precisa saber primeiro o que já foi inventado.",
+    "levels": {
+      "BASIC": "Conhece as artes populares, as dos grandes torneios, com dojo em toda cidade. Um fã de carteirinha está aqui.",
+      "INTERMEDIATE": "Conhece as artes regionais e estrangeiras e sabe de onde veio cada gesto. Um instrutor ou um comentarista está aqui.",
+      "ADVANCED": "Conhece as artes de clã e as linhagens fechadas, até onde se sabe delas fora dos muros. A maioria dos mestres de elite está aqui.",
+      "EXPERT": "Conhece as artes extintas, a existência de técnicas secretas e histórias que algumas escolas pagariam para apagar."
+    },
+    "applications": [
+      {
+        "name": "Reconhecer",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Ao ver alguém em base, o lutador sabe, sem teste, qual é a arte, o tipo marcial e o Critério de Vitória dela, se a arte estiver ao alcance do nível."
+      },
+      {
+        "name": "Encontrar",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Ele acha, sem teste, um dojo ou um mestre de uma arte ao alcance do nível, se houver um na região."
+      },
+      {
+        "name": "Rascunho Fundamentado",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "Quando materializa um rascunho do Caderno Marcial que parta de uma técnica ou base de uma arte ao alcance do nível, ele recebe +1 na rolagem de Desconstrução Marcial de Criação."
+      },
+      {
+        "name": "Herança do Gesto",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Uma Forja que parta de uma técnica ou base de uma arte ao alcance do nível custa 4 pontos de treino a menos. O custo nunca fica abaixo de 2 × a Complexidade Final."
+      },
+      {
+        "name": "Obra: Fundar uma Escola",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador escolhe uma Arte Criada sua. Concluída a Obra, ela passa a contar como Arte Clássica para os tetos de Complexidade: as técnicas e bases que ele forjar ou desconstruir para ela usam os tetos de Técnica Clássica e Base Clássica da graduação (+2 e +1), uma Base Única não perde o 1 ponto de teto e tudo o que ela ensinar mantém a Origem Clássica quando for emprestado, copiado ou adaptado por outra pessoa. As criações que já existiam continuam como estão. Cada lutador funda uma escola."
+      },
+      {
+        "name": "Restaurador",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "Ao reconstruir uma técnica de uma lacuna em uma arte perdida, ele paga os pontos de treino normais, em vez do dobro. A técnica ainda nasce não corrigida."
+      }
+    ],
+    "system": "- Intermediário: com Carisma 20, a sua didática sobe para Educador; no Avançado, com Carisma 30, para Sábio (Ganhando Grana).\n- Captação: o bônus do nível entra no teste mensal de alunos de um dojo próprio (Ganhando Grana).\n\nProfissões: Ofício: Bilheteria, apoio de evento · Profissional: Comentarista, jornalista de luta · Prestígio: Consultor de federação\n\nFontes: torneios, revistas e conversa de academia até o Intermediário; arquivos de escolas, mestres e clãs a partir do Avançado.",
+    "jobs": "Ofício: Bilheteria, apoio de evento · Profissional: Comentarista, jornalista de luta · Prestígio: Consultor de federação",
+    "sources": "torneios, revistas e conversa de academia até o Intermediário; arquivos de escolas, mestres e clãs a partir do Avançado."
+  },
+  {
+    "key": "BIOMECANICA",
+    "name": "Biomecânica",
+    "area": "Ciências Marciais",
+    "restricted": false,
+    "description": "No bar, a televisão está sem som. O lutador de calção azul entra na base, e um velho na ponta do balcão diz de que cidade ele é, quem foi o mestre dele e por que vai perder no segundo round. Ninguém estranha. Em Tatakai, é assim que se fala do tempo.\nPoucos saberes são tão espalhados. Fãs, jornalistas, apostadores e mestres o carregam em graus diferentes: a história das escolas, o que cada uma valoriza, como treina, onde ainda se ensina e o que nunca se conta a quem é de fora.\nQuem conhece as artes dos outros luta melhor contra elas. E quem quer inventar a própria precisa saber primeiro o que já foi inventado.",
+    "levels": {
+      "BASIC": "Entende alavanca, apoio e centro de gravidade e sabe por que um homem pequeno move um armário. Um auxiliar de avaliação física está aqui.",
+      "INTERMEDIATE": "Divide um movimento em fases e aponta onde ele ganha e onde perde força. Um analista de desempenho está aqui.",
+      "ADVANCED": "Projeta o treino que leva um corpo específico a uma capacidade específica, mesmo sem a genética ideal. O consultor de uma equipe de alto rendimento está aqui.",
+      "EXPERT": "Diz o que um corpo ainda não faz, mas conseguiria. Quase sempre acerta, e por isso algumas equipes não querem que ele trabalhe para as outras."
+    },
+    "applications": [
+      {
+        "name": "Alavanca",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador recebe +1 nos testes de Força para erguer, empurrar e forçar estruturas."
+      },
+      {
+        "name": "Treino Específico",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Adquirir ou evoluir uma Spec Física custa a ele 1 ponto de treino a menos. No Avançado, 2 pontos a menos. Specs Genéricas não são afetadas."
+      },
+      {
+        "name": "Ler a Adaptação",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ao ver uma Spec Física em uso, ele sabe, sem teste, o nome dela e os seus Requisitos."
+      },
+      {
+        "name": "Outro Caminho",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Emular um Traço Físico exige dele metade das sessões: 2 para um Comum, 4 para um Raro e 6 para um Épico."
+      },
+      {
+        "name": "Obra: Protocolo",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador escolhe uma Spec Física que possua e um efeito dela com bônus numérico (acerto, reação, teste, dano fixo ou RD). Concluída a Obra, esse bônus aumenta em +1, mesmo que passe em 1 o Teto de Potência da raridade. Dados, Escala de Dano, Margem de Crítico e vantagem não podem ser escolhidos. Ele pode ter uma Spec com Protocolo por raridade. Quando a Spec evolui, o +1 continua se o efeito for herdado, e passa a ocupar o lugar da nova raridade."
+      }
+    ],
+    "system": "- Testes: análise de golpes, quedas e acidentes. Com Artes Marciais no mesmo problema, vale a regra de duas áreas.\n\nProfissões: Ofício: Auxiliar de avaliação · Profissional: Analista de movimento · Prestígio: Consultor de equipe\n\nFontes: livros de treino e vídeos no começo; laboratórios de movimento, universidades e centros de alto rendimento a partir do Avançado.",
+    "jobs": "Ofício: Auxiliar de avaliação · Profissional: Analista de movimento · Prestígio: Consultor de equipe",
+    "sources": "livros de treino e vídeos no começo; laboratórios de movimento, universidades e centros de alto rendimento a partir do Avançado."
+  },
+  {
+    "key": "ARMARIA",
+    "name": "Armaria",
+    "area": "Ciências Táticas",
+    "restricted": false,
+    "description": "O ferreiro pega a espada pelo meio da lâmina, apoia em um dedo e espera. Ela pende para a ponta. Ele não diz que está ruim. Diz que foi feita para alguém mais alto.\nForjar, afiar, costurar, equilibrar: a Armaria é o ofício de quem faz as ferramentas da violência e, às vezes, as da proteção. Há armeiros em clãs, em teatros, em museus e no fundo de lojas que vendem outra coisa na frente.\nUma arma sem dono que cuide dela quebra na hora errada. Todo lutador armado aprende isso uma vez.",
+    "levels": {
+      "BASIC": "Afia, limpa, lubrifica e costura. Deixa em ordem o que ainda funciona. Um afiador está aqui.",
+      "INTERMEDIATE": "Recupera peças que outros jogariam fora e corrige o equilíbrio de uma lâmina. Um armeiro de loja está aqui.",
+      "ADVANCED": "Forja armas e proteções do zero e ajusta cada uma ao corpo de quem vai usá-la. Um ferreiro procurado por encomenda está aqui.",
+      "EXPERT": "Faz peças que recebem nome. Os mestres que as carregam não dizem quanto pagaram."
+    },
+    "applications": [
+      {
+        "name": "Manutenção de Rotina",
+        "level": "BASIC",
+        "scope": "Bolso",
+        "text": "Com 1 Ponto de Ócio e o Kit de Manutenção, o lutador conserta até três itens Danificados, em vez de um."
+      },
+      {
+        "name": "Segunda Vida",
+        "level": "INTERMEDIATE",
+        "scope": "Bolso",
+        "text": "Ele conserta itens Quebrados, inclusive de Acesso Restrito ou Ilegal, sem precisar de um especialista nem pagar a metade do preço."
+      },
+      {
+        "name": "Peso da Lâmina",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ao segurar uma arma ou proteção, ele sabe, sem teste, as suas propriedades, a sua condição e se ela foi alterada."
+      },
+      {
+        "name": "Forja de Armas",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Em uma oficina, ele fabrica armas e proteções pagando metade do preço em material, com 1 Ponto de Ócio para cada 5 diárias do preço de tabela (mínimo 1). Armas de fogo continuam Proibidas."
+      },
+      {
+        "name": "Peça Ajustada",
+        "level": "ADVANCED",
+        "scope": "Luta",
+        "text": "Com 1 Ponto de Ócio, ele ajusta uma arma ou proteção a quem vai usá-la: no próximo combate, a primeira vez em que ela cairia um estado de condição, não cai."
+      },
+      {
+        "name": "Obra: Peça com Nome",
+        "level": "EXPERT",
+        "scope": "Bolso",
+        "text": "O lutador forja uma arma com uma propriedade adicional do capítulo de Armas, ou uma proteção com +1 de Proteção contra um tipo de dano. A peça recebe um nome, e ele só pode fazer uma por pessoa."
+      }
+    ],
+    "system": "- O conserto segue a Condição dos Itens (Armamentos, Equipamentos e Consumíveis).\n\nProfissões: Ofício: Afiador · Profissional: Armeiro · Prestígio: Ferreiro de encomenda\n\nFontes: lojas, oficinas de teatro e clubes de esgrima até o Intermediário; forjas tradicionais e ferreiros de clã a partir do Avançado.",
+    "jobs": "Ofício: Afiador · Profissional: Armeiro · Prestígio: Ferreiro de encomenda",
+    "sources": "lojas, oficinas de teatro e clubes de esgrima até o Intermediário; forjas tradicionais e ferreiros de clã a partir do Avançado."
+  },
+  {
+    "key": "COMPUTACAO",
+    "name": "Computação",
+    "area": "Ciências Táticas",
+    "restricted": false,
+    "description": "Três telas, um café frio. Em uma delas, a luta de sábado passado em câmera lenta. Na outra, a ficha da federação. Na terceira, uma foto de férias que o adversário publicou há dois anos, com uma joelheira que ele nunca mencionou em entrevista nenhuma.\nO mundo registra tudo e esquece onde guardou. Programadores, analistas e invasores vivem dessa distância entre o que foi registrado e o que alguém se lembra de procurar.\nNenhuma tela ensina a esquivar. Mas o lutador que chega ao ringue já sabendo como o outro respira quando cansa deve isso a alguém que passou a noite acordado.",
+    "levels": {
+      "BASIC": "Pesquisa com método, cruza páginas e conserta o computador da família. Um atendente de suporte está aqui.",
+      "INTERMEDIATE": "Programa, configura redes e encontra o que uma pessoa achava ter apagado. Um programador está aqui.",
+      "ADVANCED": "Entra em sistemas protegidos e cega os olhos eletrônicos de um prédio. Um especialista em segurança, dos dois lados da lei, está aqui.",
+      "EXPERT": "Entra onde não deveria ser possível entrar e permanece lá sem ser notado."
+    },
+    "applications": [
+      {
+        "name": "Ficha Pública",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Com 1 Ponto de Ócio, o lutador levanta tudo o que é público sobre uma pessoa: Cartel, Fama, a arte que declara praticar, as últimas três lutas e quem anda com ela."
+      },
+      {
+        "name": "Fita da Luta",
+        "level": "INTERMEDIATE",
+        "scope": "Luta",
+        "text": "Com 1 Ponto de Ócio e gravações de um oponente, ele dispensa o teste da primeira ação Analisar contra essa pessoa no próximo combate entre os dois: ela é um sucesso."
+      },
+      {
+        "name": "Último Registro",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele sabe, sem teste, o último lugar em que uma pessoa deixou rastro digital."
+      },
+      {
+        "name": "Porta dos Fundos",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Ele tem vantagem nos testes de Invasão contra sistemas."
+      },
+      {
+        "name": "Prédio Cego",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Com um teste desta área contra ND 16, ele desliga as câmeras e os alarmes eletrônicos de um lugar até o fim da cena."
+      },
+      {
+        "name": "Obra: Acesso Permanente",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador escolhe uma instituição. Concluída a Obra, ele lê os registros dela quando quiser, até que alguém descubra. Usar em público o que leu é o modo mais rápido de ser descoberto."
+      }
+    ],
+    "system": "- Crime: dá o bônus do nível em uma Invasão (Ganhando Grana).\n\nProfissões: Ofício: Suporte · Profissional: Programador · Prestígio: Especialista em segurança\n\nFontes: cursos, fóruns e prática até o Intermediário; empresas de segurança, universidades e grupos fechados a partir do Avançado.",
+    "jobs": "Ofício: Suporte · Profissional: Programador · Prestígio: Especialista em segurança",
+    "sources": "cursos, fóruns e prática até o Intermediário; empresas de segurança, universidades e grupos fechados a partir do Avançado."
+  },
+  {
+    "key": "ENGENHARIA",
+    "name": "Engenharia",
+    "area": "Ciências Táticas",
+    "restricted": false,
+    "description": "O mecânico encosta uma chave de fenda no bloco do motor e o cabo dela no ouvido. Escuta por cinco segundos. \"Terceiro cilindro.\" Não abriu nada ainda.\nQuem projeta uma ponte e quem conserta um caminhão na beira da estrada dividem a mesma pergunta: para onde vai a força? A Engenharia cobre motores, máquinas, paredes, portões e tudo o que o homem montou peça por peça.\nUm lutador enxerga uma parede como o fim do caminho. Este aqui enxerga o lugar em que ela foi mal rejuntada.",
+    "levels": {
+      "BASIC": "Faz a manutenção de carros, motos e máquinas comuns e entende trincos, molas e engrenagens. Um ajudante de oficina está aqui.",
+      "INTERMEDIATE": "Conserta veículos pesados e máquinas complexas e avalia uma estrutura residencial. Um mecânico-chefe ou um técnico está aqui.",
+      "ADVANCED": "Responde por blindagem, estruturas grandes e máquinas industriais, e sabe como cada uma falha. Um engenheiro responsável está aqui.",
+      "EXPERT": "Projeta o que ninguém construiu. O desenho dele costuma valer mais que o prédio."
+    },
+    "applications": [
+      {
+        "name": "Mecanismo Aberto",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes para abrir, travar ou desarmar mecanismos: portões, elevadores, alarmes mecânicos, gatilhos. Fechaduras comuns são assunto de Crime."
+      },
+      {
+        "name": "Oficina",
+        "level": "INTERMEDIATE",
+        "scope": "Bolso",
+        "text": "Com 1 Ponto de Ócio, ele sobe um estado de condição de um veículo ou de uma máquina, mesmo Quebrados, sem pagar a metade do preço cobrada por um especialista."
+      },
+      {
+        "name": "Onde Cede",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ao examinar um obstáculo ou uma estrutura, ele sabe, sem teste, a sua Dureza e o ponto por onde é mais fácil passar."
+      },
+      {
+        "name": "Ponto de Ruptura",
+        "level": "ADVANCED",
+        "scope": "Luta",
+        "text": "Com uma Ação Menor, ele aponta a falha de um obstáculo: contra o próximo golpe, dele ou de um aliado, a Dureza cai pela metade."
+      },
+      {
+        "name": "Obra: Protótipo",
+        "level": "EXPERT",
+        "scope": "Bolso",
+        "text": "O lutador projeta e constrói uma máquina, um veículo ou um abrigo que não existe à venda, com função, limites e custo de material combinados com o narrador."
+      }
+    ],
+    "system": "- Crime: dá o bônus do nível em uma Invasão (Ganhando Grana).\n- Teste Prático: forçar uma estrutura com ferramenta usa Força.\n\nProfissões: Ofício: Ajudante de oficina · Profissional: Mecânico, técnico · Prestígio: Engenheiro responsável\n\nFontes: oficinas e cursos técnicos até o Intermediário; universidade, indústria e canteiros grandes a partir do Avançado.",
+    "jobs": "Ofício: Ajudante de oficina · Profissional: Mecânico, técnico · Prestígio: Engenheiro responsável",
+    "sources": "oficinas e cursos técnicos até o Intermediário; universidade, indústria e canteiros grandes a partir do Avançado."
+  },
+  {
+    "key": "QUIMICA",
+    "name": "Química",
+    "area": "Ciências Táticas",
+    "restricted": false,
+    "description": "O frasco não tem rótulo. Ela o vira contra a luz, vê quanto tempo a bolha leva para subir, abana o ar em direção ao nariz em vez de cheirar direto e devolve o frasco à mesa. \"Isso aqui foi cortado. Quem te vendeu?\"\nFarmácias, laboratórios, federações e traficantes empregam a mesma gente. A Química trata da matéria feita pelo homem: remédios, reagentes, estimulantes, venenos que nunca nasceram em planta nenhuma.\nO lutador moderno engole muita coisa sem saber o que é. Ter por perto alguém que sabe costuma custar menos do que descobrir sozinho.",
+    "levels": {
+      "BASIC": "Reconhece produtos comuns e as misturas que não se fazem nunca. Um balconista de farmácia está aqui.",
+      "INTERMEDIATE": "Identifica drogas, adulterações e venenos sintéticos com poucos instrumentos. Um farmacêutico está aqui.",
+      "ADVANCED": "Trabalha em um laboratório de verdade, produz em lote e acompanha um organismo que precisa se limpar. Um perito químico está aqui.",
+      "EXPERT": "Cria o que ainda não existe. Indústrias, federações e o submundo sabem o nome dele."
+    },
+    "applications": [
+      {
+        "name": "Frasco sem Rótulo",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador identifica, sem teste, uma substância comum e diz se ela é perigosa."
+      },
+      {
+        "name": "Teste da Gota",
+        "level": "INTERMEDIATE",
+        "scope": "Bolso",
+        "text": "Antes de pagar por um consumível ou uma bomba, ele sabe, sem teste, se o produto é Adulterado e pode desistir da compra sem perder o dinheiro. O Golpe e o Calor da compra continuam valendo."
+      },
+      {
+        "name": "Veneno no Copo",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele identifica, sem teste, um veneno sintético e a sua Potência (Fraco, Moderado ou Letal)."
+      },
+      {
+        "name": "Bancada",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Em um laboratório, cada Ponto de Ócio produz consumíveis Médicos e Táticos que somem até 5 diárias no preço de tabela, pagando metade."
+      },
+      {
+        "name": "Desintoxicação",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Quem passa a semana sem bombas sob o acompanhamento dele (1 Ponto de Ócio por semana) perde 1 ponto de Pressão a mais."
+      },
+      {
+        "name": "Obra: Fórmula",
+        "level": "EXPERT",
+        "scope": "Bolso",
+        "text": "O lutador cria um consumível novo, com efeito, Colateral e preço combinados com o narrador. Depois, ele o produz na Bancada."
+      },
+      {
+        "name": "O Sangue Conta",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ao examinar alguém por 1 minuto, ele sabe, sem teste, se a pessoa tem Pressão maior que 0 e de que tipo de bomba ela veio."
+      }
+    ],
+    "system": "- Duas áreas: combina com Medicina em intoxicações e com Biologia em toxinas de origem desconhecida.\n\nProfissões: Ofício: Balconista de farmácia · Profissional: Farmacêutico, técnico químico · Prestígio: Perito\n\nFontes: cursos técnicos e farmácias até o Intermediário; universidade, indústria e institutos de perícia a partir do Avançado.",
+    "jobs": "Ofício: Balconista de farmácia · Profissional: Farmacêutico, técnico químico · Prestígio: Perito",
+    "sources": "cursos técnicos e farmácias até o Intermediário; universidade, indústria e institutos de perícia a partir do Avançado."
+  },
+  {
+    "key": "CONDUCAO",
+    "name": "Condução",
+    "area": "Prático",
+    "restricted": false,
+    "description": "O conhecimento Motorista representa a capacidade do portador de operar diferentes tipos de veículos com destreza e segurança. Desde meios de transporte comuns até veículos especializados, este conhecimento abrange não apenas a habilidade de condução, mas também noções de manutenção básica, adaptação a diferentes terrenos e reação a situações de emergência no trânsito.\nÀ medida que o nível de conhecimento aumenta, o portador se torna apto a pilotar veículos cada vez mais complexos, lidando com desafios que exigem controle técnico e reflexos apurados.",
+    "levels": {
+      "BASIC": "Dirige carros e motos com segurança em qualquer trânsito e conhece os atalhos da própria cidade. Um entregador está aqui.",
+      "INTERMEDIATE": "Conduz caminhões, ônibus e tratores, distribui a carga e mantém o controle na lama e na estrada de terra. Um caminhoneiro está aqui.",
+      "ADVANCED": "Leva ambulâncias, viaturas e veículos militares leves ao limite do que eles suportam. Um motorista de fuga ou um piloto profissional está aqui.",
+      "EXPERT": "Entende qualquer máquina que se mova pelos comandos e pelo som, inclusive helicópteros, aviões leves e embarcações."
+    },
+    "applications": [
+      {
+        "name": "Corrida Extra",
+        "level": "BASIC",
+        "scope": "Bolso",
+        "text": "Uma vez por dia, com um veículo à disposição, o lutador trabalha meia diária de entregas ou corridas por 1 Ponto de Ócio. Ele recebe metade do ganho de um serviço de Ofício, já com o multiplicador, e não recebe o Desgaste do trabalho."
+      },
+      {
+        "name": "Estrada Macia",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Com ele ao volante, os passageiros podem fazer o Repouso durante a viagem, e ele conta como Simples, em vez de Precário."
+      },
+      {
+        "name": "Chão Ruim",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Chuva, lama, neblina e excesso de carga não impõem desvantagem aos testes dele para conduzir."
+      },
+      {
+        "name": "Pé no Fundo",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes para perseguir, fugir e manobrar sob pressão."
+      },
+      {
+        "name": "Lataria por Pele",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Uma vez por perseguição, ao falhar em um teste de condução, ele transforma a falha em sucesso, e o veículo cai um estado de condição. Um veículo que chega a Quebrado para ao fim da manobra."
+      },
+      {
+        "name": "Qualquer Máquina",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ele conduz aeronaves leves e embarcações com o bônus inteiro do nível, e precisa de apenas 1 minuto nos comandos de um veículo que nunca viu para operá-lo."
+      },
+      {
+        "name": "Plataforma Firme",
+        "level": "EXPERT",
+        "scope": "Luta",
+        "text": "Enquanto ele gasta a Ação Maior conduzindo, o movimento do veículo não impõe desvantagem aos ataques dos aliados a bordo."
+      }
+    ],
+    "system": "- Teste Prático: conduzir é um teste de Destreza somado ao bônus do nível.\n\nProfissões: Ofício: Motorista, entregador · Profissional: Caminhoneiro, operador de máquinas · Prestígio: Piloto\n\nFontes: autoescolas e colegas de garagem até o Intermediário; escolas de pilotagem, forças de segurança e oficinas de corrida a partir do Avançado.",
+    "jobs": "Ofício: Motorista, entregador · Profissional: Caminhoneiro, operador de máquinas · Prestígio: Piloto",
+    "sources": "autoescolas e colegas de garagem até o Intermediário; escolas de pilotagem, forças de segurança e oficinas de corrida a partir do Avançado."
+  },
+  {
+    "key": "CULINARIA",
+    "name": "Culinária",
+    "area": "Prático",
+    "restricted": false,
+    "description": "O Sobrevivencialismo é um conhecimento essencial para aqueles que desejam prosperar em ambientes hostis, seja em meio à natureza selvagem, em territórios de guerra ou mesmo em cenários urbanos colapsados. Este conhecimento abrange técnicas de sobrevivência, adaptação e uso eficiente de recursos limitados, permitindo ao portador resistir a condições extremas e imprevistos.\nOs praticantes desse conhecimento aprendem a encontrar ou fabricar ferramentas, caçar, construir abrigos, purificar água, reconhecer plantas e animais, além de lidar com situações de perigo iminente. Quanto maior o nível de domínio, mais eficaz o usuário se torna em garantir sua própria sobrevivência e a de outros ao seu redor.",
+    "levels": {
+      "BASIC": "Cozinha refeições simples, nutritivas e em quantidade. Um cozinheiro de linha está aqui.",
+      "INTERMEDIATE": "Planeja cardápios, aproveita qualquer ingrediente e ajusta o prato a quem vai comer. Um chefe de cozinha está aqui.",
+      "ADVANCED": "Comanda uma cozinha sob pressão e tira peso de um atleta sem tirar a força. Um chefe de restaurante conhecido está aqui.",
+      "EXPERT": "Faz uma refeição da qual as pessoas se lembram anos depois. Gente poderosa atravessa o país para sentar à mesa dele."
+    },
+    "applications": [
+      {
+        "name": "Marmita",
+        "level": "BASIC",
+        "scope": "Bolso",
+        "text": "Com 1 Ponto de Ócio e uma cozinha, o lutador prepara quatro porções que valem como Ração de Campo e duram 3 dias."
+      },
+      {
+        "name": "Mesa Posta",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Uma vez por dia, com 1 Ponto de Ócio, ele prepara uma refeição que remove até 2 Desgastes Mentais, divididos entre quem comer como ele quiser."
+      },
+      {
+        "name": "Prato Certo",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Quem come da cozinha dele e treina no mesmo dia tem todo o ganho de peso como músculo."
+      },
+      {
+        "name": "Corte Limpo",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Quem segue o cardápio dele pode perder 0,3 kg a mais por dia, só de gordura, sem nenhum Colateral, respeitando o Tipo Corporal."
+      },
+      {
+        "name": "Despensa Cheia",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Com 1 Ponto de Ócio por semana, ele reduz em 1 diária o custo semanal do Padrão de Vida de até quatro pessoas que comam com ele. O custo de cada uma nunca fica abaixo de 2."
+      },
+      {
+        "name": "Banquete",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "Uma vez por semana, com 2 Pontos de Ócio, ele serve até seis pessoas, ele incluído. O próximo Repouso de cada uma sobe um grau de qualidade, até Confortável."
+      }
+    ],
+    "system": "- Duas áreas: combina com Ciências do Esporte no controle de peso e com Biologia diante de um ingrediente duvidoso.\n\nProfissões: Ofício: Cozinheiro de linha · Profissional: Chefe de cozinha · Prestígio: Banquete particular\n\nFontes: casa, rua e cursos até o Intermediário; cozinhas grandes e mestres de ofício a partir do Avançado.",
+    "jobs": "Ofício: Cozinheiro de linha · Profissional: Chefe de cozinha · Prestígio: Banquete particular",
+    "sources": "casa, rua e cursos até o Intermediário; cozinhas grandes e mestres de ofício a partir do Avançado."
+  },
+  {
+    "key": "SOBREVIVENCIALISMO",
+    "name": "Sobrevivencialismo",
+    "area": "Prático",
+    "restricted": false,
+    "description": "O Sobrevivencialismo é um conhecimento essencial para aqueles que desejam prosperar em ambientes hostis, seja em meio à natureza selvagem, em territórios de guerra ou mesmo em cenários urbanos colapsados. Este conhecimento abrange técnicas de sobrevivência, adaptação e uso eficiente de recursos limitados, permitindo ao portador resistir a condições extremas e imprevistos.\nOs praticantes desse conhecimento aprendem a encontrar ou fabricar ferramentas, caçar, construir abrigos, purificar água, reconhecer plantas e animais, além de lidar com situações de perigo iminente. Quanto maior o nível de domínio, mais eficaz o usuário se torna em garantir sua própria sobrevivência e a de outros ao seu redor.",
+    "levels": {
+      "BASIC": "Faz fogo, encontra água e monta um abrigo que não cai. Um escoteiro aplicado está aqui.",
+      "INTERMEDIATE": "Caça, pesca, constrói para durar e se orienta sem instrumentos. Um guia de trilha está aqui.",
+      "ADVANCED": "Vive meses sozinho em lugar hostil, arma armadilhas de caça e some sem deixar pegada. Um batedor militar está aqui.",
+      "EXPERT": "Leva outros com ele. Atravessa o que mata grupos preparados e chega com todos do outro lado."
+    },
+    "applications": [
+      {
+        "name": "Abrigo",
+        "level": "BASIC",
+        "scope": "Corpo",
+        "text": "O Repouso ao relento do lutador, e de quem acampa com ele, sobe de Precário para Simples."
+      },
+      {
+        "name": "Caça e Coleta",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Com 1 Ponto de Ócio em um ambiente natural, a Alimentação do dia sobe um grau, até Sustento, para ele e mais três pessoas."
+      },
+      {
+        "name": "Norte",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele sabe, sem teste, em que direção está e onde fica a água mais próxima."
+      },
+      {
+        "name": "Rastro",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Ele tem vantagem nos testes para seguir um rastro e para esconder o próprio."
+      },
+      {
+        "name": "Couro Curtido",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Com a preparação certa antes de sair, ele e até três companheiros têm vantagem nos testes de Constituição contra frio, calor e altitude durante uma viagem."
+      },
+      {
+        "name": "Quem Vai na Frente",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador guia até seis pessoas. Enquanto o seguirem, elas usam o resultado do teste dele no lugar dos próprios testes de orientação, travessia e furtividade em ambiente natural, e a Fome não causa Desgaste Físico a ninguém do grupo na primeira semana."
+      }
+    ],
+    "system": "- O nível soma no resultado da Spec Genérica Olhos da Mata (o bônus de +1 a +4).\n\nProfissões: Ofício: Ajudante de trilha · Profissional: Guia · Prestígio: Guia de expedição\n\nFontes: grupos de escoteiros, caçadores e manuais até o Intermediário; forças especiais, povos da região e anos de mato a partir do Avançado.",
+    "jobs": "Ofício: Ajudante de trilha · Profissional: Guia · Prestígio: Guia de expedição",
+    "sources": "grupos de escoteiros, caçadores e manuais até o Intermediário; forças especiais, povos da região e anos de mato a partir do Avançado."
+  },
+  {
+    "key": "CONSPIRACOES_VERDADEIRAS",
+    "name": "Conspirações Verdadeiras",
+    "area": "Submundo e Segredos",
+    "restricted": true,
+    "description": "A fotografia mostra nove pessoas em uma varanda. Oito têm nome na legenda. O homem que a entregou espera até que o outro pergunte pela nona, e então pega a foto de volta e a queima no cinzeiro.\nExistem teorias, e existe isto: o que de fato move o mundo de Tatakai por trás das notícias. Quem decide os grandes torneios, por que as armas de fogo foram banidas, o que os clãs combinaram entre si antes de qualquer um aqui ter nascido.\nNinguém estuda este assunto por curiosidade durante muito tempo. Em algum momento, o assunto começa a estudar a pessoa.",
+    "levels": {
+      "BASIC": "Sabe que há uma mão por trás de certos acontecimentos e já viu uma prova disso.",
+      "INTERMEDIATE": "Conhece nomes, e alguns deles o conhecem. Sabe onde dormir quando isso vira um problema.",
+      "ADVANCED": "Tem algo que pessoas poderosas querem de volta, e aprendeu quanto vale.",
+      "EXPERT": "Enxerga o desenho inteiro. Está em uma lista muito curta de gente que pode acabar com ele."
+    },
+    "applications": [
+      {
+        "name": "Fio Solto",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Uma vez por arco, o lutador pergunta ao narrador quem ganha com um acontecimento. A resposta é verdadeira, ainda que incompleta."
+      },
+      {
+        "name": "Casa Segura",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Em qualquer cidade grande, ele encontra um abrigo mantido por quem também sabe: Repouso Confortável, sem custo e sem registro, por até 3 dias. Enquanto está lá, ninguém o localiza."
+      },
+      {
+        "name": "Nome na Legenda",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ele reconhece, sem teste, uma pessoa pública que trabalha para os que movem o mundo."
+      },
+      {
+        "name": "Alavanca",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Uma vez por arco, ele usa o que sabe para arrancar uma concessão de uma pessoa ou instituição poderosa: uma libertação, um convite, uma trégua, um silêncio. Depois disso, o Peso dele sobe para Ameaça até o fim do arco."
+      },
+      {
+        "name": "Obra: Revelação",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador reúne a prova completa de um segredo. Concluída a Obra, ele pode torná-lo público, e o narrador muda o mundo da campanha de acordo, ou guardá-lo, e quem ele ameaça não pode mais agir contra ele abertamente."
+      },
+      {
+        "name": "A Mão por Trás",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Diante de um acontecimento encenado (uma luta arranjada, um acidente, uma notícia plantada), ele sabe, sem teste, que foi encenado."
+      }
+    ],
+    "system": "- Material: informações pagas na Arena e nos Salões da Alta Casta podem servir de material confirmado (Ganhando Grana).\n- Duas áreas: combina com Investigação e História.\n\nGuardiões: ex-agentes, jornalistas desaparecidos e membros arrependidos, escondidos. Quase sempre são eles que encontram o lutador.\n\nPeso: quem move o mundo por trás das notícias: as grandes elites e as famílias que governam o mundo.",
+    "jobs": null,
+    "sources": null
+  },
+  {
+    "key": "CRIME",
+    "name": "Crime",
+    "area": "Submundo e Segredos",
+    "restricted": false,
+    "description": "A fechadura cede com um clique que só ele ouve. Ele não entra. Conta até trinta, escuta a casa, troca o peso de um pé para o outro e só então empurra a porta, para cima e para dentro, porque viu a dobradiça enferrujada quando passou ontem.\nArrombar, furtar, falsificar, sumir: o ofício se aprende na rua, com gente que raramente se apresenta pelo nome verdadeiro. Há quem viva disso, e há quem tenha aprendido cedo demais e passe a vida tentando não usar.\nNem todo lutador cruza essa linha. Quase todos conhecem alguém que mora do outro lado dela.",
+    "levels": {
+      "BASIC": "Abre uma fechadura comum, leva o que está desprotegido e reconhece um policial à paisana. Um batedor de carteira está aqui.",
+      "INTERMEDIATE": "Disfarça-se, falsifica o simples e sabe sair de um lugar melhor do que entrou. Um ladrão profissional está aqui.",
+      "ADVANCED": "Planeja invasões e produz documentos que passam por qualquer guichê. O cérebro de uma quadrilha está aqui.",
+      "EXPERT": "Faz o que os outros dizem ser impossível. Quando a história é contada, o nome dele não aparece."
+    },
+    "applications": [
+      {
+        "name": "Gazua",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "Sem pressa e sem ninguém olhando, o lutador abre uma fechadura comum sem teste. Sob pressão, ou contra uma fechadura de segurança, ele faz o teste."
+      },
+      {
+        "name": "Sair pela Lateral",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Uma vez por semana, quando um crime de rotina falha (sem ser uma falha crítica), o Calor dele não sobe."
+      },
+      {
+        "name": "Papel Quente",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Com 1 Ponto de Ócio, ele produz um documento falso que passa, sem teste, por uma inspeção comum. Uma perícia ou alguém com Investigação ainda pode desmascará-lo."
+      },
+      {
+        "name": "Obra: O Plano",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "O lutador prepara um Golpe de Mestre específico. Concluída a Obra, o ND do golpe cai de 22 para 18, e ele escolhe antes um aliado que sai sem Calor, aconteça o que acontecer."
+      }
+    ],
+    "system": "- Básico: acesso à Esquina e ao Ringue Clandestino, e crimes de porte Médio.\n- Intermediário: acesso ao Fornecedor, Disfarce e crimes de porte Grande.\n- Avançado: Falsificação e Golpe de Mestre (Ganhando Grana; Mercado Ilegal e Melhorias Corporais).\n\nFontes: a rua, parentes ruins e colegas de cela até o Intermediário; quadrilhas e velhos ladrões aposentados a partir do Avançado. Não há emprego para este Conhecimento: o ganho dele está na seção de Crime de Ganhando Grana.",
+    "jobs": null,
+    "sources": "a rua, parentes ruins e colegas de cela até o Intermediário; quadrilhas e velhos ladrões aposentados a partir do Avançado. Não há emprego para este Conhecimento: o ganho dele está na seção de Crime de Ganhando Grana."
+  },
+  {
+    "key": "MUNDO_PERDIDO",
+    "name": "Mundo Perdido",
+    "area": "Submundo e Segredos",
+    "restricted": true,
+    "description": "O desenho na pedra mostra um homem com o joelho erguido e o braço atrás da cabeça. Os arqueólogos escreveram \"dançarino\" na ficha. Ela fica parada diante dele, ergue devagar o próprio joelho, leva o braço para trás e sente, no quadril, onde o golpe ia cair.\nHouve civilizações inteiras que lutavam, e quase tudo o que sabiam virou poeira. O que restou está em ruínas, túmulos, fragmentos vendidos em leilões e na memória de famílias que já não entendem o que guardam.\nAlguns procuram ouro nesses lugares. O lutador que os procura quer saber o que eles sabiam fazer com as mãos.",
+    "levels": {
+      "BASIC": "Sabe que certas lendas têm endereço e como andar em uma ruína sem derrubá-la sobre si.",
+      "INTERMEDIATE": "Lê escritas mortas e reconhece, em um relevo quebrado, um pedaço de técnica.",
+      "ADVANCED": "Reergue o que estava em pedaços. Já treinou sozinho movimentos que ninguém fazia havia séculos.",
+      "EXPERT": "É a única pessoa viva que domina certas coisas, e por isso há gente que o quer em um museu, e gente que o quer calado."
+    },
+    "applications": [
+      {
+        "name": "Passo em Ruína",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador tem vantagem nos testes para explorar ruínas, túmulos e lugares antigos, e para evitar desabamentos e armadilhas neles."
+      },
+      {
+        "name": "Língua Morta",
+        "level": "INTERMEDIATE",
+        "scope": "Corpo",
+        "text": "Ele lê inscrições e manuais de povos extintos sem precisar do Conhecimento da língua, e pode estudá-los como fonte."
+      },
+      {
+        "name": "Faro de Poeira",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Ao chegar a uma região, ele sabe, sem teste, se há nela uma fonte de arte perdida ou uma ruína intocada."
+      },
+      {
+        "name": "Reerguer",
+        "level": "ADVANCED",
+        "scope": "Corpo",
+        "text": "Para ele, uma fonte Sólida de uma arte perdida basta para chegar à graduação Mestre. As técnicas secretas ainda exigem uma fonte Legado."
+      },
+      {
+        "name": "Obra: O Primeiro Mestre",
+        "level": "EXPERT",
+        "scope": "Corpo",
+        "text": "O lutador organiza uma arte perdida em que tenha graduação Mestre. Concluída a Obra, ela volta a ter uma escola: ele pode ensiná-la como instrutor, e os seus alunos a aprendem como uma arte viva."
+      },
+      {
+        "name": "Valor de Colecionador",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Ele sabe, sem teste, quem no mundo pagaria, ou mataria, por uma relíquia que tenha nas mãos."
+      }
+    ],
+    "system": "- Artes perdidas: segue o Aprendizado Alternativo e as Fontes do capítulo de Artes Marciais.\n- Duas áreas: combina com História e com a Língua de origem da fonte.\n\nGuardiões: arqueólogos marginais, guardiões de ruínas e colecionadores, em expedições, leilões e arquivos esquecidos.\n\nPeso: caçadores de relíquias, governos e quem já tentou vender o passado.",
+    "jobs": null,
+    "sources": null
+  },
+  {
+    "key": "SUBMUNDO_DO_CRIME",
+    "name": "Submundo do Crime",
+    "area": "Submundo e Segredos",
+    "restricted": true,
+    "description": "O dono do restaurante traz a conta, e ela está zerada. Ninguém na mesa comenta. O homem de terno cinza dobra o guardanapo, levanta, aperta duas mãos e deixa a terceira estendida no ar. No dia seguinte, o bairro inteiro sabe de quem era.\nSaber roubar é uma coisa. Saber para quem se rouba é outra. O submundo tem famílias, acordos, dívidas e uma memória melhor que a de qualquer banco, e só conhece tudo isso quem esteve lá dentro.\nAs portas que ele abre levam às lutas mais bem pagas do mundo, aos remédios que não existem e a pessoas que nunca esquecem um favor.",
+    "levels": {
+      "BASIC": "Sabe quem manda no bairro, quem vende e com quem não se fala. Tem um contato que atende o telefone.",
+      "INTERMEDIATE": "Circula entre grupos rivais sem levar um tiro e conhece o preço de cada coisa, inclusive o das pessoas.",
+      "ADVANCED": "Tem nome em outras cidades. Apresenta gente a gente e recebe por isso.",
+      "EXPERT": "Senta à mesa dos que mandam. Quando fala baixo, os outros param de falar."
+    },
+    "applications": [
+      {
+        "name": "Quem É Quem",
+        "level": "BASIC",
+        "scope": "Cena",
+        "text": "O lutador sabe, sem teste, quem manda em uma área urbana, quem disputa o lugar e quem pode ser abordado."
+      },
+      {
+        "name": "Favor Cobrado",
+        "level": "INTERMEDIATE",
+        "scope": "Cena",
+        "text": "Uma vez por arco, um contato presta a ele um Serviço sem cobrar na hora: esconder alguém, transportar algo, arrumar uma arma branca, calar uma testemunha com dinheiro. Ele fica devendo um Serviço equivalente."
+      },
+      {
+        "name": "Comissão",
+        "level": "ADVANCED",
+        "scope": "Bolso",
+        "text": "Quando apresenta alguém a um nível do mercado negro ou das lutas clandestinas, ele recebe 1 diária para cada 5 que a pessoa gastar ou ganhar ali na primeira vez."
+      },
+      {
+        "name": "Aviso",
+        "level": "ADVANCED",
+        "scope": "Cena",
+        "text": "Quando alguém do submundo decide agir contra ele ou contra um aliado, ele fica sabendo um dia antes."
+      },
+      {
+        "name": "Palavra Final",
+        "level": "EXPERT",
+        "scope": "Cena",
+        "text": "Uma vez por mês, ele dá uma ordem que o submundo da região cumpre: encerrar uma perseguição, proteger um lugar, tirar um preço da cabeça de alguém, marcar uma luta. A ordem não pode pedir a morte de quem tenha Peso igual ou maior que o dele."
+      }
+    ],
+    "system": "- Básico: acesso ao Fornecedor e crimes de Contrabando.\n- Intermediário: acesso à Rede, sem o dobro do preço, à Clínica Clandestina e à Arena do Submundo.\n- Avançado: acesso ao Atacado e aos Salões da Alta Casta.\n- Especialista: acesso à Mesa Fechada e indicação para o Coliseu dos Soberanos (Ganhando Grana; Mercado Ilegal e Melhorias Corporais).\n\nGuardiões: contrabandistas, chefes de gangue e policiais corruptos, em bares, prisões, portos e ringues clandestinos.\n\nPeso: os grupos rivais e a polícia, e as dívidas que todo contato deixa.",
+    "jobs": null,
+    "sources": null
+  }
+]

@@ -10,6 +10,7 @@ import { ATTRS } from '../sheet/sheetRules';
 import ProgressionCatalog from './ProgressionCatalog';
 import ArtsPanel from './ArtsPanel';
 import ItemsCatalog from './ItemsCatalog';
+import SpecsKnowledgeCatalog from './SpecsKnowledgeCatalog';
 import RichText from '../ui/RichText';
 import { rarityTagStyle, compareTraits, TRAIT_CATEGORIES } from '../ui/rarity';
 
@@ -454,6 +455,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
   const isArt = tab === 'art';
   const isProgression = tab === 'instinct' || tab === 'milestone';
   const isItem = tab === 'item';
+  const isRef = tab === 'spec' || tab === 'knowledge'; // catálogos de leitura (Specs e Conhecimentos)
   const isOwnList = tab === 'trait' || tab === 'clan'; // listas editáveis deste componente
 
   const items = useMemo(() => {
@@ -481,11 +483,11 @@ export default function CatalogManager({ campaignId, isMaster }) {
   return (
     <div className="flex flex-col gap-4">
       <div role="tablist" aria-label="Catálogo" className="flex gap-2">
-        {[['trait', 'Traços'], ['clan', 'Clãs'], ['art', 'Artes'], ['instinct', 'Instintos'], ['milestone', 'Marcos'], ['item', 'Itens']].map(([k, l]) => (
+        {[['trait', 'Traços'], ['clan', 'Clãs'], ['art', 'Artes'], ['instinct', 'Instintos'], ['milestone', 'Marcos'], ['item', 'Itens'], ['spec', 'Specs'], ['knowledge', 'Conhecimentos']].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn-primary' : 'btn-secondary'}
             onClick={() => { setTab(k); setForm(null); }}>{l}</button>
         ))}
-        {canCreate && !isItem && (
+        {canCreate && !isItem && !isRef && (
           <>
             {isOwnList && (
               <button className="btn-secondary ml-auto" onClick={() => { setShowImport(false); setForm({ initial: emptyForm(tab) }); }}>
@@ -497,7 +499,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
         )}
       </div>
 
-      {!canCreate && !isItem && <p className="caption">Somente leitura: apenas o Mestre e editores do sistema alteram o catálogo.</p>}
+      {!canCreate && !isItem && !isRef && <p className="caption">Somente leitura: apenas o Mestre e editores do sistema alteram o catálogo.</p>}
 
       {showImport && canCreate && (
         <ImportPanel campaignId={campaignId} canGlobal={globalEditor} canCampaign={isMaster}
@@ -511,6 +513,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
       )}
 
       {isProgression && <ProgressionCatalog campaignId={campaignId} kind={tab} refreshKey={artsKey} />}
+      {isRef && <SpecsKnowledgeCatalog kind={tab} />}
       {isItem && <ItemsCatalog campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} />}
       {isArt && <ArtsPanel campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} refreshKey={artsKey} />}
 

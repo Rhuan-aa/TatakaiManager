@@ -36,12 +36,13 @@ public record CharacterSheetResponse(
         List<SheetSection> visibleSections,       // só ficha de NPC vista na campanha; null nos demais casos
         boolean npcTracking,                      // ficha de NPC com Cansaço/PS ligados (§53.2-6)
         List<WoundMarkResponse> wounds,           // ferimentos desenhados (§53.3); null como missingParts
-        SheetSocial social                        // Fama e Calor; null em ficha de NPC
+        SheetSocial social,                       // Fama e Calor; null em ficha de NPC
+        List<CharacterKnowledgeResponse> knowledge // null se KNOWLEDGE oculta
 ) {
     public CharacterSheetResponse withNpcView(List<NpcInteractionDto> interactions, List<SheetSection> visibleSections) {
         return new CharacterSheetResponse(id, campaignId, ownerUserId, ownerName, name, buildStatus, bodyType, dominance,
                 heightM, weightKg, attributes, derived, resources, fatigue, progress, money, injuries, inventory,
                 version, npcId, traits, clans, combatReady, hasPortrait, hasFullBody, missingParts,
-                interactions, visibleSections, npcTracking, wounds, social);
+                interactions, visibleSections, npcTracking, wounds, social, knowledge);
     }
 }
