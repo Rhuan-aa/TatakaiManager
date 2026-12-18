@@ -58,7 +58,8 @@ function weaponDetails(w) {
   if (w.unstable) props.push(`Instável ${w.unstable}`);
   if (w.explosiveRadius) props.push(`Explosão ${w.explosiveRadius} m`);
   if (w.bonus) props.push(`Bônus ${w.bonus}`);
-  return props.length > 0 ? props.join(' · ') : null;
+  const line = props.length > 0 ? props.join(' · ') : null;
+  return w.notes ? [line, w.notes].filter(Boolean).join('\n') : line;
 }
 
 function equipmentTags(e) {

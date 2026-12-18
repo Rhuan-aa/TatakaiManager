@@ -891,6 +891,7 @@
     "damageType": "SLASH",
     "reach": "MEDIO",
     "price": "—",
-    "access": "Livre (quase impossível de obter)"
+    "access": "Livre (quase impossível de obter)",
+    "notes": "Arma da Arte da Espada de Lâmina Cega, de uma mão (sem Empunhadura Variável). Gume Cego: nas mãos de quem não tem a arte, o dano é Contundente e não abre Feridas. Rasgo: nas mãos de um praticante, o acerto crítico abre +1 Ferida, além das duas do crítico. Meia-Espada: uma vez por turno, segura pela lâmina e ataca como Ação Menor ofensiva (2 PA), sem somar o Mod. de Força ao dano."
   }
 ]

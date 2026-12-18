@@ -195,7 +195,7 @@ export default function InventoryGrid({ items, money, derived, artUrl, campaignI
   const c = cur?.consumableKey && consumables[cur.consumableKey];
   const st = cur ? states(cur) : [];
   const rows = cur ? catalogRows(cur, w, e, c).filter(([, v]) => v != null && v !== false && v !== '') : [];
-  const text = cur && [cur.description, e?.text, c?.text].filter(Boolean);
+  const text = cur && [cur.description, w?.notes, e?.text, c?.text].filter(Boolean);
 
   return (
     <div className="inv">

@@ -27,7 +27,9 @@ public class WeaponCatalog {
                       boolean slowCock, Integer burst, Integer unstable, Integer bonus, String alt, boolean twoHands,
                       boolean throwOnly, boolean selfWound, boolean hidden, String price, String access,
                       /** Chave do consumível de munição (§50.2); null = não usa munição. */
-                      String ammo) {
+                      String ammo,
+                      /** Propriedades próprias em texto (armas de arte, como a Hamarema); null = nenhuma. */
+                      String notes) {
 
         public boolean firearm() { return "FIREARM".equals(group); }
         public boolean augment() { return "AUGMENT".equals(group); }
