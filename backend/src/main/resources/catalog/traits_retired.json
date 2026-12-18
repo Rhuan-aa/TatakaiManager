@@ -36,10 +36,6 @@
     "rarity": "LEGENDARY"
   },
   {
-    "name": "Animal Pré-Histórico",
-    "rarity": "LEGENDARY"
-  },
-  {
     "name": "Animatropia",
     "rarity": "LEGENDARY"
   },
@@ -130,5 +126,9 @@
   {
     "name": "Sistema",
     "rarity": "DIVINE"
+  },
+  {
+    "name": "Charlatão",
+    "rarity": "RARE"
   }
 ]

@@ -198,6 +198,31 @@ def apply_gain(line, g):
 TITLE_RE = re.compile(r"^([^:\n.\-|\s][^:\n.]{1,49}):\s+(\S.*)$")
 
 
+PENALTY_RE = re.compile(r"^[−-]\s*(\d+)\s*(%?)\s*(?:de\s+)?(.*)$")
+
+
+def apply_penalty(line, g):
+    """Linha '−N[%] de <Atributo|SP máximo>' da seção Pontos -> buildGains negativo. O texto continua no efeito."""
+    m = PENALTY_RE.match(line.strip())
+    if not m:
+        return
+    n, pct, rest = int(m.group(1)), bool(m.group(2)), noacc(m.group(3)).strip(" .;")
+    if rest in ATTRS:
+        key = "attributePercent" if pct else "attributeFlat"
+        g[key][ATTRS[rest]] = g[key].get(ATTRS[rest], 0) - n
+    res = {"hp maximo": "HP", "sp maximo": "SP", "pq maximo": "KP"}.get(rest)
+    if res and pct:
+        g.setdefault("resourcePercent", {})[res] = -n
+
+
+KEY_OVERRIDES = {}  # nome antigo -> chave, para renomeações no Notion
+DIVINE_ONLY = {"fisico perfeito"}  # único Divino válido no sistema atual
+
+
+def slug(name):
+    return re.sub(r"[^A-Z0-9]+", "_", noacc(name).upper()).strip("_")
+
+
 def split_unnamed(effects):
     """Efeitos sem nome (formato antigo): linhas 'Título: texto' viram efeitos nomeados."""
     out = []
@@ -267,6 +292,8 @@ def parse_trait(path, enum, variations, gains=True):
         name_e = title.rstrip(": ").strip()
         if noacc(name_e) == "pontos":
             left = [b for b in body.splitlines() if b.strip() and not ag(b.strip(), g)]
+            for b in left if gains else []:
+                apply_penalty(re.sub(r"^- ", "", b.strip()), g)
             if left:
                 effects.append(["Pontos", "\n".join(left)])
         else:
@@ -309,7 +336,7 @@ def build_traits():
         best = {}
         for f in sorted(d.glob("*.md")):
             n = strip_hash(f.stem)
-            if "(old)" in n.lower():
+            if "(old)" in n.lower() or (enum == "DIVINE" and noacc(n) not in DIVINE_ONLY):
                 continue
             k = noacc(n)
             h = f.stem[-32:]
@@ -328,6 +355,7 @@ def build_traits():
                 key=lambda x: noacc(x["name"]))
             order, cat = idx.get(k, (None, None))
             t["category"] = cat or "HYBRID"
+            t["key"] = KEY_OVERRIDES.get(t["name"]) or slug(t["name"])
             if k not in idx:
                 s["noidx"].append(t["name"])
             rows.append(t)

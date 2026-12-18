@@ -23,11 +23,11 @@ class TraitCoverageTest {
     /** Ao criar o plugin de um traço, tire a chave daqui. */
     private static final Set<String> TEXT_ONLY = Set.of(
             "ACROBATA", "ALTURA_SUPERIOR",
-            "AUDICAO_MELHORADA", "CHARLATAO", "CONHECIMENTOS_GERAIS", "COPIA_BASICA",
-            "CORPO_EQUILIBRADO",
+            "ANIMAL_PRE_HISTORICO", "ANOMALIA", "AUDICAO_MELHORADA", "CONHECIMENTOS_GERAIS", "COPIA_BASICA",
+            "CONVERGENCIA_MARCIAL", "CORPO_EQUILIBRADO",
             "EMPATIA_NATA",
             "FORCA_ELEVADA", "GENE_ANCESTRAL",
-            "INTELIGENCIA_ELEVADA", "MEMORIA_FOTOGRAFICA",
+            "INTELIGENCIA_ELEVADA", "MEMORIA_FOTOGRAFICA", "MUSCULOS_MOLA",
             "OLFATO_MELHORADO", "OLHAR_FRIO",
             "PERNAS_LONGAS", "PESCOCO_GROSSO",
             "SEDUTOR", 
@@ -58,9 +58,9 @@ class TraitCoverageTest {
     }
 
     @Test
-    void noventaETresComChavesUnicas() throws Exception {
-        assertThat(traits()).hasSize(93);
-        assertThat(keys()).hasSize(93);
+    void noventaESeisComChavesUnicas() throws Exception {
+        assertThat(traits()).hasSize(96);
+        assertThat(keys()).hasSize(96);
     }
 
     @Test
