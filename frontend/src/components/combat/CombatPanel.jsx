@@ -16,6 +16,7 @@ import ReactionOverlay from './ReactionOverlay';
 import { playAttack } from './attackFx';
 import Icon from '../ui/Icon';
 import ConditionFx from '../ui/ConditionFx';
+import { useConfirm } from '../ui/ConfirmDialog';
 import { STATUS_LABEL, CLASS_LABEL, CLASS_COLOR, FLOOR_LABEL, FLOOR_COLOR } from './combatLabels';
 
 const PREF_KEY = 'combat.autoActions';
@@ -70,6 +71,7 @@ export default function CombatPanel({ campaignId, isMaster, npcs, onCloseFight }
   const [pref, setPref] = useState(() => readPref(isMaster));
   const [minimized, setMinimized] = useState(() => new Set()); // alvos cuja tela de reação foi adiada
 
+  const [ask, confirmNode] = useConfirm();
   const fail = useCallback((err) => toast(parseApiError(err).message, 'error'), [toast]);
 
   const reloadList = useCallback(async () => {
@@ -116,7 +118,10 @@ export default function CombatPanel({ campaignId, isMaster, npcs, onCloseFight }
     listSheets(campaignId).then(setSheets).catch(() => {});
   }, [campaignId, isMaster]);
 
-  const onMessage = useCallback(() => { reload(eid); reloadList(); }, [eid, reload, reloadList]);
+  const onMessage = useCallback((m) => {
+    if (m?.type === 'DELETE' && m.encounterId === eid) { setEid(null); setEnc(null); reloadList(); return; }
+    reload(eid); reloadList();
+  }, [eid, reload, reloadList]);
   useCampaignTopic(campaignId, 'combat', onMessage);
 
   // executa mutação, mostra erro e refaz o snapshot (o WS também faz, é idempotente)
@@ -176,6 +181,7 @@ export default function CombatPanel({ campaignId, isMaster, npcs, onCloseFight }
 
   return (
     <div className={`space-y-4 ${enc?.status === 'ACTIVE' ? 'pb-24' : ''}`}>
+      {confirmNode}
       <div className="flex flex-wrap items-center gap-2">
         {encounters.length > 0 && (
           <select className="field !w-auto" value={eid ?? ''} onChange={(e) => setEid(e.target.value)} aria-label="Encontro">
@@ -232,8 +238,23 @@ export default function CombatPanel({ campaignId, isMaster, npcs, onCloseFight }
                 Fechar luta
               </button>
             )}
+            {isMaster && (
+              <button className="btn-ghost" onClick={async () => {
+                if (!(await ask({ title: 'Excluir luta', confirmLabel: 'Excluir',
+                  message: `A luta "${enc.name}" some sem dar Keiken, PS nem Marcos a ninguém. Não dá para desfazer.` }))) return;
+                try {
+                  await api.deleteEncounter(enc.id);
+                  setEid(null); setEnc(null);
+                  await reloadList();
+                  toast('Luta excluída', 'success');
+                } catch (err) { fail(err); }
+              }}>Excluir luta</button>
+            )}
             {isMaster && enc.status !== 'ENDED' && (
-              <button className="btn-ghost" onClick={() => window.confirm('Encerrar o encontro?') && run(() => api.endEncounter(enc.id))}>Encerrar</button>
+              <button className="btn-ghost" onClick={async () => {
+                if (await ask({ title: 'Encerrar luta', confirmLabel: 'Encerrar',
+                  message: 'Zera Adrenalina e Feridas e remove as condições automáticas. Depois dá para fechar a luta e dar Keiken.' })) run(() => api.endEncounter(enc.id));
+              }}>Encerrar</button>
             )}
             {(() => {
               const floor = enc.floor ?? 'STANDARD';

@@ -28,6 +28,13 @@ public record NpcInteractionDto(
         @NotNull(message = "o custo em pontos de ócio é obrigatório")
         @Min(value = 0, message = "o custo não pode ser negativo")
         @Max(value = 9999, message = "o custo é muito alto")
-        Short idlePointCost
+        Short idlePointCost,
 
-) {}
+        @Pattern(regexp = "^(STR|DEX|CON|INT|CHA|MEN|HP|SP|KP|TECHNIQUE|GRADUATION|TRAIT)?$", message = "alvo de treino inválido")
+        String trainingTarget
+
+) {
+    public NpcInteractionDto(String type, String name, String description, Short idlePointCost) {
+        this(type, name, description, idlePointCost, null);
+    }
+}

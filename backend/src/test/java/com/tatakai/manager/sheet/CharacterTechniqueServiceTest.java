@@ -84,10 +84,12 @@ class CharacterTechniqueServiceTest {
     private CharacterSheet sheet;
     private MartialArt karate;
 
+    @Mock private com.tatakai.manager.progression.repository.TrainingEntryRepository entryRepository;
+
     @BeforeEach
     void setUp() {
         service = new CharacterTechniqueService(sheetRepository, memberRepository, campaignNpcRepository,
-                characterArtRepository, techniqueRepository, martialArtRepository, activityLog, events, npcVisibilityRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+                characterArtRepository, techniqueRepository, martialArtRepository, activityLog, events, npcVisibilityRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), entryRepository);
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);
@@ -182,6 +184,47 @@ class CharacterTechniqueServiceTest {
         assertThat(done.state()).isEqualTo(TechniqueState.ACTIVE);
         assertThat(done.trainingProgress()).isEqualTo(7);
         assertThat(done.mastery()).isEqualTo(Mastery.STANDARD);
+    }
+
+    @Test
+    @DisplayName("Aprendizagem pela Agenda: arte pedida com learning fica LEARNING ao aprovar e vira ACTIVE com 6 treinos")
+    void artLearning_sixTrainings() {
+        UUID caId = service.requestArt(sheet.getId(), new CharacterArtRequest(karate.getId(), true), player.getId())
+                .arts().get(0).id();
+        var awaiting = com.tatakai.manager.progression.entity.TrainingEntry.builder().gain(1)
+                .status(com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING).build();
+        org.mockito.Mockito.when(entryRepository.findBySheetIdAndCharacterArtIdAndStatus(sheet.getId(), caId,
+                com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)).thenReturn(List.of(awaiting));
+
+        var arts = service.reviewArt(sheet.getId(), caId, new ReviewArtRequest(true, null), master.getId()).arts();
+
+        assertThat(arts.get(0).status()).isEqualTo(com.tatakai.manager.martial.entity.CharacterArtStatus.LEARNING);
+        assertThat(awaiting.getStatus()).isEqualTo(com.tatakai.manager.progression.entity.TrainingEntryStatus.APPLIED);
+        var ca = characterArtRepository.findById(caId).orElseThrow();
+        assertThat(ca.getLearningPoints()).isEqualTo(1);
+        for (int i = 0; i < 4; i++) service.applyLearningTraining(ca);
+        assertThat(ca.getStatus()).isEqualTo(com.tatakai.manager.martial.entity.CharacterArtStatus.LEARNING);
+        service.applyLearningTraining(ca);
+        assertThat(ca.getLearningPoints()).isEqualTo(6);
+        assertThat(ca.getStatus()).isEqualTo(com.tatakai.manager.martial.entity.CharacterArtStatus.ACTIVE);
+    }
+
+    @Test
+    @DisplayName("aprovar o pedido aplica os treinos que ficaram AGUARDANDO; recusar os perde")
+    void approve_appliesAwaitingTraining() {
+        UUID caId = activeArt();
+        CharacterTechniqueResponse t = only(service.learn(sheet.getId(),
+                new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Mae Geri"), player.getId()));
+        var entry = com.tatakai.manager.progression.entity.TrainingEntry.builder().gain(3)
+                .status(com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING).build();
+        org.mockito.Mockito.when(entryRepository.findBySheetIdAndTechniqueIdAndStatus(sheet.getId(), t.id(),
+                com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)).thenReturn(List.of(entry));
+
+        CharacterTechniqueResponse r = only(service.reviewTechnique(sheet.getId(), t.id(), new ReviewArtRequest(true, null),
+                master.getId()));
+
+        assertThat(r.trainingProgress()).isEqualTo(3);
+        assertThat(entry.getStatus()).isEqualTo(com.tatakai.manager.progression.entity.TrainingEntryStatus.APPLIED);
     }
 
     @Test

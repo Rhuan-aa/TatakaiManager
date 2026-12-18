@@ -337,4 +337,29 @@ class SheetExportServiceTest {
         verify(sheetRepository).save(cap.capture());
         assertThat(cap.getValue().getTraits()).extracting("traitKey").containsOnlyNulls();
     }
+
+    @Test
+    @DisplayName("1.3: export leva Fama, Fama do submundo e Calor; import devolve os cinco valores")
+    void exportImportSocial() throws Exception {
+        sheet.setFame(com.tatakai.manager.sheet.entity.FameLevel.NATIONAL);
+        sheet.setFameAdjustment(1);
+        sheet.setUnderworldFame(com.tatakai.manager.sheet.entity.FameLevel.LOCAL);
+        sheet.setUnderworldFameAdjustment(-1);
+        sheet.setHeat(4);
+        sheet.setHeatAdjustment(2);
+
+        SheetExportFile f = service.export(sheet.getId(), playerUser.getId());
+        assertThat(f.sheet().social()).isNotNull();
+
+        service.importSheet(campaign.getId(), mapper.writeValueAsBytes(f), "k.json", otherUser.getId());
+        ArgumentCaptor<CharacterSheet> cap = ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheetRepository).save(cap.capture());
+        CharacterSheet c = cap.getValue();
+        assertThat(c.getFame()).isEqualTo(com.tatakai.manager.sheet.entity.FameLevel.NATIONAL);
+        assertThat(c.getFameAdjustment()).isEqualTo(1);
+        assertThat(c.getUnderworldFame()).isEqualTo(com.tatakai.manager.sheet.entity.FameLevel.LOCAL);
+        assertThat(c.getUnderworldFameAdjustment()).isEqualTo(-1);
+        assertThat(c.getHeat()).isEqualTo(4);
+        assertThat(c.getHeatAdjustment()).isEqualTo(2);
+    }
 }

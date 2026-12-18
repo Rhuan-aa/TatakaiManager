@@ -14,6 +14,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "rolls")
 @Getter
+@lombok.Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

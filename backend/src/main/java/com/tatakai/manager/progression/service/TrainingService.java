@@ -78,13 +78,17 @@ public class TrainingService {
     private final BombService bombs;
     private final com.tatakai.manager.npc.repository.NpcRepository npcRepository;
 
+    private final TraitTrainingService traitTrainingService;
+
     public TrainingService(BookingRepository bookingRepository, CharacterSheetRepository sheetRepository,
                            CampaignMemberRepository memberRepository, TrainingEntryRepository entryRepository,
                            CharacterTechniqueRepository techniqueRepository,
                            CharacterArtRepository characterArtRepository, CharacterTechniqueService techniqueService,
                            MartialNotebookService notebookService, RollService rollService, SheetActivityLogService activityLog,
                            ApplicationEventPublisher events, BombService bombs, TraitRegistry traits,
-                           com.tatakai.manager.npc.repository.NpcRepository npcRepository) {
+                           com.tatakai.manager.npc.repository.NpcRepository npcRepository,
+                           TraitTrainingService traitTrainingService) {
+        this.traitTrainingService = traitTrainingService;
         this.npcRepository = npcRepository;
         this.traits = traits;
         this.bombs = bombs;
@@ -121,6 +125,25 @@ public class TrainingService {
                 .toList();
     }
 
+    /** Pontos de treino dos traços e Specs da ficha (dono e Mestre). */
+    public List<com.tatakai.manager.progression.dto.response.TraitTrainingResponse> listTraits(UUID sheetId, UUID requesterId) {
+        list(sheetId, requesterId); // mesmas regras de acesso do livro de treinos
+        return traitTrainingService.list(sheetId);
+    }
+
+    /** O Mestre confirma o Requisito de Evolução de um traço/Spec com pontos completos. */
+    public void evolveTrait(UUID sheetId, UUID trainingId, UUID requesterId) {
+        CharacterSheet sheet = sheetRepository.findById(sheetId).orElseThrow(CharacterSheetNotFoundException::new);
+        if (sheet.isNpcSheet() || memberRepository.findByCampaignIdAndUserId(
+                sheet.getCampaignMember().getCampaign().getId(), requesterId)
+                .filter(m -> m.getRole() == Role.MASTER).isEmpty()) {
+            throw new AccessDeniedException("Apenas o Mestre confirma a evolução");
+        }
+        var t = traitTrainingService.find(sheetId, trainingId);
+        traitTrainingService.evolve(t);
+        sheetRepository.save(sheet);
+    }
+
     /** Processa os dias ainda não processados anteriores a `newCurrentDay`. Chamar antes de mudar o currentDay. */
     public void processUpTo(TimeSkip ts, short newCurrentDay) {
         short processed = ts.getProcessedDay() != null ? ts.getProcessedDay() : (short) (ts.getCurrentDay() - 1);
@@ -151,6 +174,20 @@ public class TrainingService {
             }
         }
         ts.setProcessedDay((short) (newCurrentDay - 1));
+    }
+
+    private record Didactic(int bonus, String note) {}
+
+    /** Bônus de didática do NPC do booking: Sem Aptidão rola 1d100 no servidor (livro). */
+    private Didactic didactics(CharacterSheet sheet, Booking b) {
+        var npc = npcRepository.findById(b.getNpcId()).orElse(null);
+        var didactics = npc == null ? null : npc.getDidactics();
+        Integer d100 = null;
+        if (didactics == null || didactics == com.tatakai.manager.npc.entity.Didactics.NONE) {
+            d100 = rollService.rollInternal(sheet, "1d100", "Didática de " + b.getNpcName(), null, ActorRole.SYSTEM).getTotal();
+        }
+        int bonus = TrainingRules.didacticsBonus(didactics, d100 == null ? 0 : d100);
+        return new Didactic(bonus, "didática +" + bonus + (d100 == null ? "" : ", d100=" + d100));
     }
 
     private record SenseiGain(int points) {}
@@ -228,16 +265,18 @@ public class TrainingService {
                     MasteryRules.trainingGain(sheet.getTal()));
             String lessonNote = null;
             if (isLesson(b) && t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING) {
-                // Didática do instrutor só vale ao aprender (livro): Sem Aptidão rola d100 no servidor
-                var npc = npcRepository.findById(b.getNpcId()).orElse(null);
-                var didactics = npc == null ? null : npc.getDidactics();
-                Integer d100 = null;
-                if (didactics == null || didactics == com.tatakai.manager.npc.entity.Didactics.NONE) {
-                    d100 = rollService.rollInternal(sheet, "1d100", "Didática de " + b.getNpcName(), null, ActorRole.SYSTEM).getTotal();
-                }
-                int bonus = TrainingRules.didacticsBonus(didactics, d100 == null ? 0 : d100);
-                gain += bonus;
-                lessonNote = " | aula com " + b.getNpcName() + " (didática +" + bonus + (d100 == null ? "" : ", d100=" + d100) + ")";
+                // Didática do instrutor só vale ao aprender (livro)
+                var d = didactics(sheet, b);
+                gain += d.bonus();
+                lessonNote = " | aula com " + b.getNpcName() + " (" + d.note() + ")";
+            }
+            if (t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.REQUESTED) {
+                // Pedido de aprendizado ainda não liberado: o esforço (Desgaste) acontece, o ganho espera o Mestre
+                addFatigue(sheet, false, 1);
+                entryRepository.save(entry.gain(gain).full(true).status(TrainingEntryStatus.AWAITING)
+                        .note(t.getName() + ": aguardando o Mestre liberar o aprendizado").build());
+                log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "technique", null, gain, t.getName());
+                return;
             }
             String result = t == null ? null : techniqueService.applyTraining(t, gain);
             addFatigue(sheet, false, 1);
@@ -250,15 +289,56 @@ public class TrainingService {
             return;
         }
 
+        if (TrainingRules.TRAIT.equals(target)) {
+            int gain = MasteryRules.trainingGain(sheet.getTal());
+            String didNote = null;
+            if (isLesson(b)) {
+                var d = didactics(sheet, b);
+                gain += d.bonus();
+                didNote = "treino com " + b.getNpcName() + " (" + d.note() + ")";
+            }
+            var r = traitTrainingService.apply(sheet, b, gain);
+            addFatigue(sheet, r != null && r.mental(), 1);
+            entryRepository.save(entry.gain(r == null ? 0 : gain).full(true)
+                    .status(r == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
+                    .note(r == null ? "Traço indisponível para treino" : r.note() + (didNote == null ? "" : " | " + didNote)).build());
+            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "trait", null, r == null ? 0 : gain, r == null ? null : r.note());
+            return;
+        }
+
+        if (TrainingRules.ART.equals(target)) {
+            CharacterArt ca = b.getCharacterArtId() == null ? null
+                    : characterArtRepository.findById(b.getCharacterArtId())
+                    .filter(x -> x.getSheet().getId().equals(sheet.getId())).orElse(null);
+            var st = ca == null ? null : ca.getStatus();
+            addFatigue(sheet, false, 1);
+            entry.characterArtId(ca == null ? null : ca.getId());
+            if (st == com.tatakai.manager.martial.entity.CharacterArtStatus.REQUESTED) {
+                entryRepository.save(entry.gain(1).full(true).status(TrainingEntryStatus.AWAITING)
+                        .note(ca.getArtName() + ": aguardando o Mestre liberar a arte").build());
+                return;
+            }
+            String result = st == com.tatakai.manager.martial.entity.CharacterArtStatus.LEARNING
+                    ? techniqueService.applyLearningTraining(ca) : null;
+            entryRepository.save(entry.gain(result == null ? 0 : 1).full(true)
+                    .status(result == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
+                    .note(result == null ? "Arte indisponível para aprendizagem" : ca.getArtName() + ": " + result).build());
+            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "art", null, result == null ? 0 : 1,
+                    ca == null ? null : ca.getArtName());
+            return;
+        }
+
         if (TrainingRules.GRADUATION.equals(target)) {
             CharacterArt ca = b.getCharacterArtId() == null ? null
                     : characterArtRepository.findById(b.getCharacterArtId())
                     .filter(x -> x.getSheet().getId().equals(sheet.getId())).orElse(null);
             String result;
             String senseiNote = null;
+            int senseiPoints = 1;
             if (isLesson(b)) {
                 var s = ca == null ? null : sensei(sheet, ca, b);
                 result = s == null ? null : techniqueService.applyGraduationTraining(ca, s.points());
+                if (s != null) senseiPoints = s.points();
                 senseiNote = s == null ? "Sensei indisponível: instrutor sem didática, de graduação não superior ou já usado nesta graduação"
                         : "Sensei " + b.getNpcName() + " +" + s.points();
                 if (result != null) {
@@ -270,12 +350,12 @@ public class TrainingService {
                 result = ca == null ? null : techniqueService.applyGraduationTraining(ca);
             }
             addFatigue(sheet, false, 1);
-            entryRepository.save(entry.gain(result == null ? 0 : 1).full(true)
+            entryRepository.save(entry.gain(result == null ? 0 : senseiPoints).full(true)
                     .status(result == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
                     .note(result == null ? (senseiNote != null ? senseiNote : "Arte indisponível para graduação")
                             : (ca.getArtName() + ": " + result + (senseiNote == null ? "" : " | " + senseiNote)))
                     .build());
-            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "graduation", null, result == null ? 0 : 1,
+            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "graduation", null, result == null ? 0 : senseiPoints,
                     ca == null ? null : ca.getArtName());
             return;
         }
@@ -299,12 +379,18 @@ public class TrainingService {
                 : bomb.getCycles().stream().filter(c -> !c.isAdulterated() && BombRules.cycleTargets(c).contains(target)
                         && !c.getExtraUsed().contains(target)).findFirst().orElse(null);
         TrainingRules.Outcome o = TrainingRules.train(target, sheet.getTal(), sheet.getBodyType(), nthToday,
-                fullsThisWeek, kpIndex, band, ts.getVenue(), portableKit, extra == null ? penalty : penalty + 1);
+                fullsThisWeek, kpIndex, band, ts.getVenue(), portableKit, extra == null ? penalty : penalty + 1, traits.mods(sheet).perfectBody());
         if (extra != null && o.full()) extra.getExtraUsed().add(target);
         addFatigue(sheet, mental, o.fatigue());
         int gain = o.lost() ? o.gain() : traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, target, o.gain());
+        String note = o.note();
+        if (!o.lost() && isLesson(b) && !"KP".equals(target)) { // treino com instrutor: bônus de didática no ganho
+            var d = didactics(sheet, b);
+            gain += d.bonus();
+            note = (note == null ? "" : note + " | ") + "treino com " + b.getNpcName() + " (" + d.note() + ")";
+        }
         entryRepository.save(entry.gain(gain).full(o.full())
-                .status(o.lost() ? TrainingEntryStatus.LOST : TrainingEntryStatus.PENDING).note(o.note()).build());
+                .status(o.lost() ? TrainingEntryStatus.LOST : TrainingEntryStatus.PENDING).note(note).build());
         log(sheet, ActivityCategory.PROGRESSION, "TRAINING", target, null, gain, o.note());
     }
 

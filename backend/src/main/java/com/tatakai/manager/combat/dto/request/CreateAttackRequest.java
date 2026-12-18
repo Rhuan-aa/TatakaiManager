@@ -41,7 +41,14 @@ public record CreateAttackRequest(
         @Size(max = 300) @Pattern(regexp = "^[^<>]*$") String details,
         /** Opções de ataque de traço: CHAVE.ID ou CHAVE.ID:quantidade */
         @jakarta.validation.constraints.Size(max = 10) List<@jakarta.validation.constraints.Pattern(
-                regexp = "^[A-Z0-9_]+\\.[A-Z0-9_]+(:[A-Z0-9_]{1,20})?$") String> traitOptions) {
+                regexp = "^[A-Z0-9_]+\\.[A-Z0-9_]+(:[A-Z0-9_]{1,20})?$") String> traitOptions,
+        /** Edição da equação de acerto/dano (variáveis resolvidas no servidor); exige editReason */
+        @jakarta.validation.Valid @Size(max = 20) List<com.tatakai.manager.roll.dto.request.RollAdjustment> adjustments,
+        @Size(max = 200) @Pattern(regexp = "^[^<>]*$") String editReason) {
+
+    public CreateAttackRequest(UUID attackerId, RollSourceType sourceType, UUID sourceId, String variation, BasicAttack basicAttack, AttackActionKind actionKind, List<@NotNull UUID> targetIds, String region, Integer regionPenalty, StrikeSide strikeSide, com.tatakai.manager.combat.service.rules.GrappleRules.Grip grip, Boolean squeeze, Double runMeters, Boolean surface, Double distanceM, List<@NotNull UUID> splashTargetIds, String details, List<String> traitOptions) {
+        this(attackerId, sourceType, sourceId, variation, basicAttack, actionKind, targetIds, region, regionPenalty, strikeSide, grip, squeeze, runMeters, surface, distanceM, splashTargetIds, details, traitOptions, null, null);
+    }
 
     public CreateAttackRequest(UUID attackerId, RollSourceType sourceType, UUID sourceId, String variation, BasicAttack basicAttack, AttackActionKind actionKind, List<@NotNull UUID> targetIds, String region, Integer regionPenalty, StrikeSide strikeSide, com.tatakai.manager.combat.service.rules.GrappleRules.Grip grip, Boolean squeeze, Double runMeters, Boolean surface, Double distanceM, List<@NotNull UUID> splashTargetIds, String details) {
         this(attackerId, sourceType, sourceId, variation, basicAttack, actionKind, targetIds, region, regionPenalty, strikeSide, grip, squeeze, runMeters, surface, distanceM, splashTargetIds, details, null);

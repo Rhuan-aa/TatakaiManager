@@ -415,11 +415,15 @@ class RollChannelServiceTest {
     }
 
     @Test
-    @DisplayName("rolagem livre do Mestre sem ficha: só Mestre (403); publica no canal")
+    @DisplayName("rolagem livre sem ficha: jogador só no Público (privado = 403); o Mestre rola no privado e publica")
     void campaignRoll() {
         assertThatThrownBy(() -> service.campaignRoll(campaign.getId(),
-                new CampaignRollRequest("2d6", "emboscada", RollChannel.PUBLIC, null), player.getId()))
+                new CampaignRollRequest("2d6", "emboscada", RollChannel.GM_PRIVATE, null), player.getId()))
                 .isInstanceOf(AccessDeniedException.class);
+        RollMessage pub = service.campaignRoll(campaign.getId(),
+                new CampaignRollRequest("1d20", "tentei", RollChannel.PUBLIC, null), player.getId());
+        assertThat(pub.channel()).isEqualTo(RollChannel.PUBLIC);
+        assertThat(pub.sheetId()).isNull();
 
         RollMessage m = service.campaignRoll(campaign.getId(),
                 new CampaignRollRequest("2d6", "emboscada", RollChannel.GM_PRIVATE, null), master.getId());
@@ -427,7 +431,47 @@ class RollChannelServiceTest {
         assertThat(m.sheetId()).isNull();
         assertThat(m.channel()).isEqualTo(RollChannel.GM_PRIVATE);
         assertThat(m.actorName()).isEqualTo("Mestre");
-        verify(events).publishEvent(any(RollMessage.class));
+        verify(events, org.mockito.Mockito.times(2)).publishEvent(any(RollMessage.class));
+    }
+
+    @Test
+    @DisplayName("jogador corrige a própria rolagem com motivo (total refeito, 'editado'); rolagem alheia = 403; Mestre pode")
+    void editRoll() {
+        Roll own = Roll.builder().id(UUID.randomUUID()).campaignId(campaign.getId()).actorId(player.getId())
+                .channel(RollChannel.PUBLIC).diceResults("[12]").total(15)
+                .breakdown(java.util.List.of(new com.tatakai.manager.roll.entity.RollPart("HIT", "d20", 12, java.util.List.of(12), false),
+                        new com.tatakai.manager.roll.entity.RollPart("HIT", "DES", 3, null, false))).build();
+        org.mockito.Mockito.when(rollRepository.findById(own.getId())).thenReturn(Optional.of(own));
+        org.mockito.Mockito.when(rollRepository.save(any(Roll.class))).thenAnswer(i -> i.getArgument(0));
+
+        RollMessage m = service.editRoll(campaign.getId(), own.getId(),
+                new com.tatakai.manager.roll.dto.request.EditRollRequest("DES", 5, null, "esqueci a base"), player.getId());
+
+        assertThat(m.total()).isEqualTo(17);
+        assertThat(m.edited()).isTrue();
+        assertThat(m.editReason()).isEqualTo("esqueci a base");
+
+        Roll other = Roll.builder().id(UUID.randomUUID()).campaignId(campaign.getId()).actorId(master.getId())
+                .channel(RollChannel.PUBLIC).total(4).breakdown(java.util.List.of(
+                        new com.tatakai.manager.roll.entity.RollPart("DICE", "1d6", 4, java.util.List.of(4), false))).build();
+        org.mockito.Mockito.when(rollRepository.findById(other.getId())).thenReturn(Optional.of(other));
+        assertThatThrownBy(() -> service.editRoll(campaign.getId(), other.getId(),
+                new com.tatakai.manager.roll.dto.request.EditRollRequest("Bônus", 1, null, "x"), player.getId()))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThat(service.editRoll(campaign.getId(), other.getId(),
+                new com.tatakai.manager.roll.dto.request.EditRollRequest("Bônus", 2, null, "regra da casa"), master.getId()).total())
+                .isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("limpar histórico: só o Mestre; apaga as rolagens do canal")
+    void clearHistory() {
+        assertThatThrownBy(() -> service.clearHistory(campaign.getId(), RollChannel.PUBLIC, null, player.getId()))
+                .isInstanceOf(AccessDeniedException.class);
+        Roll r = privateRoll(false);
+        org.mockito.Mockito.when(rollRepository.findPublic(any(), any())).thenReturn(java.util.List.of(r));
+        assertThat(service.clearHistory(campaign.getId(), RollChannel.PUBLIC, null, master.getId())).isEqualTo(1);
+        verify(rollRepository).deleteAll(java.util.List.of(r));
     }
 
     private Roll privateRoll(boolean revealed) {

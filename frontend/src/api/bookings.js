@@ -5,23 +5,9 @@ export async function listBookings(campaignId, timeSkipId) {
   return data;
 }
 
-export async function createBooking(
-  campaignId,
-  timeSkipId,
-  {
-    npcId = null,
-    dayNumber,
-    slotNumber,
-    interactionName = null,
-    soloActivityType = null,
-    activityId = null,
-    description = null,
-  }
-) {
-  const { data } = await client.post(
-    `/campaigns/${campaignId}/timeskips/${timeSkipId}/bookings`,
-    { npcId, dayNumber, slotNumber, interactionName, soloActivityType, activityId, description }
-  );
+// Corpo repassado inteiro (treino: trainingTarget, techniqueId, characterArtId, characterTraitId, targetLabel; Repouso: restQuality)
+export async function createBooking(campaignId, timeSkipId, body) {
+  const { data } = await client.post(`/campaigns/${campaignId}/timeskips/${timeSkipId}/bookings`, body);
   return data;
 }
 

@@ -12,5 +12,11 @@ public interface TrainingEntryRepository extends JpaRepository<TrainingEntry, UU
 
     List<TrainingEntry> findBySheetIdAndTimeSkipId(UUID sheetId, UUID timeSkipId);
 
+    List<TrainingEntry> findBySheetIdAndTechniqueIdAndStatus(UUID sheetId, UUID techniqueId,
+                                                             com.tatakai.manager.progression.entity.TrainingEntryStatus status);
+
+    List<TrainingEntry> findBySheetIdAndCharacterArtIdAndStatus(UUID sheetId, UUID characterArtId,
+                                                                com.tatakai.manager.progression.entity.TrainingEntryStatus status);
+
     long countBySheetIdAndTarget(UUID sheetId, String target);
 }

@@ -20,7 +20,7 @@ import java.util.Set;
 @Component
 public class FisicoPerfeitoTrait extends BaseTrait {
     public FisicoPerfeitoTrait() {
-        super("FISICO_PERFEITO", Coverage.PARTIAL, "Efeitos de 31 traços, sem Limitador físico, Repouso Tratado, sem Adrenalina.");
+        super("FISICO_PERFEITO", Coverage.PARTIAL, "Efeitos de 31 traços, sem Limitador físico, Repouso Tratado, sem Adrenalina, Tipo Perfeito (peso inicial, treino de pescoço, sem Sobrecarga); ganho de peso e requisitos como os 3 tipos ficam à mão.");
     }
 
     private static final Set<String> GRANTS = Set.of("ALTA_ESTAMINA", "ACROBATA", "ALTURA_SUPERIOR", "ELASTICIDADE_MEDIANA", "PERNAS_LONGAS", "BRACOS_LONGOS", "RESISTENCIA_CORPORAL", "OLFATO_MELHORADO", "AUDICAO_MELHORADA", "VISAO_MELHORADA", "MAOS_RAPIDAS", "ARRANCADA_EXPLOSIVA", "PES_FIRMES", "SONO_PROFUNDO", "TOLERANCIA_A_DOR", "TALENTOSO", "ELASTICIDADE_SUPERIOR", "FOLEGO_SUPERIOR", "FORCA_ANORMAL", "GENETICA_UNICA", "LONGEVIDADE", "OSSAGEM", "RECUPERACAO_RAPIDA", "REFLEXOS_DE_AUTODEFESA", "RESISTENCIA_A_FOME", "RESISTENCIA_AMBIENTAL", "SANGUE_ESPESSO", "MANDIBULA_DE_FERRO", "PASSO_LEVE", "FIBRA_RAPIDA", "VISAO_PERIFERICA");
@@ -81,6 +81,6 @@ public class FisicoPerfeitoTrait extends BaseTrait {
     @Override
     public void mods(TraitMods.Builder m, CharacterSheet s) {
         m.noLimiter("STR").noLimiter("DEX").noLimiter("CON").noLimiter("HP").noLimiter("SP")
-                .restTreated(true).noAdrenaline(true);
+                .restTreated(true).noAdrenaline(true).perfectBody(true);
     }
 }

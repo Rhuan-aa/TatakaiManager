@@ -654,9 +654,6 @@ public class CharacterBuildService {
         for (Attribute a : Attribute.values()) {
             s.setAttribute(a, layers.get(a).finalValue());
         }
-        if (c.state().getManualWeightKg() == null) { // peso inicial pela fórmula, com a CON bruta final (já limitado pelo tipo corporal)
-            s.setWeightKg(Math.round(SheetRules.initialWeight(s.getHeightM(), s.getBodyType(), s.getCon()) * 10) / 10.0);
-        }
         BuildRules.ResourceMaxes res = BuildRules.resources(layers.get(Attribute.CON).finalValue(), g.all());
         s.setHpMax(res.hpMax());
         s.setSpMax(res.spMax());
@@ -678,6 +675,9 @@ public class CharacterBuildService {
         for (Clan cl : g.clans()) {
             s.getClans().add(CharacterClan.builder().sheet(s).clanId(cl.getId()).clanVersion(cl.getVersion())
                     .name(cl.getName()).buildGains(cl.getBuildGains()).build());
+        }
+        if (c.state().getManualWeightKg() == null) { // peso inicial pela fórmula, com a CON bruta final; depois dos traços (Tipo Perfeito)
+            s.setWeightKg(Math.round(SheetRules.initialWeight(s.getHeightM(), s.getBodyType(), s.getCon(), traits.mods(s).perfectBody()) * 10) / 10.0);
         }
         traits.sheetEvent(TraitEvent.BUILD_SUBMITTED, s, 0, null, layers.get(Attribute.STR).traitFlat());
         BuildStatus before = s.getBuildStatus();

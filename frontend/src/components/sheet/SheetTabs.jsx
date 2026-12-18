@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** Abas WAI-ARIA. tabs: [{ id, label, alert? }] (alert = pendência: aba pisca em vermelho); o painel é renderizado pelo pai com id `${idBase}-panel`. */
 export default function SheetTabs({ tabs, active, onChange, idBase = 'sheet' }) {
@@ -25,6 +25,19 @@ export default function SheetTabs({ tabs, active, onChange, idBase = 'sheet' }) 
           {t.alert && <span className="sr-only"> (pendência)</span>}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Painel da aba ativa: remonta ao trocar de aba e entra deslizando pelo lado de onde a aba está (data-dir). */
+export function SheetTabPanel({ id, index, idBase, children }) {
+  const prev = useRef(index);
+  const dir = index >= prev.current ? 'fwd' : 'back';
+  useEffect(() => { prev.current = index; }, [index]);
+  return (
+    <div key={id} role="tabpanel" id={`${idBase}-panel`} aria-labelledby={`${idBase}-tab-${id}`} tabIndex={0}
+      className="sheet-tabpanel" data-dir={dir}>
+      {children}
     </div>
   );
 }

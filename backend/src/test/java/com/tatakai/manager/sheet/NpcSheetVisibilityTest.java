@@ -102,7 +102,8 @@ class NpcSheetVisibilityTest {
                 new com.tatakai.manager.sheet.service.BombService(rollService, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
         martial = new CharacterTechniqueService(sheetRepository, memberRepository, campaignNpcRepository,
                 characterArtRepository, techniqueRepository, martialArtRepository, activityLog, events,
-                npcVisibilityRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+                npcVisibilityRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()),
+                org.mockito.Mockito.mock(com.tatakai.manager.progression.repository.TrainingEntryRepository.class));
         master = User.builder().id(UUID.randomUUID()).name("Mestre").build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Mesa").build();

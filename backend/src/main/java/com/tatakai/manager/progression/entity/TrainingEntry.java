@@ -45,6 +45,9 @@ public class TrainingEntry {
     @Column(name = "technique_id")
     private UUID techniqueId;
 
+    @Column(name = "character_art_id")
+    private UUID characterArtId;
+
     private int gain;
 
     /** Treino Pleno (false = Parcial). "full" é palavra reservada no Postgres. */

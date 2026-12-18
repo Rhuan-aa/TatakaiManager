@@ -72,6 +72,14 @@ class ProgressionRulesTest {
     void graduationCostAndKeiken() {
         assertThat(ProgressionRules.graduationCost(Graduation.INTERMEDIATE, false)).isEqualTo(8);
         assertThat(ProgressionRules.graduationCost(Graduation.MASTER, true)).isEqualTo(18);
+        assertThat(ProgressionRules.graduationCost(Graduation.INTERMEDIATE, true)).isEqualTo(10);
+    }
+
+    @Test
+    void graduationPointsAreCappedAtCost() {
+        assertThat(ProgressionRules.addGraduationPoints(7, 3, Graduation.BEGINNER, false)).isEqualTo(8);
+        assertThat(ProgressionRules.addGraduationPoints(2, 1, Graduation.INTERMEDIATE, false)).isEqualTo(3);
+        assertThat(ProgressionRules.addGraduationPoints(5, 2, Graduation.MASTER, false)).isEqualTo(5);
         assertThat(ProgressionRules.requiredKeiken(Graduation.INTERMEDIATE, 3)).isEqualTo(KeikenRank.SEASONED);
         assertThat(ProgressionRules.requiredKeiken(Graduation.MASTER, 0)).isEqualTo(KeikenRank.VETERAN);
         assertThat(ProgressionRules.requiredKeiken(Graduation.MASTER, 1)).isEqualTo(KeikenRank.HISTORIC);

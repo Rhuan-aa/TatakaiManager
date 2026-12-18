@@ -86,6 +86,27 @@ class RollProfileServiceTest {
     }
 
     @Test
+    @DisplayName("Variáveis da equação: mods de atributo, Peso, Fama (com ajuste) e Calor resolvidos no servidor")
+    void variaveisDaEquacao() {
+        var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+        CharacterSheet sheet = sheet();
+        sheet.setFame(com.tatakai.manager.sheet.entity.FameLevel.values()[1]);
+        sheet.setFameAdjustment(1);
+        sheet.setHeat(4);
+        sheet.setHeatAdjustment(1);
+
+        var v = service.variables(sheet);
+
+        assertThat(v.get(com.tatakai.manager.roll.entity.RollVariable.STR))
+                .isEqualTo(com.tatakai.manager.roll.service.rules.RollRules.modOrZero(sheet.getAttribute(com.tatakai.manager.sheet.entity.Attribute.STR)));
+        assertThat(v.get(com.tatakai.manager.roll.entity.RollVariable.FAME))
+                .isEqualTo(sheet.getFame().modifier() + 1);
+        assertThat(v.get(com.tatakai.manager.roll.entity.RollVariable.HEAT)).isEqualTo(3); // Visado +2 e ajuste +1
+        assertThat(v).containsKeys(com.tatakai.manager.roll.entity.RollVariable.WEIGHT,
+                com.tatakai.manager.roll.entity.RollVariable.FATIGUE_PHYSICAL);
+    }
+
+    @Test
     @DisplayName("Ataque com arma custa 1 SP")
     void armaCustaUmSp() {
         var service = new RollProfileService(techniqueRepository, martialArtRepository, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));

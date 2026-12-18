@@ -408,6 +408,54 @@ class AttackServiceTest {
         assertThat(purpose.getValue()).startsWith("Ataque: ").endsWith("— Mirei sob o braço dele");
     }
 
+    private CreateAttackRequest withAdjustments(CreateAttackRequest base,
+                                                List<com.tatakai.manager.roll.dto.request.RollAdjustment> adj, String reason) {
+        return new CreateAttackRequest(base.attackerId(), base.sourceType(), base.sourceId(), null, base.basicAttack(),
+                base.actionKind(), base.targetIds(), null, null, null, null, null, null, null, null, null, null, null,
+                adj, reason);
+    }
+
+    @Test
+    @DisplayName("Editor de equação: ajuste sem motivo -> 400 antes de gastar PA/SP; dano em ataque sem dano -> 400")
+    void adjustments_requireReason() {
+        pA.setPaCurrent(5);
+        var adj = List.of(new com.tatakai.manager.roll.dto.request.RollAdjustment("HIT",
+                com.tatakai.manager.roll.dto.request.RollAdjustment.Kind.VALUE, "Posição", null, 2, null));
+        assertThatThrownBy(() -> service.declare(enc.getId(),
+                withAdjustments(technique(AttackActionKind.MAJOR, pN), adj, " "), player.getId()))
+                .isInstanceOf(InvalidCombatException.class);
+        assertThat(pA.getPaCurrent()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("Editor de equação: ajustes (número, variável, dado) entram no acerto e no dano e o motivo vai para a rolagem")
+    void adjustments_appliedOnResolve() {
+        lenient().when(profiles.variables(any())).thenReturn(java.util.Map.of(com.tatakai.manager.roll.entity.RollVariable.STR, 3));
+        lenient().when(rolls.rollCalc(any(), any(), any(), anyInt(), anyString(), any(), any(), anyString())).thenAnswer(i -> {
+            rollCalcs.add(i.getArgument(2));
+            lastReason = i.getArgument(7);
+            return queue.poll();
+        });
+        cond(pN, "VULNERAVEL");
+        queue.add(msg(15, 10, 7));
+        var K = com.tatakai.manager.roll.dto.request.RollAdjustment.Kind.class;
+        var adj = List.of(
+                new com.tatakai.manager.roll.dto.request.RollAdjustment("HIT", K.getEnumConstants()[0], "Posição alta", null, 2, null),
+                new com.tatakai.manager.roll.dto.request.RollAdjustment("DAMAGE", K.getEnumConstants()[1], null,
+                        com.tatakai.manager.roll.entity.RollVariable.STR, null, null),
+                new com.tatakai.manager.roll.dto.request.RollAdjustment("DAMAGE", K.getEnumConstants()[2], null, null, 1, 4));
+
+        service.declare(enc.getId(), withAdjustments(technique(AttackActionKind.MAJOR, pN), adj, "Parede atrás"), player.getId());
+
+        Calc c = rollCalcs.get(0);
+        assertThat(c.hit()).anyMatch(p -> p.source().equals("Posição alta") && p.value() == 2 && p.edited());
+        assertThat(c.damage()).anyMatch(p -> p.source().equals("FOR") && p.value() == 3);
+        assertThat(c.dice().terms()).contains(new RollRules.Dice(1, 4));
+        assertThat(lastReason).isEqualTo("Parede atrás");
+    }
+
+    private String lastReason;
+
     // ---------- responder / cancelar ----------
 
     @Test

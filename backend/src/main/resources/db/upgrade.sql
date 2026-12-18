@@ -1832,3 +1832,20 @@ CREATE TABLE IF NOT EXISTS public.known_npcs (id uuid PRIMARY KEY, sheet_id uuid
 ALTER TABLE public.campaign_npcs ADD COLUMN IF NOT EXISTS affinity_visible boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS public.npc_affinities (id uuid PRIMARY KEY, campaign_id uuid NOT NULL, user_id uuid NOT NULL, npc_id uuid NOT NULL, level integer NOT NULL, UNIQUE (campaign_id, user_id, npc_id));
 ALTER TABLE public.encounter_participants ADD COLUMN IF NOT EXISTS attacked_this_turn boolean NOT NULL DEFAULT false;
+
+-- Treino de Traços e Specs (pontos acumulados)
+CREATE TABLE IF NOT EXISTS public.trait_trainings (
+    id uuid NOT NULL PRIMARY KEY,
+    sheet_id uuid NOT NULL,
+    character_trait_id uuid,
+    name character varying(100) NOT NULL,
+    category character varying(20),
+    from_rarity character varying(20),
+    points integer NOT NULL DEFAULT 0,
+    created_at timestamp(6) with time zone NOT NULL
+);
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS character_trait_id uuid;
+ALTER TABLE public.character_arts ADD COLUMN IF NOT EXISTS learning_points integer;
+ALTER TABLE public.training_entries ADD COLUMN IF NOT EXISTS character_art_id uuid;
+ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS adjustments jsonb DEFAULT '[]';
+ALTER TABLE public.pending_attacks ADD COLUMN IF NOT EXISTS edit_reason character varying(200);

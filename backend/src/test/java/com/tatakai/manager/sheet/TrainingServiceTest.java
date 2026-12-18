@@ -69,6 +69,8 @@ class TrainingServiceTest {
     @Mock private ApplicationEventPublisher events;
     @Mock private com.tatakai.manager.npc.repository.NpcRepository npcRepository;
 
+    private final com.tatakai.manager.progression.service.TraitTrainingService traitTraining =
+            org.mockito.Mockito.mock(com.tatakai.manager.progression.service.TraitTrainingService.class);
     private TrainingService service;
     private final List<TrainingEntry> entries = new ArrayList<>();
     private final List<Booking> bookings = new ArrayList<>();
@@ -82,7 +84,8 @@ class TrainingServiceTest {
                 techniqueRepository, characterArtRepository, techniqueService, notebookService, rollService,
                 activityLog, events,
                 new com.tatakai.manager.sheet.service.BombService(rollService, activityLog,
-                        org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), npcRepository);
+                        org.mockito.Mockito.mock(com.tatakai.manager.campaign.service.CampaignRuleService.class), com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()), npcRepository,
+                traitTraining);
         Campaign campaign = Campaign.builder().id(UUID.randomUUID()).build();
         player = User.builder().id(UUID.randomUUID()).name("Ana").build();
         CampaignMember m = CampaignMember.builder().id(UUID.randomUUID()).campaign(campaign).user(player)
@@ -174,6 +177,7 @@ class TrainingServiceTest {
 
         verify(techniqueService).applyGraduationTraining(ca, 2);
         assertThat(ca.getSenseiNpcIds()).containsExactly(npc[0]);
+        assertThat(entries).anyMatch(e -> "GRADUATION".equals(e.getTarget()) && e.getGain() == 2);
     }
 
     @Test
@@ -220,6 +224,103 @@ class TrainingServiceTest {
         service.processUpTo(ts, (short) 2);
 
         verify(techniqueService).applyTraining(t, com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()) + 1);
+    }
+
+    @Test
+    @DisplayName("Técnica ainda não liberada pelo Mestre: o treino fica AGUARDANDO, sem aplicar pontos")
+    void technique_requested_isAwaiting() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.REQUESTED);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.NONE, t);
+
+        service.processUpTo(ts, (short) 2);
+
+        verify(techniqueService, org.mockito.Mockito.never()).applyTraining(eq(t), org.mockito.ArgumentMatchers.anyInt());
+        assertThat(entries).anyMatch(e -> e.getStatus() == TrainingEntryStatus.AWAITING && e.getGain() > 0
+                && t.getId().equals(e.getTechniqueId()));
+    }
+
+    @Test
+    @DisplayName("Aprendizagem: arte pedida fica AGUARDANDO; arte aprendendo soma 1 ponto de aprendizagem")
+    void artLearning_awaitingAndLearning() {
+        UUID artId = UUID.randomUUID();
+        var asked = com.tatakai.manager.martial.entity.CharacterArt.builder().id(UUID.randomUUID()).sheet(sheet).artId(artId)
+                .artName("Boxe").graduation(com.tatakai.manager.catalog.entity.Graduation.BEGINNER).learningPoints(0)
+                .status(com.tatakai.manager.martial.entity.CharacterArtStatus.REQUESTED).build();
+        var learning = com.tatakai.manager.martial.entity.CharacterArt.builder().id(UUID.randomUUID()).sheet(sheet).artId(artId)
+                .artName("Judô").graduation(com.tatakai.manager.catalog.entity.Graduation.BEGINNER).learningPoints(2)
+                .status(com.tatakai.manager.martial.entity.CharacterArtStatus.LEARNING).build();
+        lenient().when(characterArtRepository.findById(asked.getId())).thenReturn(Optional.of(asked));
+        lenient().when(characterArtRepository.findById(learning.getId())).thenReturn(Optional.of(learning));
+        lenient().when(techniqueService.applyLearningTraining(learning)).thenReturn("aprendizagem 3/6");
+        TimeSkipDay d = TimeSkipDay.builder().id(UUID.randomUUID()).timeSkip(ts).dayNumber((short) 1).build();
+        bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber((short) 1)
+                .soloActivityType(SoloActivityType.TREINO).trainingTarget("ART").characterArtId(asked.getId())
+                .idlePointCost((short) 1).build());
+        bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber((short) 2)
+                .soloActivityType(SoloActivityType.TREINO).trainingTarget("ART").characterArtId(learning.getId())
+                .idlePointCost((short) 1).build());
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).anyMatch(e -> e.getStatus() == TrainingEntryStatus.AWAITING
+                && asked.getId().equals(e.getCharacterArtId()));
+        verify(techniqueService).applyLearningTraining(learning);
+        assertThat(entries).anyMatch(e -> e.getStatus() == TrainingEntryStatus.APPLIED
+                && learning.getId().equals(e.getCharacterArtId()));
+    }
+
+    private void attributeLessonWith(com.tatakai.manager.npc.entity.Didactics didactics, String target) {
+        attributeLessonWith(didactics, target, (short) 1);
+    }
+
+    private void attributeLessonWith(com.tatakai.manager.npc.entity.Didactics didactics, String target, short day) {
+        UUID npcId = UUID.randomUUID();
+        lenient().when(npcRepository.findById(npcId)).thenReturn(Optional.of(
+                com.tatakai.manager.npc.entity.Npc.builder().id(npcId).didactics(didactics).build()));
+        TimeSkipDay d = TimeSkipDay.builder().id(UUID.randomUUID()).timeSkip(ts).dayNumber(day).build();
+        bookings.add(Booking.builder().id(UUID.randomUUID()).timeSkipDay(d).user(player).slotNumber((short) 1)
+                .npcId(npcId).npcName("Mestre Ko").soloActivityType(SoloActivityType.TREINO).trainingTarget(target)
+                .idlePointCost((short) 1).build());
+    }
+
+    @Test
+    @DisplayName("Didática: treino de atributo com Educador soma +1 e Sábio +2 ao ganho")
+    void attributeTraining_withInstructor_addsDidactics() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.EDUCATOR, "DEX");
+        service.processUpTo(ts, (short) 2);
+        // DEX: base 1 + modQ(10)/2 = 0 + Ectomorfo 1 = 2, +1 do Educador
+        assertThat(entries.get(0).getGain()).isEqualTo(3);
+        assertThat(entries.get(0).getNote()).contains("Mestre Ko");
+
+        entries.clear();
+        bookings.clear();
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, "DEX", (short) 2);
+        service.processUpTo(ts, (short) 3);
+        assertThat(entries.get(0).getGain()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("Traço/Spec: treino com Sábio soma 1 + metade do Talento + 2 de didática e usa o Desgaste do traço")
+    void traitTraining_withSage() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, "TRAIT");
+        when(traitTraining.apply(eq(sheet), any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(new com.tatakai.manager.progression.service.TraitTrainingService.Result("Mãos Rápidas: 5/6", true));
+        service.processUpTo(ts, (short) 2);
+        int expected = com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()) + 2;
+        verify(traitTraining).apply(eq(sheet), any(), eq(expected));
+        assertThat(entries.get(0).getGain()).isEqualTo(expected);
+        assertThat(sheet.getMentalFatigue()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Didática: treino de atributo com Sem Aptidão rola 1d100 (30 → +0)")
+    void attributeTraining_noneRollsD100() {
+        attributeLessonWith(com.tatakai.manager.npc.entity.Didactics.NONE, "DEX");
+        when(rollService.rollInternal(eq(sheet), eq("1d100"), anyString(), any(), any()))
+                .thenReturn(Roll.builder().total(30).build());
+        service.processUpTo(ts, (short) 2);
+        assertThat(entries.get(0).getGain()).isEqualTo(2);
+        assertThat(entries.get(0).getNote()).contains("30");
     }
 
     @Test

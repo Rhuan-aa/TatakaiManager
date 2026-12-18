@@ -14,8 +14,12 @@ public final class TrainingRules {
 
     public static final String TECHNIQUE = "TECHNIQUE";
     public static final String GRADUATION = "GRADUATION";
+    /** Traço ou Spec (pontos acumulados em `TraitTraining`). */
+    public static final String TRAIT = "TRAIT";
+    /** Aprendizagem de uma arte (6 treinos no dojo). */
+    public static final String ART = "ART";
     public static final List<String> TARGETS =
-            List.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP", TECHNIQUE, GRADUATION);
+            List.of("STR", "DEX", "CON", "INT", "CHA", "MEN", "HP", "SP", "KP", TECHNIQUE, GRADUATION, TRAIT, ART);
     private static final Set<String> MENTAL = Set.of("INT", "CHA", "MEN");
 
     private TrainingRules() {
@@ -85,12 +89,18 @@ public final class TrainingRules {
 
     public static Outcome train(String target, int tal, BodyType bt, int nthToday, int fullsThisWeek, int kpIndex,
                                 FatigueBand band, TrainingVenue venue, boolean portableKit, int bonus) {
+        return train(target, tal, bt, nthToday, fullsThisWeek, kpIndex, band, venue, portableKit, bonus, false);
+    }
+
+    /** `perfect` (Tipo Corporal Perfeito): treino de pescoço vale 2 para o PQ e o 2º treino do dia não tem Sobrecarga. */
+    public static Outcome train(String target, int tal, BodyType bt, int nthToday, int fullsThisWeek, int kpIndex,
+                                FatigueBand band, TrainingVenue venue, boolean portableKit, int bonus, boolean perfect) {
         if (band == FatigueBand.COLLAPSE) return new Outcome(0, false, 0, true, "Colapso: treino bloqueado");
         boolean mental = isMental(target);
-        int fatigue = nthToday == 2 ? 2 : 1;
+        int fatigue = nthToday == 2 && !perfect ? 2 : 1;
         if (nthToday >= 3) return new Outcome(0, false, fatigue, false, "Sobrecarga: 3º treino do dia no alvo");
 
-        int gain = baseGain(target, tal, bt, kpIndex);
+        int gain = baseGain(target, tal, bt, perfect ? kpIndex * 2 : kpIndex);
         boolean full = true;
         if (!mental) {
             full = fullsThisWeek < fullLimit(venue, portableKit, band, bonus);

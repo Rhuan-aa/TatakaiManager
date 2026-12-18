@@ -48,6 +48,29 @@ public record CreateBookingRequest(
         RestQuality restQuality,
 
         /** TREINO de graduação: id da arte na ficha. */
-        UUID characterArtId
+        UUID characterArtId,
 
-) {}
+        /** TREINO de traço: id do traço da ficha (evolução). */
+        UUID characterTraitId,
+
+        /** TREINO: nome do alvo escolhido (ex.: "Técnica: Jab (Boxe)"), mostrado a todos na Agenda. */
+        @jakarta.validation.constraints.Size(max = 100, message = "o rótulo do alvo é longo demais")
+        @jakarta.validation.constraints.Pattern(regexp = "^[^<>]*$", message = "caracteres inválidos")
+        String targetLabel
+
+) {
+    public CreateBookingRequest(UUID npcId, Short dayNumber, Short slotNumber, String interactionName,
+                                SoloActivityType soloActivityType, UUID activityId, String description,
+                                String trainingTarget, UUID techniqueId, RestQuality restQuality, UUID characterArtId,
+                                UUID characterTraitId) {
+        this(npcId, dayNumber, slotNumber, interactionName, soloActivityType, activityId, description, trainingTarget,
+                techniqueId, restQuality, characterArtId, characterTraitId, null);
+    }
+
+    public CreateBookingRequest(UUID npcId, Short dayNumber, Short slotNumber, String interactionName,
+                                SoloActivityType soloActivityType, UUID activityId, String description,
+                                String trainingTarget, UUID techniqueId, RestQuality restQuality, UUID characterArtId) {
+        this(npcId, dayNumber, slotNumber, interactionName, soloActivityType, activityId, description, trainingTarget,
+                techniqueId, restQuality, characterArtId, null, null);
+    }
+}

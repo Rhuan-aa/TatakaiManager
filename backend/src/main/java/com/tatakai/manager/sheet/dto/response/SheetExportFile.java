@@ -58,7 +58,14 @@ public record SheetExportFile(
             List<InjuryData> injuries,
             /** §53.6: ausentes em arquivos antigos (null = nada). Só saem com Ferimentos visível. */
             List<com.tatakai.manager.sheet.entity.BodyPart> missingParts,
-            List<WoundData> wounds) {}
+            List<WoundData> wounds,
+            /** 1.3: ausente em arquivos antigos (null = nada). */
+            SocialData social) {}
+
+    /** Fama, Fama do submundo e Calor, cada um com o ajuste manual. */
+    public record SocialData(com.tatakai.manager.sheet.entity.FameLevel fame, int fameAdjustment,
+                             com.tatakai.manager.sheet.entity.FameLevel underworldFame, int underworldFameAdjustment,
+                             int heat, int heatAdjustment) {}
 
     /** Marca desenhada no boneco (§53.3), validada de novo no import. */
     public record WoundData(com.tatakai.manager.sheet.entity.BodyPart part, com.tatakai.manager.sheet.entity.WoundType type,

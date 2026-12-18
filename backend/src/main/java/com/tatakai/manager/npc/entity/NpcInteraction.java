@@ -27,4 +27,22 @@ public class NpcInteraction {
 
     /** Custo em pontos de ócio (>= 0). */
     private short idlePointCost;
+
+    /**
+     * Alvo de treino ligado à interação (atributo, recurso, TECHNIQUE ou GRADUATION). Nulo: vale o do tipo
+     * ("Aula" = técnica, "Sensei" = graduação) ou nenhum. Com alvo, o jogador ganha o bônus de didática do NPC.
+     */
+    private String trainingTarget;
+
+    public NpcInteraction(String type, String name, String description, short idlePointCost) {
+        this(type, name, description, idlePointCost, null);
+    }
+
+    /** Alvo de treino efetivo: o ligado à interação ou o implícito pelo tipo. */
+    public String target() {
+        if (trainingTarget != null && !trainingTarget.isBlank()) return trainingTarget;
+        if ("Aula".equalsIgnoreCase(type)) return "TECHNIQUE";
+        if ("Sensei".equalsIgnoreCase(type)) return "GRADUATION";
+        return null;
+    }
 }

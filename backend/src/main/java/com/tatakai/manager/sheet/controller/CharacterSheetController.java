@@ -99,6 +99,13 @@ public class CharacterSheetController {
                 .body(rollService.roll(sheetId, request, AuthenticatedUser.id()));
     }
 
+    /** Valores atuais das variáveis do editor de equação (mod de atributo, Peso, Fama...), só para exibir. */
+    @GetMapping("/character-sheets/{sheetId}/roll-variables")
+    public ResponseEntity<java.util.Map<com.tatakai.manager.roll.entity.RollVariable, Integer>> rollVariables(
+            @PathVariable UUID sheetId) {
+        return ResponseEntity.ok(rollService.variables(sheetId, AuthenticatedUser.id()));
+    }
+
     @GetMapping("/character-sheets/{sheetId}/roll-profiles")
     public ResponseEntity<List<RollProfileResponse>> rollProfiles(@PathVariable UUID sheetId) {
         return ResponseEntity.ok(rollService.profiles(sheetId, AuthenticatedUser.id()));

@@ -54,6 +54,10 @@ public class CharacterArt {
     @Column(name = "graduation_points", nullable = false, columnDefinition = "integer not null default 0")
     private int graduationPoints;
 
+    /** Aprendizagem pela Agenda: treinos no dojo acumulados (6 = arte ativa). Nulo = arte concedida sem esse caminho. */
+    @Column(name = "learning_points")
+    private Integer learningPoints;
+
     /** Instrutores já usados como Sensei nesta graduação (cada um vale uma vez; zera ao graduar). */
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
     @Column(name = "sensei_npc_ids", columnDefinition = "jsonb default '[]'")

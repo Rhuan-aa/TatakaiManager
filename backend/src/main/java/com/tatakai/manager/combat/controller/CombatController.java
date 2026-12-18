@@ -35,11 +35,14 @@ public class CombatController {
     private final com.tatakai.manager.catalog.service.WeaponCatalog weaponCatalog;
     private final com.tatakai.manager.catalog.service.EquipmentCatalog equipmentCatalog;
     private final com.tatakai.manager.catalog.service.ConsumableCatalog consumableCatalog;
+    private final com.tatakai.manager.combat.service.EncounterDeleteService encounterDelete;
 
     public CombatController(CombatService combat, ConditionCatalog conditionCatalog,
                             com.tatakai.manager.catalog.service.WeaponCatalog weaponCatalog,
                             com.tatakai.manager.catalog.service.EquipmentCatalog equipmentCatalog,
-                            com.tatakai.manager.catalog.service.ConsumableCatalog consumableCatalog) {
+                            com.tatakai.manager.catalog.service.ConsumableCatalog consumableCatalog,
+                            com.tatakai.manager.combat.service.EncounterDeleteService encounterDelete) {
+        this.encounterDelete = encounterDelete;
         this.consumableCatalog = consumableCatalog;
         this.weaponCatalog = weaponCatalog;
         this.equipmentCatalog = equipmentCatalog;
@@ -142,6 +145,12 @@ public class CombatController {
     @PostMapping("/encounters/{eid}/end")
     public ResponseEntity<EncounterResponse> end(@PathVariable UUID eid) {
         return ResponseEntity.ok(combat.end(eid, AuthenticatedUser.id()));
+    }
+
+    @DeleteMapping("/encounters/{eid}")
+    public ResponseEntity<Void> delete(@PathVariable UUID eid) {
+        encounterDelete.delete(eid, AuthenticatedUser.id());
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/encounters/{eid}")

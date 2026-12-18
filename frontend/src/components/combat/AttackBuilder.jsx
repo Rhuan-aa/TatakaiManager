@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { traitActions } from './traitActions';
-import { getRollProfiles } from '../../api/rolls';
+import { getRollProfiles, getRollVariables } from '../../api/rolls';
+import EquationEditor, { adjustmentText } from './EquationEditor';
 import { useWeapons } from '../ui/useCatalog';
 import { BASIC_HINT, LOCALIZED_REGIONS, GRIP_LABEL, SIDED_BASICS, STRIKE_SIDE_LABEL } from './combatLabels';
 
@@ -48,12 +49,24 @@ export default function AttackBuilder({ participant: p, participants, initialKin
   const [distance, setDistance] = useState('');
   const weapons = useWeapons();
   const [traitPicks, setTraitPicks] = useState({}); // optionKey -> escolha ('' = marcada sem escolha)
+  const [adjustments, setAdjustments] = useState([]); // editor de equação (acerto e dano)
+  const [editReason, setEditReason] = useState('');
+  const [editing, setEditing] = useState(null); // 'HIT' | 'DAMAGE' | null
+  const [variables, setVariables] = useState(null);
 
   useEffect(() => {
     let active = true;
     getRollProfiles(p.sheetId).then((r) => active && setProfiles(r)).catch(() => active && setProfiles([]));
     return () => { active = false; };
   }, [p.sheetId]);
+
+  useEffect(() => {
+    let active = true;
+    getRollVariables(p.sheetId).then((v) => active && setVariables(v)).catch(() => {});
+    return () => { active = false; };
+  }, [p.sheetId]);
+
+  useEffect(() => { setAdjustments([]); setEditReason(''); setEditing(null); }, [idx]);
 
   const prof = profiles?.[idx];
   const grab = prof?.basicAttack === 'AGARRAO';
@@ -132,6 +145,7 @@ export default function AttackBuilder({ participant: p, participants, initialKin
       ...(mods.includes('Ímpeto') && run > 0 ? { runMeters: run } : {}),
       ...(wallable ? { surface } : {}),
       ...(ranged && distance !== '' ? { distanceM: Number(distance) } : {}),
+      ...(adjustments.length > 0 ? { adjustments, editReason: editReason.trim() } : {}),
       ...(Object.keys(traitPicks).length > 0
         ? { traitOptions: Object.entries(traitPicks).map(([k, v]) => (v === '' ? k : `${k}:${v}`)) } : {}),
     });
@@ -224,7 +238,33 @@ export default function AttackBuilder({ participant: p, participants, initialKin
                 onChange={(e) => setDetails(e.target.value)} placeholder="Como foi o golpe…" />
             </label>
           </div>
-          {prof && <p className="caption">Acerto: {prof.hitFormula} · Dano: {prof.damageFormula ?? 'nenhum'}</p>}
+          {prof && (
+            <div className="space-y-2">
+              <p className="caption">Acerto: {prof.hitFormula} · Dano: {prof.damageFormula ?? 'nenhum'}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn-secondary" onClick={() => setEditing(editing === 'HIT' ? null : 'HIT')}>
+                  Editar equação de acerto
+                </button>
+                {prof.damageFormula && (
+                  <button type="button" className="btn-secondary" onClick={() => setEditing(editing === 'DAMAGE' ? null : 'DAMAGE')}>
+                    Editar equação de dano
+                  </button>
+                )}
+              </div>
+              {editing && (
+                <EquationEditor key={editing} part={editing} parts={editing === 'HIT' ? prof.hit : prof.damage}
+                  adj={adjustments.filter((a) => a.part === editing)} variables={variables}
+                  onChange={(list) => setAdjustments([...adjustments.filter((a) => a.part !== editing), ...list])} />
+              )}
+              {adjustments.length > 0 && (
+                <div className="space-y-1">
+                  <p className="caption">Ajustes: {adjustments.map((a) => `${a.part === 'HIT' ? 'acerto' : 'dano'} ${adjustmentText(a, variables)}`).join(' · ')}</p>
+                  <input className="field w-full" maxLength={200} value={editReason} placeholder="Motivo da edição (obrigatório)"
+                    aria-label="Motivo da edição da equação" onChange={(e) => setEditReason(e.target.value)} />
+                </div>
+              )}
+            </div>
+          )}
           {BASIC_HINT[prof?.basicAttack] && <p className="caption">{BASIC_HINT[prof.basicAttack]}</p>}
           {weapon && (
             <p className="caption">
@@ -299,7 +339,7 @@ export default function AttackBuilder({ participant: p, participants, initialKin
         </>
       )}
       <div className="flex gap-2">
-        <button className="btn-primary" type="submit" disabled={!prof || targets.length === 0}>Declarar ataque</button>
+        <button className="btn-primary" type="submit" disabled={!prof || targets.length === 0 || (adjustments.length > 0 && !editReason.trim())}>Declarar ataque</button>
         <button className="btn-ghost" type="button" onClick={onCancel}>{cancelLabel}</button>
       </div>
     </form>

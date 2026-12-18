@@ -15,6 +15,7 @@ export const getEncounterEvents = (eid) => get(`/encounters/${eid}/events`);
 export const addParticipant = (eid, sheetId, team) => post(`/encounters/${eid}/participants`, { sheetId, ...(team ? { team } : {}) });
 export const removeParticipant = (eid, pid) => client.delete(`/encounters/${eid}/participants/${pid}`);
 export const startEncounter = (eid) => post(`/encounters/${eid}/start`);
+export const deleteEncounter = async (eid) => { await client.delete(`/encounters/${eid}`); };
 export const endEncounter = (eid) => post(`/encounters/${eid}/end`);
 export const nextTurn = (eid) => post(`/encounters/${eid}/next-turn`);
 export const adjustParticipant = async (eid, pid, body) =>

@@ -46,31 +46,71 @@ function RivalRow({ r, canEdit, isMaster, run }) {
 }
 
 
-function FameCard({ title, hint, levelKey, adjKey, fame, sheet, ctl }) {
+function FameCard({ title, hint, tone, levelKey, adjKey, fame, sheet, ctl }) {
   const draft = ctl?.draft.social ?? {};
   const level = FAME_LEVELS[draft[levelKey] ?? socialBefore(sheet, levelKey)];
   const adj = draft[adjKey] ?? fame.adjustment;
   const base = { UNKNOWN: 0, LOCAL: 1, REGIONAL: 2, NATIONAL: 3, WORLD: 5 }[level];
   return (
-    <div className="well flex flex-col gap-2">
-      <strong className="panel-title text-base">{title}</strong>
-      <p className="hint">{hint}</p>
-      {ctl && !ctl.readOnly ? (
-        <select className="field m-0" aria-label={`Nível: ${title}`} value={level}
-          onChange={(e) => ctl.setSocial(levelKey, FAME_LEVELS.indexOf(e.target.value))}>
-          {FAME_LEVELS.map((l) => <option key={l} value={l}>{FAME_LABEL[l]}</option>)}
-        </select>
-      ) : <span className="tag">{FAME_LABEL[level]}</span>}
-      <span className="text-fine">Alcance: {FAME_REACH[level]}</span>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span>Base {signed(base)}</span>
-        <span className="flex items-center gap-1">Ajuste
-          {ctl ? <EditField label={`Ajuste: ${title}`} min={-20} before={fame.adjustment} after={adj}
-            onChange={(n) => ctl.setSocial(adjKey, n)} readOnly={ctl.readOnly} /> : <strong>{signed(adj)}</strong>}
-        </span>
-        <span className="tag-accent tag">Modificador {signed(base + adj)}</span>
+    <section className={`stat-card tone-${tone}`} aria-label={title}>
+      <header className="stat-card-head">
+        <strong>{title}</strong>
+        {!(ctl && !ctl.readOnly) && <span className="stat-card-level">{FAME_LABEL[level]}</span>}
+      </header>
+      <div className="stat-card-body">
+        <div className="stat-main">
+          <div className="stat-stamp" aria-label={`Modificador ${signed(base + adj)}`}><b>{signed(base + adj)}</b><span>modificador</span></div>
+          <dl className="stat-lines">
+            <dt>Alcance</dt><dd>{FAME_REACH[level]}</dd>
+            <dt>Base</dt><dd>{signed(base)}</dd>
+            <dt>Ajuste</dt>
+            <dd>{ctl ? <EditField label={`Ajuste: ${title}`} min={-20} before={fame.adjustment} after={adj}
+              onChange={(n) => ctl.setSocial(adjKey, n)} readOnly={ctl.readOnly} /> : signed(adj)}</dd>
+          </dl>
+        </div>
+        {ctl && !ctl.readOnly && (
+          <select className="field m-0" aria-label={`Nível: ${title}`} value={level}
+            onChange={(e) => ctl.setSocial(levelKey, FAME_LEVELS.indexOf(e.target.value))}>
+            {FAME_LEVELS.map((l) => <option key={l} value={l}>{FAME_LABEL[l]}</option>)}
+          </select>
+        )}
+        <p className="hint">{hint}</p>
       </div>
-    </div>
+    </section>
+  );
+}
+
+const HEAT_STEPS = ['FRIO', 'VISADO', 'PROCURADO', 'CACADO'];
+
+function HeatCard({ s, ctl }) {
+  const draft = ctl?.draft.social ?? {};
+  const heat = draft.HEAT ?? s.heat;
+  const adj = draft.HEAT_ADJ ?? s.heatAdjustment;
+  const status = heat >= 9 ? 'CACADO' : heat >= 6 ? 'PROCURADO' : heat >= 3 ? 'VISADO' : 'FRIO';
+  const mod = (heat >= 3 ? 2 : 0) + adj;
+  return (
+    <section className="stat-card tone-heat" aria-label="Calor">
+      <header className="stat-card-head"><strong>Calor</strong><span className="stat-card-level">{HEAT_LABEL[status]}</span></header>
+      <div className="stat-card-body">
+        <div className="stat-main">
+          <div className="stat-stamp" aria-label={`Modificador de crime ${signed(mod)}`}><b>{signed(mod)}</b><span>nos NDs de crime</span></div>
+          <dl className="stat-lines">
+            <dt>Calor</dt>
+            <dd>{ctl ? <EditField label="Calor" min={0} before={s.heat} after={heat} onChange={(n) => ctl.setSocial('HEAT', n)} readOnly={ctl.readOnly} /> : heat}</dd>
+            <dt>Ajuste</dt>
+            <dd>{ctl ? <EditField label="Ajuste de Calor" min={-20} before={s.heatAdjustment} after={adj}
+              onChange={(n) => ctl.setSocial('HEAT_ADJ', n)} readOnly={ctl.readOnly} /> : signed(adj)}</dd>
+          </dl>
+        </div>
+        <div className="heat-meter" role="meter" aria-label="Calor" aria-valuemin={0} aria-valuemax={12} aria-valuenow={Math.min(heat, 12)}>
+          {Array.from({ length: 12 }, (_, i) => <span key={i} className={i < heat ? 'is-on' : ''} />)}
+        </div>
+        <div className="heat-marks" aria-hidden="true">
+          {HEAT_STEPS.map((k) => <span key={k} className={k === status ? 'is-here' : ''}>{HEAT_LABEL[k]}</span>)}
+        </div>
+        <p className="hint">Cai 1 por semana sem crimes. Visado em diante sobe os NDs de crime em +2.</p>
+      </div>
+    </section>
   );
 }
 
@@ -101,34 +141,16 @@ export default function SocialPanel({ sheet, ctl, campaignId, isMaster, isOwner,
   if (!data) return <div className="skeleton h-16 w-full" />;
   const nameOf = (id) => npcs.find((n) => n.id === id)?.name ?? 'NPC indisponível';
   const known = new Set(data.knownNpcs.map((k) => k.npcId));
-  const heatDraft = ctl?.draft.social ?? {};
-  const heat = heatDraft.HEAT ?? s?.heat ?? 0;
-  const heatAdj = heatDraft.HEAT_ADJ ?? s?.heatAdjustment ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
       {s && (
         <div className="grid gap-3 md:grid-cols-3">
-          <FameCard title="Fama" hint="Maior circuito legal com 3 vitórias. Vale para Cachê, Captação e Crime."
+          <FameCard title="Fama" tone="fame" hint="Maior circuito legal com 3 vitórias. Vale para Cachê, Captação e Crime."
             levelKey="FAME" adjKey="FAME_ADJ" fame={s.fame} sheet={sheet} ctl={ctl} />
-          <FameCard title="Fama do submundo" hint="Lutas clandestinas. Vale no submundo, não para patrocínio nem dojo legal."
+          <FameCard title="Fama do submundo" tone="underworld" hint="Lutas clandestinas. Vale no submundo, não para patrocínio nem dojo legal."
             levelKey="UNDERWORLD_FAME" adjKey="UNDERWORLD_FAME_ADJ" fame={s.underworldFame} sheet={sheet} ctl={ctl} />
-          <div className="well flex flex-col gap-2">
-            <strong className="panel-title text-base">Calor</strong>
-            <p className="hint">Cai 1 por semana sem crimes. Visado em diante sobe os NDs de crime em +2.</p>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              {ctl ? <EditField label="Calor" min={0} before={s.heat} after={heat} onChange={(n) => ctl.setSocial('HEAT', n)} readOnly={ctl.readOnly} />
-                : <strong>{heat}</strong>}
-              <span className="tag">{HEAT_LABEL[s.heatStatus]}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="flex items-center gap-1">Ajuste
-                {ctl ? <EditField label="Ajuste de Calor" min={-20} before={s.heatAdjustment} after={heatAdj}
-                  onChange={(n) => ctl.setSocial('HEAT_ADJ', n)} readOnly={ctl.readOnly} /> : <strong>{signed(heatAdj)}</strong>}
-              </span>
-              <span className="tag-accent tag">Modificador {signed((heat >= 3 ? 2 : 0) + heatAdj)}</span>
-            </div>
-          </div>
+          <HeatCard s={s} ctl={ctl} />
         </div>
       )}
 

@@ -6,6 +6,7 @@ import com.tatakai.manager.campaign.entity.CampaignMember;
 import com.tatakai.manager.campaign.entity.Role;
 import com.tatakai.manager.campaign.repository.CampaignMemberRepository;
 import com.tatakai.manager.roll.dto.request.CampaignRollRequest;
+import com.tatakai.manager.roll.dto.request.EditRollRequest;
 import com.tatakai.manager.roll.dto.request.RollOverride;
 import com.tatakai.manager.roll.dto.request.RollRequest;
 import com.tatakai.manager.roll.dto.request.RollTestRequest;
@@ -32,6 +33,7 @@ import com.tatakai.manager.sheet.service.SheetActivityLogService;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -250,8 +252,15 @@ public class RollService {
     @Transactional
     public RollMessage rollCalc(CharacterSheet sheet, UUID campaignId, RollProfileService.Calc calc, int extraAdvantage,
                                 String purpose, UUID actorId, ActorRole role) {
+        return rollCalc(sheet, campaignId, calc, extraAdvantage, purpose, actorId, role, null);
+    }
+
+    /** Igual ao anterior; `editReason` vale quando a equação tem parcelas editadas (aparece no histórico). */
+    @Transactional
+    public RollMessage rollCalc(CharacterSheet sheet, UUID campaignId, RollProfileService.Calc calc, int extraAdvantage,
+                                String purpose, UUID actorId, ActorRole role, String editReason) {
         int adv = RollRules.clampAdvantage(calc.advantage() + extraAdvantage);
-        Roll roll = profileRoll(sheet, campaignId, calc, adv, List.of(), null, RollMode.QUICK, purpose, actorId,
+        Roll roll = profileRoll(sheet, campaignId, calc, adv, List.of(), editReason, RollMode.QUICK, purpose, actorId,
                 RollChannel.PUBLIC, null);
         activityLog.record(sheet, actorId, role, ActivityCategory.ROLL, "ROLL", null, null,
                 roll.getSourceName() + " = " + roll.getTotal()
@@ -286,6 +295,14 @@ public class RollService {
         parts.add(at, new RollPart("HIT", ov.source(), ov.value(), null, true));
     }
 
+    /** Variáveis do editor de equação da ficha (mesma checagem de acesso dos perfis). */
+    @Transactional(readOnly = true)
+    public java.util.Map<com.tatakai.manager.roll.entity.RollVariable, Integer> variables(UUID sheetId, UUID requesterId) {
+        Access a = access(sheetId, requesterId, null);
+        if (!a.sheet().isCombatReady()) return java.util.Map.of();
+        return profiles.variables(a.sheet());
+    }
+
     /** Perfis de rolagem da ficha (técnicas ACTIVE por variação + ataques básicos). */
     @Transactional(readOnly = true)
     public List<RollProfileResponse> profiles(UUID sheetId, UUID requesterId) {
@@ -295,16 +312,66 @@ public class RollService {
                 profiles.moduleNames(a.sheet(), c.sourceId(), c.variation()))).toList();
     }
 
-    /** Rolagem livre do Mestre na campanha, sem ficha. */
+    /** Rolagem livre na campanha, sem ficha: o Mestre em qualquer canal; o jogador no Público e nos canais de que participa. */
     @Transactional
     public RollMessage campaignRoll(UUID campaignId, CampaignRollRequest req, UUID requesterId) {
-        User actor = requireMaster(campaignId, requesterId);
-        RollChannel channel = req.channel() == null ? RollChannel.PUBLIC : req.channel();
-        UUID customId = customChannelOf(channel, req.customChannelId(), campaignId, true, requesterId);
+        CampaignMember m = memberRepository.findByCampaignIdAndUserId(campaignId, requesterId)
+                .orElseThrow(() -> new AccessDeniedException("Você não pertence a esta campanha"));
+        boolean master = m.getRole() == Role.MASTER;
+        RollChannel channel = channelOf(req.channel(), master);
+        UUID customId = customChannelOf(channel, req.customChannelId(), campaignId, master, requesterId);
         Roll roll = execute(null, campaignId, req.expression(), req.purpose(), requesterId, channel, customId,
                 req.advantage() == null ? 0 : req.advantage(), Boolean.TRUE.equals(req.separate()));
-        RollMessage msg = toMessage(roll, actor.getName(), null);
+        RollMessage msg = toMessage(roll, m.getUser().getName(), null);
         events.publishEvent(msg);
+        return msg;
+    }
+
+    /** Apaga o histórico de um canal da campanha (só o Mestre). Devolve quantas rolagens saíram. */
+    @Transactional
+    public int clearHistory(UUID campaignId, RollChannel channel, UUID customChannelId, UUID requesterId) {
+        requireMaster(campaignId, requesterId);
+        RollChannel c = channel == null ? RollChannel.PUBLIC : channel;
+        UUID customId = customChannelOf(c, customChannelId, campaignId, true, requesterId);
+        List<Roll> all = c == RollChannel.PUBLIC ? rollRepository.findPublic(campaignId, Pageable.unpaged())
+                : c == RollChannel.CUSTOM ? rollRepository.findCustom(customId, Pageable.unpaged())
+                : rollRepository.findPrivate(campaignId, Pageable.unpaged());
+        rollRepository.deleteAll(all);
+        return all.size();
+    }
+
+    /** Corrige uma rolagem (autor ou Mestre) com motivo: muda uma parcela não-dado e refaz os totais. */
+    @Transactional
+    public RollMessage editRoll(UUID campaignId, UUID rollId, EditRollRequest req, UUID requesterId) {
+        CampaignMember m = memberRepository.findByCampaignIdAndUserId(campaignId, requesterId)
+                .orElseThrow(() -> new AccessDeniedException("Você não pertence a esta campanha"));
+        Roll roll = rollRepository.findById(rollId)
+                .filter(r -> campaignId.equals(r.getCampaignId())).orElseThrow(RollNotFoundException::new);
+        if (m.getRole() != Role.MASTER && !requesterId.equals(roll.getActorId())) {
+            throw new AccessDeniedException("Você só pode corrigir as suas rolagens");
+        }
+        List<RollPart> parts = new ArrayList<>(roll.getBreakdown() == null ? List.of() : roll.getBreakdown());
+        if (parts.isEmpty()) throw new InvalidRollException("Esta rolagem não tem parcelas editáveis");
+        boolean exists = parts.stream().anyMatch(p -> p.source().equals(req.source()));
+        if (exists) {
+            applyOverride(parts, new RollOverride(req.source(), req.value()));
+        } else {
+            String kind = "DAMAGE".equals(req.part()) ? "DAMAGE"
+                    : parts.stream().anyMatch(p -> "HIT".equals(p.part())) ? "HIT" : "DICE";
+            parts.add(new RollPart(kind, req.source(), req.value(), null, true));
+        }
+        java.util.Set<String> summed = java.util.Set.of("HIT", "DICE", "MICRO");
+        roll.setTotal(parts.stream().filter(p -> summed.contains(p.part())).mapToInt(RollPart::value).sum());
+        if (roll.getDamageTotal() != null || parts.stream().anyMatch(p -> "DAMAGE".equals(p.part()))) {
+            roll.setDamageTotal(Math.max(0, parts.stream().filter(p -> "DAMAGE".equals(p.part())).mapToInt(RollPart::value).sum()));
+        }
+        roll.setBreakdown(parts);
+        roll.setEditReason(req.reason().strip());
+        RollMessage msg = toMessage(rollRepository.save(roll));
+        if (roll.getChannel() == null || roll.getChannel() == RollChannel.PUBLIC || Boolean.TRUE.equals(roll.getRevealed())
+                || roll.getChannel() == RollChannel.CUSTOM) {
+            events.publishEvent(msg);
+        }
         return msg;
     }
 

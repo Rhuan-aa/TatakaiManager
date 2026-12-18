@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import SheetTabs from './SheetTabs';
+import SheetTabs, { SheetTabPanel } from './SheetTabs';
 import SheetImagePicker from './SheetImagePicker';
 import LimiterRadar from './LimiterRadar';
 import InjuryBoard from './InjuryBoard';
@@ -718,12 +718,15 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
           <Block id="sheet-notebook" title="Caderno Marcial e Forja">
             <NotebookPanel sheetId={sheet.id} isMaster={isMaster} isOwner={isOwner} refreshKey={rev} />
           </Block>
-          <Block title="Treinos" collapsible defaultOpen>
-            <TrainingPanel sheetId={sheet.id} refreshKey={rev} />
-          </Block>
         </>
       )}
     </div>
+  );
+
+  const training = seesPrivate && !isNpc && (
+    <Block id="sheet-training" title="Treinos">
+      <TrainingPanel sheetId={sheet.id} isMaster={isMaster} refreshKey={rev} />
+    </Block>
   );
 
   const inventory = (
@@ -857,6 +860,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     seesPrivate && { id: 'martial', label: 'Artes Marciais', node: martial },
     npcView && ['ARTS', 'BASES', 'TECHNIQUES'].some((s) => sheet.visibleSections.includes(s))
       && { id: 'martial', label: 'Artes Marciais', node: <NpcMartialView campaignId={campaignId} npcId={sheet.npcId} /> },
+    seesPrivate && !isNpc && { id: 'training', label: 'Treinos', node: training },
     show(sheet.inventory) && { id: 'inventory', label: 'Inventário', alert: parts.inventory, node: inventory },
     hasProgress && { id: 'progress', label: 'Progressão', node: progress },
     seesPrivate && !isNpc && sheet.social && { id: 'social', label: 'Social', alert: parts.social, node: social },
@@ -908,10 +912,9 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
       ) : (
         <>
           <SheetTabs tabs={tabs} active={current.id} onChange={selectTab} idBase={`sheet-${sheet.id}`} />
-          <div role="tabpanel" id={`sheet-${sheet.id}-panel`} aria-labelledby={`sheet-${sheet.id}-tab-${current.id}`}
-            tabIndex={0} className="sheet-tabpanel">
+          <SheetTabPanel id={current.id} index={tabs.indexOf(current)} idBase={`sheet-${sheet.id}`}>
             {current.node}
-          </div>
+          </SheetTabPanel>
         </>
       )}
     </div>

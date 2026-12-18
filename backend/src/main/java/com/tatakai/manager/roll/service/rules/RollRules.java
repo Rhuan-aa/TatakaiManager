@@ -146,4 +146,71 @@ public final class RollRules {
     public static String signed(int v) {
         return v >= 0 ? "+" + v : String.valueOf(v);
     }
+
+    /** Resultado dos ajustes de equação: parcelas finais e dados extras de dano. */
+    public record Adjusted(List<com.tatakai.manager.roll.entity.RollPart> hit,
+                           List<com.tatakai.manager.roll.entity.RollPart> damage, List<Dice> extraDamageDice) {}
+
+    private static final java.util.Set<Integer> DIE_SIDES = java.util.Set.of(2, 3, 4, 6, 8, 10, 12, 20);
+
+    /**
+     * Aplica os ajustes do jogador/Mestre à equação (RN: tudo entra antes da % da reação). Variáveis vêm resolvidas do
+     * servidor; números e dados ficam marcados como editados.
+     */
+    public static Adjusted applyAdjustments(List<com.tatakai.manager.roll.entity.RollPart> hit,
+                                            List<com.tatakai.manager.roll.entity.RollPart> damage,
+                                            List<com.tatakai.manager.roll.dto.request.RollAdjustment> adjustments,
+                                            java.util.Map<com.tatakai.manager.roll.entity.RollVariable, Integer> vars,
+                                            java.util.function.IntUnaryOperator die) {
+        var h = new java.util.ArrayList<>(hit);
+        var d = new java.util.ArrayList<>(damage);
+        var extra = new java.util.ArrayList<Dice>();
+        for (var a : adjustments == null ? List.<com.tatakai.manager.roll.dto.request.RollAdjustment>of() : adjustments) {
+            boolean isHit = "HIT".equals(a.part());
+            var list = isHit ? h : d;
+            switch (a.kind()) {
+                case VALUE -> {
+                    if (a.label() == null || a.label().isBlank() || a.value() == null) {
+                        throw new com.tatakai.manager.roll.exception.InvalidRollException("Ajuste com número exige rótulo e valor");
+                    }
+                    list.add(new com.tatakai.manager.roll.entity.RollPart(a.part(), a.label().strip(), a.value(), null, true));
+                }
+                case VARIABLE -> {
+                    int mult = a.value() == null ? 1 : a.value();
+                    if (a.variable() == null || mult == 0 || Math.abs(mult) > 3) {
+                        throw new com.tatakai.manager.roll.exception.InvalidRollException("Variável ou multiplicador inválido");
+                    }
+                    String name = a.variable().label();
+                    list.add(new com.tatakai.manager.roll.entity.RollPart(a.part(),
+                            mult == 1 ? name : mult + "×" + name, vars.getOrDefault(a.variable(), 0) * mult, null, true));
+                }
+                case DICE -> {
+                    int n = a.value() == null ? 0 : a.value();
+                    if (a.sides() == null || !DIE_SIDES.contains(a.sides()) || n == 0 || Math.abs(n) > 10) {
+                        throw new com.tatakai.manager.roll.exception.InvalidRollException("Dado do ajuste inválido");
+                    }
+                    if (!isHit) {
+                        if (n < 0) throw new com.tatakai.manager.roll.exception.InvalidRollException("Dado de dano não pode ser negativo");
+                        extra.add(new Dice(n, a.sides()));
+                    } else {
+                        List<Integer> faces = new java.util.ArrayList<>();
+                        for (int i = 0; i < Math.abs(n); i++) faces.add(die.applyAsInt(a.sides()));
+                        int sum = faces.stream().mapToInt(Integer::intValue).sum() * Integer.signum(n);
+                        list.add(new com.tatakai.manager.roll.entity.RollPart("HIT",
+                                (n < 0 ? "-" : "") + Math.abs(n) + "d" + a.sides(), sum, faces, true));
+                    }
+                }
+                case REMOVE -> {
+                    int at = -1;
+                    for (int i = 0; i < list.size(); i++) {
+                        if (list.get(i).source().equals(a.label()) && list.get(i).dice() == null) { at = i; break; }
+                    }
+                    if (at < 0) throw new com.tatakai.manager.roll.exception.InvalidRollException(
+                            "Parcela \"" + a.label() + "\" não existe nesta equação");
+                    list.set(at, list.get(at).withValue(0));
+                }
+            }
+        }
+        return new Adjusted(h, d, extra);
+    }
 }

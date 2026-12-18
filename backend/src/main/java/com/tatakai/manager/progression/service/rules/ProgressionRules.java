@@ -103,9 +103,15 @@ public final class ProgressionRules {
         };
     }
 
-    /** §7.7: 8 (Intermediário) / 12 (Mestre); arte Geral 9 / 18. */
+    /** §7.7: 8 (Intermediário) / 12 (Mestre); arte Geral 10 / 18. */
     public static int graduationCost(Graduation next, boolean general) {
-        return next == Graduation.MASTER ? (general ? 18 : 12) : (general ? 9 : 8);
+        return next == Graduation.MASTER ? (general ? 18 : 12) : (general ? 10 : 8);
+    }
+
+    /** Soma pontos de graduação sem passar do custo da próxima; sem próxima graduação, nada muda. */
+    public static int addGraduationPoints(int current, int add, Graduation g, boolean general) {
+        Graduation next = nextGraduation(g);
+        return next == null ? current : Math.min(graduationCost(next, general), current + add);
     }
 
     public static KeikenRank requiredKeiken(Graduation next, int mastersAlready) {

@@ -28,7 +28,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       CATALOG_EDITORS: ${CATALOG_EDITORS:-}
       FRONTEND_URL: ${FRONTEND_URL}
-      DDL_AUTO: ${DDL_AUTO}
+      DDL_AUTO: ${DDL_AUTO:-validate}
     restart: unless-stopped
     # NÃO escalar: o broker WebSocket é em memória (broadcast só chega na própria
     # instância). Manter 1 réplica.

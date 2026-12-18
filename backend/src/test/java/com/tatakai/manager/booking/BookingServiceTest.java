@@ -311,6 +311,28 @@ class BookingServiceTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
+    @Test
+    @DisplayName("Treino solo com alvo nomeado: o rótulo vai para activityName e aparece para todos")
+    void book_training_storesTargetLabel() {
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId())).thenReturn(java.util.List.of());
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> {
+            Booking b = inv.getArgument(0);
+            b.setId(UUID.randomUUID());
+            return b;
+        });
+
+        BookingResponse res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                new CreateBookingRequest(null, (short) 3, (short) 1, null, SoloActivityType.TREINO, null, null,
+                        "STR", null, null, null, null, "Atributo: Força"));
+
+        assertThat(res.activityName()).isEqualTo("Atributo: Força");
+    }
+
     // ---------- treino solo (sem NPC) ----------
 
     @Test
@@ -320,7 +342,7 @@ class BookingServiceTest {
         when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
         when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
                 .thenReturn(Optional.of(day3));
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(
                 day3.getId(), player.getId())).thenReturn(java.util.List.of());
         when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> {
@@ -357,7 +379,7 @@ class BookingServiceTest {
                 .user(player).slotNumber((short) 1)
                 .soloActivityType(SoloActivityType.TREINO).description("Treino matinal")
                 .idlePointCost((short) 1).build();
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(
                 day3.getId(), player.getId())).thenReturn(java.util.List.of(existing));
 
         assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(),
@@ -407,7 +429,7 @@ class BookingServiceTest {
         when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
         when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
                 .thenReturn(Optional.of(day3));
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(
                 day3.getId(), player.getId())).thenReturn(java.util.List.of());
         when(timeSkipActivityRepository.findByIdAndTimeSkipId(rebuild.getId(), activeSkip.getId()))
                 .thenReturn(Optional.of(rebuild));
@@ -587,7 +609,7 @@ class BookingServiceTest {
 
         when(bookingRepository.existsByTimeSkipDayIdAndUserIdAndSlotNumber(
                 day3.getId(), player.getId(), TimeSkipDay.EXTRA_SLOT_NUMBER)).thenReturn(false);
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(day3.getId(), player.getId()))
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId()))
                 .thenReturn(java.util.List.of());
         when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -678,6 +700,29 @@ class BookingServiceTest {
     }
 
     @Test
+    @DisplayName("Treino com NPC: interação ligada a um atributo guarda TREINO + alvo, sem pedir mais nada")
+    void book_linkedAttribute_storesTarget() {
+        aldric.getInteractions().add(new NpcInteraction("Treino", "Supino com o mestre", "", (short) 1, "STR"));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                new CreateBookingRequest(aldric.getId(), (short) 3, (short) 1, "Supino com o mestre", null, null, null,
+                        null, null, null, null));
+
+        org.mockito.ArgumentCaptor<Booking> cap = org.mockito.ArgumentCaptor.forClass(Booking.class);
+        verify(bookingRepository).save(cap.capture());
+        assertThat(cap.getValue().getSoloActivityType()).isEqualTo(com.tatakai.manager.timeskip.entity.SoloActivityType.TREINO);
+        assertThat(cap.getValue().getTrainingTarget()).isEqualTo("STR");
+    }
+
+    @Test
     @DisplayName("Treino solo: faixas de custo do próprio jogador não podem se sobrepor (409)")
     void book_soloRangeOverlap_rejected() {
         TimeSkipActivity rebuild = TimeSkipActivity.builder().id(UUID.randomUUID())
@@ -695,13 +740,34 @@ class BookingServiceTest {
                 .user(player).slotNumber((short) 3)
                 .soloActivityType(SoloActivityType.TREINO).description("Treino noturno")
                 .idlePointCost((short) 1).build();
-        when(bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(
                 day3.getId(), player.getId())).thenReturn(java.util.List.of(existing));
 
         assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(),
                 customActivityReq((short) 1, rebuild.getId())))
                 .isInstanceOf(SlotTakenException.class);
 
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Slot ocupado por outro NPC do mesmo jogador não aceita nova reserva com NPC nem solo (409)")
+    void book_overlapWithOwnNpcBooking_rejected() {
+        aldric.getInteractions().add(new NpcInteraction("Treino", "Supino", "", (short) 1, "STR"));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3))
+                .thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        Booking other = Booking.builder().id(UUID.randomUUID()).timeSkipDay(day3).user(player).slotNumber((short) 1)
+                .npcId(UUID.randomUUID()).idlePointCost((short) 2).build();
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId())).thenReturn(java.util.List.of(other));
+
+        assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                new CreateBookingRequest(aldric.getId(), (short) 3, (short) 2, "Supino", null, null, null,
+                        null, null, null, null)))
+                .isInstanceOf(SlotTakenException.class);
         verify(bookingRepository, never()).save(any());
     }
 

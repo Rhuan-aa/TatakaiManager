@@ -65,6 +65,14 @@ public class PendingAttack {
     @Column(name = "trait_options", length = 500)
     private String traitOptions;
 
+    /** Ajustes da equação (editor do jogador/Mestre), aplicados na resolução. */
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(name = "adjustments", columnDefinition = "jsonb default '[]'")
+    private java.util.List<com.tatakai.manager.roll.dto.request.RollAdjustment> adjustments;
+
+    @Column(name = "edit_reason", length = 200)
+    private String editReason;
+
     @Column(name = "region_penalty", nullable = false)
     private int regionPenalty;
 

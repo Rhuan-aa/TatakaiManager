@@ -6,6 +6,11 @@ export async function getRollProfiles(sheetId) {
   return data;
 }
 
+export async function getRollVariables(sheetId) {
+  const { data } = await client.get(`/character-sheets/${sheetId}/roll-variables`);
+  return data;
+}
+
 export async function rollTest(sheetId, body) {
   const { data } = await client.post(`/character-sheets/${sheetId}/rolls/test`, body);
   return data;
@@ -21,6 +26,15 @@ export async function listCampaignRolls(campaignId, channel = 'PUBLIC', customCh
 
 export async function gmRoll(campaignId, body) {
   const { data } = await client.post(`/campaigns/${campaignId}/rolls`, body);
+  return data;
+}
+
+export async function clearRollHistory(campaignId, channel = 'PUBLIC', customChannelId) {
+  await client.delete(`/campaigns/${campaignId}/rolls`, { params: { channel, customChannelId } });
+}
+
+export async function editRoll(campaignId, rollId, body) {
+  const { data } = await client.patch(`/campaigns/${campaignId}/rolls/${rollId}`, body);
   return data;
 }
 

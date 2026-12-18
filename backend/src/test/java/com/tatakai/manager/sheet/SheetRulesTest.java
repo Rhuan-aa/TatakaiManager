@@ -126,6 +126,13 @@ class SheetRulesTest {
         assertThat(SheetRules.initialWeight(1.8, BodyType.MESOMORPH, 999)).isCloseTo(3.24 * 33, within(0.001));
     }
 
+    @Test
+    @DisplayName("Tipo Corporal Perfeito: Peso Base 40 e índices 15 a 40")
+    void initialWeightPerfect() {
+        assertThat(SheetRules.initialWeight(1.8, BodyType.ECTOMORPH, 0, true)).isCloseTo(1.6 * 40, within(0.001));
+        assertThat(SheetRules.initialWeight(1.8, BodyType.ENDOMORPH, 999, true)).isCloseTo(3.24 * 40, within(0.001));
+    }
+
     @ParameterizedTest(name = "weightMod({0}) = {1}")
     @CsvSource({"20,-2", "34.9,-2", "35,-1", "49.9,-1", "50,0", "64.9,0", "65,1", "79.9,1", "80,2",
             "95,3", "110,4", "125,5", "139.9,5", "140,6", "155,7", "170,8"})

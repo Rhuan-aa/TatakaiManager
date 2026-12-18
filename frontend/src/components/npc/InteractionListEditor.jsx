@@ -1,6 +1,14 @@
 // Tipos de interação predefinidos. "Outro" libera um campo para tipo personalizado.
 const PREDEFINED_TYPES = ['Treino', 'Sparring', 'Negociação', 'Aprendizado', 'Diálogo', 'Aula', 'Sensei'];
 
+// Alvos de treino que a interação pode ligar (bônus de didática do NPC). Vazio = sem ligação.
+const TRAIN_TARGETS = [
+  ['STR', 'Força'], ['DEX', 'Destreza'], ['CON', 'Constituição'], ['INT', 'Inteligência'], ['CHA', 'Carisma'],
+  ['MEN', 'Mental'], ['HP', 'HP'], ['SP', 'SP'], ['KP', 'PQ'],
+  ['TECHNIQUE', 'Técnica ou base de arte (o aluno escolhe)'], ['GRADUATION', 'Graduação de arte (Sensei)'],
+  ['TRAIT', 'Traço ou Spec (o aluno escolhe)'],
+];
+
 /**
  * Editor das interações de um NPC: cada entrada tem tipo (dropdown, com "Outro"
  * para tipo livre), título, descrição (opcional) e custo em pontos de ócio.
@@ -106,6 +114,20 @@ export default function InteractionListEditor({ items, onChange }) {
                 placeholder="Tipo personalizado (ex.: Diplomacia)"
                 className="mt-2 w-full field text-sm"
               />
+            )}
+            {['Treino', 'Aula', 'Sensei'].includes(item.type) && (
+              <label className="mt-2 flex items-center gap-2 text-xs">
+                <span className="label">Treina</span>
+                <select
+                  value={item.trainingTarget || ''}
+                  onChange={(e) => update(i, 'trainingTarget', e.target.value)}
+                  title="Alvo do treino: o jogador ganha o bônus de didática do NPC"
+                  className="field text-sm"
+                >
+                  <option value="">{item.type === 'Treino' ? 'Nada (só narrativo)' : 'Padrão do tipo'}</option>
+                  {TRAIN_TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
             )}
             <textarea
               rows={2}

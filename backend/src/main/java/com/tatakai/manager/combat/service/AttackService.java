@@ -302,6 +302,9 @@ public class AttackService {
             throw new InvalidCombatException("Pisão só contra alvo Derrubado");
         }
         Calc calc = calcFor(s, a, ctx.has(att.getId(), KNOCKED_DOWN), att, s);
+        validateAdjustments(req, calc, s, att);
+        a.setAdjustments(req.adjustments() == null || req.adjustments().isEmpty() ? null : List.copyOf(req.adjustments()));
+        a.setEditReason(a.getAdjustments() == null ? null : req.editReason().strip());
         a.setVariation(calc.variation());
         att.setAttackedThisTurn(true);
         String name = calc.variation() == null ? calc.name() : calc.name() + " (" + calc.variation() + ")";
@@ -784,6 +787,7 @@ public class AttackService {
         calc = withMartial(e, calc, a, att, attSheet, downed, fa, tech, matchups.get(ts.get(0).getTargetId()).inter());
         calc = withSituation(calc, a, att, ctx.participant(ts.get(0).getTargetId()), ctx);
         calc = withModules(calc, a, items, ctx.participant(ts.get(0).getTargetId()));
+        calc = withAdjustments(calc, a, att, attSheet);
         WeaponCatalog.Def weapon = calc.weapon();
         InventoryItem gun = weapon == null ? null : weaponItem(attSheet, a, calc);
         if (weapon != null && weapon.dispersion()) calc = calc.withDice(WeaponRules.dispersed(calc.dice(), a.getDistanceM()));
@@ -798,8 +802,10 @@ public class AttackService {
                 + (inSmoke ? -1 : 0)
                 + rangeAdvantage(a, weapon, weapon != null && extendedShot(attSheet, a), thrownTech);
         String targetNames = names(ctx, ts);
-        RollMessage atk = rolls.rollCalc(attSheet, e.getCampaignId(), calc, adv,
-                attackPurpose("Ataque: " + att.getName() + " → " + targetNames, a), userId, role);
+        String atkPurpose = attackPurpose("Ataque: " + att.getName() + " → " + targetNames, a);
+        RollMessage atk = a.getEditReason() == null
+                ? rolls.rollCalc(attSheet, e.getCampaignId(), calc, adv, atkPurpose, userId, role)
+                : rolls.rollCalc(attSheet, e.getCampaignId(), calc, adv, atkPurpose, userId, role, a.getEditReason());
         a.setAttackRollId(atk.id());
         if (weapon != null && weapon.heavyStr() != null) { // o peso que terminou o arco ainda puxa o corpo
             vital.addEffectCondition(e, att, ARC_WEIGHT, ConditionExpiry.START_OF_TARGET_TURN, weapon.name(), null);
@@ -2596,6 +2602,42 @@ public class AttackService {
     private void hitEvent(Encounter e, EncounterParticipant att, CharacterSheet attSheet, EncounterParticipant tp,
                           CharacterSheet tsh, PendingAttack a, int margin, VitalService.Ctx c) {
         vital.traitEvent(e, TraitEvent.HIT, att, attSheet, tp, tsh, moveKey(a), margin, c);
+    }
+
+    /** Editor de equação: exige motivo, dano só em ataque com dano e REMOVE só de parcela que existe (antes de gastar PA/SP). */
+    private void validateAdjustments(CreateAttackRequest req, Calc calc, CharacterSheet s, EncounterParticipant att) {
+        if (req.adjustments() == null || req.adjustments().isEmpty()) return;
+        if (req.editReason() == null || req.editReason().isBlank()) {
+            throw new InvalidCombatException("Informe o motivo da edição da equação");
+        }
+        if (calc.dice() == null && req.adjustments().stream().anyMatch(x -> "DAMAGE".equals(x.part()))) {
+            throw new InvalidCombatException("Esse ataque não causa dano");
+        }
+        try {
+            RollRules.applyAdjustments(calc.hit(), calc.damage(), req.adjustments(), adjustmentVars(s, att), x -> 1);
+        } catch (com.tatakai.manager.roll.exception.InvalidRollException ex) {
+            throw new InvalidCombatException(ex.getMessage());
+        }
+    }
+
+    private java.util.Map<com.tatakai.manager.roll.entity.RollVariable, Integer> adjustmentVars(CharacterSheet s, EncounterParticipant att) {
+        var vars = new java.util.EnumMap<com.tatakai.manager.roll.entity.RollVariable, Integer>(
+                com.tatakai.manager.roll.entity.RollVariable.class);
+        vars.putAll(profiles.variables(s));
+        vars.put(com.tatakai.manager.roll.entity.RollVariable.ADRENALINE, att.getAdrenaline());
+        return vars;
+    }
+
+    /** Aplica os ajustes guardados na declaração; dados extras de dano entram nos dados do golpe (dobram no crítico). */
+    private Calc withAdjustments(Calc c, PendingAttack a, EncounterParticipant att, CharacterSheet s) {
+        if (a.getAdjustments() == null || a.getAdjustments().isEmpty()) return c;
+        RollRules.Adjusted r = RollRules.applyAdjustments(c.hit(), c.damage(), a.getAdjustments(), adjustmentVars(s, att),
+                sides -> DICE.nextInt(sides) + 1);
+        Calc out = c.with(c.spCost(), c.critMargin(), c.advantage(), r.hit(), r.damage());
+        for (RollRules.Dice extra : r.extraDamageDice()) {
+            if (out.dice() != null) out = out.withDice(out.dice().with(extra));
+        }
+        return out;
     }
 
     private Calc calcFor(CharacterSheet s, PendingAttack a, boolean downed, EncounterParticipant att, CharacterSheet attSheet) {

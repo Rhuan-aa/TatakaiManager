@@ -20,6 +20,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
       name: i.name,
       description: i.description ?? '',
       idlePointCost: i.idlePointCost != null ? String(i.idlePointCost) : '',
+      trainingTarget: i.trainingTarget ?? '',
     })) ?? []
   );
   const [knowledge, setKnowledge] = useState(
@@ -41,6 +42,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
         name: i.name.trim(),
         description: i.description?.trim() || null,
         idlePointCost: i.idlePointCost === '' ? 0 : Number(i.idlePointCost),
+        trainingTarget: i.trainingTarget || null,
       }));
   }
 

@@ -107,6 +107,10 @@ public class Booking {
     @Column(name = "character_art_id")
     private UUID characterArtId;
 
+    /** TREINO de traço: id do traço da ficha (CharacterTrait). Sem ele, `description` nomeia a Spec/aquisição. */
+    @Column(name = "character_trait_id")
+    private UUID characterTraitId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

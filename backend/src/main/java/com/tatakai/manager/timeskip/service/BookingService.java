@@ -130,11 +130,6 @@ public class BookingService {
         return response;
     }
 
-    /** Tipo de interação de NPC que ensina técnica (didática). */
-    static final String LESSON_TYPE = "Aula";
-    /** Tipo de interação de NPC que treina graduação (Sensei). */
-    static final String SENSEI_TYPE = "Sensei";
-
     private Booking buildNpcBooking(UUID campaignId, Role role, TimeSkipDay day,
                                     CreateBookingRequest req, UUID requesterId) {
         if (req.interactionName() == null || req.interactionName().isBlank()) {
@@ -159,13 +154,21 @@ public class BookingService {
                 .orElseThrow(() -> new InvalidBookingException(
                         "Este NPC não aceita a interação: " + req.interactionName()));
 
-        boolean lesson = LESSON_TYPE.equalsIgnoreCase(interaction.getType());
-        if (lesson && (!TrainingRules.TECHNIQUE.equals(req.trainingTarget()) || req.techniqueId() == null)) {
+        String target = interaction.target();
+        if (TrainingRules.TECHNIQUE.equals(target) && req.techniqueId() == null) {
             throw new InvalidBookingException("escolha a técnica que o NPC vai ensinar");
         }
-        boolean sensei = SENSEI_TYPE.equalsIgnoreCase(interaction.getType());
-        if (sensei && (!TrainingRules.GRADUATION.equals(req.trainingTarget()) || req.characterArtId() == null)) {
+        if (TrainingRules.GRADUATION.equals(target) && req.characterArtId() == null) {
             throw new InvalidBookingException("escolha a arte a graduar com o Sensei");
+        }
+        if (TrainingRules.TRAIT.equals(target) && req.characterTraitId() == null
+                && (req.description() == null || req.description().isBlank())) {
+            throw new InvalidBookingException("escolha o traço ou informe a Spec a treinar");
+        }
+        if (TrainingRules.TECHNIQUE.equals(target) && !TrainingRules.TECHNIQUE.equals(req.trainingTarget())
+                || TrainingRules.GRADUATION.equals(target) && !TrainingRules.GRADUATION.equals(req.trainingTarget())
+                || TrainingRules.TRAIT.equals(target) && !TrainingRules.TRAIT.equals(req.trainingTarget())) {
+            throw new InvalidBookingException("alvo de treino diferente do da interação");
         }
         Booking.BookingBuilder builder = Booking.builder()
                 .timeSkipDay(day)
@@ -175,16 +178,12 @@ public class BookingService {
                 .slotNumber(req.slotNumber())
                 .interactionName(interaction.getName())
                 .idlePointCost(interaction.getIdlePointCost());
-        if (lesson) {
-            // Aula: o NPC ensina uma técnica da ficha do jogador; o treino é processado ao avançar o dia
-            builder.soloActivityType(SoloActivityType.TREINO)
-                    .trainingTarget(TrainingRules.TECHNIQUE)
-                    .techniqueId(req.techniqueId());
-        }
-        if (sensei) {
-            builder.soloActivityType(SoloActivityType.TREINO)
-                    .trainingTarget(TrainingRules.GRADUATION)
-                    .characterArtId(req.characterArtId());
+        if (target != null) {
+            // Treino com NPC: o alvo vem da interação; é processado ao avançar o dia, com o bônus de didática
+            builder.soloActivityType(SoloActivityType.TREINO).trainingTarget(target);
+            if (TrainingRules.TECHNIQUE.equals(target)) builder.techniqueId(req.techniqueId());
+            if (TrainingRules.GRADUATION.equals(target)) builder.characterArtId(req.characterArtId());
+            if (TrainingRules.TRAIT.equals(target)) builder.characterTraitId(req.characterTraitId()).description(req.description());
         }
         return builder.build();
     }
@@ -220,6 +219,7 @@ public class BookingService {
         String target = null;
         UUID techniqueId = null;
         UUID characterArtId = null;
+        UUID characterTraitId = null;
         RestQuality quality = null;
         if (req.soloActivityType() == SoloActivityType.TREINO && req.trainingTarget() != null) {
             target = req.trainingTarget();
@@ -228,9 +228,19 @@ public class BookingService {
                 if (req.techniqueId() == null) throw new InvalidBookingException("escolha a técnica a treinar");
                 techniqueId = req.techniqueId();
             }
+            if (TrainingRules.ART.equals(target)) {
+                if (req.characterArtId() == null) throw new InvalidBookingException("escolha a arte a aprender");
+                characterArtId = req.characterArtId();
+            }
             if (TrainingRules.GRADUATION.equals(target)) {
                 if (req.characterArtId() == null) throw new InvalidBookingException("escolha a arte a graduar");
                 characterArtId = req.characterArtId();
+            }
+            if (TrainingRules.TRAIT.equals(target)) {
+                if (req.characterTraitId() == null && (req.description() == null || req.description().isBlank())) {
+                    throw new InvalidBookingException("escolha o traço ou informe a Spec a treinar");
+                }
+                characterTraitId = req.characterTraitId();
             }
         } else if (req.soloActivityType() == SoloActivityType.FORJA) {
             // a Forja em andamento é resolvida ao avançar o dia (sem Forja, a sessão é perdida)
@@ -247,9 +257,12 @@ public class BookingService {
                 .soloActivityType(req.soloActivityType())
                 .description(req.description())
                 .trainingTarget(target)
+                .activityName(target == null || req.targetLabel() == null || req.targetLabel().isBlank() ? null
+                        : req.targetLabel().strip())
                 .techniqueId(techniqueId)
                 .restQuality(quality)
                 .characterArtId(characterArtId)
+                .characterTraitId(characterTraitId)
                 .idlePointCost(FIXED_SOLO_ACTIVITY_COST)
                 .build();
     }
@@ -296,12 +309,15 @@ public class BookingService {
             }
         }
 
+        // Faixa do NPC: nenhum jogador pode sobrepor os slots já tomados do NPC no dia
         List<Booking> occupied = booking.getNpcId() != null
-                // Faixa do NPC: nenhum jogador pode sobrepor os slots já tomados do NPC no dia
-                ? bookingRepository.findByTimeSkipDayIdAndNpcId(day.getId(), booking.getNpcId())
-                // Faixa solo: o jogador não pode sobrepor as próprias atividades solo do dia
-                : bookingRepository.findByTimeSkipDayIdAndUserIdAndNpcIdIsNull(day.getId(), requesterId);
+                ? bookingRepository.findByTimeSkipDayIdAndNpcId(day.getId(), booking.getNpcId()) : List.of();
         if (occupied.stream().anyMatch(b -> overlaps(b, slot, cost))) {
+            throw new SlotTakenException();
+        }
+        // O jogador (Mestre inclusive) tem um personagem só por slot: nem NPC nem solo sobrepõem o que ele já reservou
+        if (bookingRepository.findByTimeSkipDayIdAndUserId(day.getId(), requesterId).stream()
+                .anyMatch(b -> overlaps(b, slot, cost))) {
             throw new SlotTakenException();
         }
     }

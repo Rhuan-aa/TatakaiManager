@@ -73,6 +73,7 @@ public class CharacterTechniqueService {
     private final SheetActivityLogService activityLog;
     private final ApplicationEventPublisher events;
     private final com.tatakai.manager.sheet.repository.NpcSheetVisibilityRepository npcVisibilityRepository;
+    private final com.tatakai.manager.progression.repository.TrainingEntryRepository trainingEntryRepository;
 
     private record Ctx(CharacterSheet sheet, UUID actorId, String actorName, boolean master) {
         ActorRole role() {
@@ -88,7 +89,9 @@ public class CharacterTechniqueService {
                                      MartialArtRepository martialArtRepository,
                                      SheetActivityLogService activityLog,
                                      ApplicationEventPublisher events,
-                                     com.tatakai.manager.sheet.repository.NpcSheetVisibilityRepository npcVisibilityRepository, TraitRegistry traits) {
+                                     com.tatakai.manager.sheet.repository.NpcSheetVisibilityRepository npcVisibilityRepository, TraitRegistry traits,
+                                     com.tatakai.manager.progression.repository.TrainingEntryRepository trainingEntryRepository) {
+        this.trainingEntryRepository = trainingEntryRepository;
         this.traits = traits;
         this.npcVisibilityRepository = npcVisibilityRepository;
         this.sheetRepository = sheetRepository;
@@ -151,7 +154,8 @@ public class CharacterTechniqueService {
         }
         CharacterArt ca = characterArtRepository.save(CharacterArt.builder().sheet(c.sheet()).artId(art.getId())
                 .artName(art.getName()).category(art.getCategory()).graduation(Graduation.BEGINNER)
-                .status(c.master() ? CharacterArtStatus.ACTIVE : CharacterArtStatus.REQUESTED).build());
+                .status(c.master() ? CharacterArtStatus.ACTIVE : CharacterArtStatus.REQUESTED)
+                .learningPoints(!c.master() && Boolean.TRUE.equals(req.learning()) ? 0 : null).build());
         if (c.master()) grantBases(c.sheet(), ca, art, Graduation.GENERIC, Graduation.BEGINNER);
         return finish(c, c.master() ? "ADD_ART" : "REQUEST_ART", "art", null, art.getName());
     }
@@ -164,10 +168,24 @@ public class CharacterTechniqueService {
             throw new InvalidCharacterSheetException("A arte não está aguardando aprovação");
         }
         if (Boolean.TRUE.equals(req.approved())) {
+            if (ca.getLearningPoints() != null) {
+                // Aprendizagem (livro): a arte só fica ativa, com as bases, depois de 6 treinos no dojo
+                ca.setStatus(CharacterArtStatus.LEARNING);
+                for (var e : trainingEntryRepository.findBySheetIdAndCharacterArtIdAndStatus(sheetId, ca.getId(),
+                        com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)) {
+                    applyLearningTraining(ca);
+                    e.setStatus(com.tatakai.manager.progression.entity.TrainingEntryStatus.APPLIED);
+                }
+                return finish(c, "APPROVE_ART", "art", null, ca.getArtName());
+            }
             ca.setStatus(CharacterArtStatus.ACTIVE);
             martialArtRepository.findById(ca.getArtId())
                     .ifPresent(art -> grantBases(c.sheet(), ca, art, Graduation.GENERIC, ca.getGraduation()));
             return finish(c, "APPROVE_ART", "art", null, ca.getArtName());
+        }
+        for (var e : trainingEntryRepository.findBySheetIdAndCharacterArtIdAndStatus(sheetId, ca.getId(),
+                com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)) {
+            e.setStatus(com.tatakai.manager.progression.entity.TrainingEntryStatus.LOST);
         }
         characterArtRepository.delete(ca);
         return finish(c, "REJECT_ART", "art", ca.getArtName(), null);
@@ -221,6 +239,21 @@ public class CharacterTechniqueService {
         return finish(c, "ADJUST_GRADUATION_POINTS", "graduation:" + ca.getArtName(), before, ca.getGraduationPoints());
     }
 
+    /** Aprendizagem: +1 treino no dojo; com 6 a arte fica ativa e recebe as bases. Devolve o texto, ou null se não rendeu. */
+    public String applyLearningTraining(CharacterArt ca) {
+        if (ca.getStatus() != CharacterArtStatus.LEARNING || ca.getLearningPoints() == null) return null;
+        ca.setLearningPoints(Math.min(LEARNING_COST, ca.getLearningPoints() + 1));
+        if (ca.getLearningPoints() >= LEARNING_COST) {
+            ca.setStatus(CharacterArtStatus.ACTIVE);
+            martialArtRepository.findById(ca.getArtId())
+                    .ifPresent(art -> grantBases(ca.getSheet(), ca, art, Graduation.GENERIC, ca.getGraduation()));
+            return "aprendizagem concluída: arte ativa";
+        }
+        return "aprendizagem " + ca.getLearningPoints() + "/" + LEARNING_COST;
+    }
+
+    private static final int LEARNING_COST = 6;
+
     /** Treino de graduação vindo do TimeSkip: 1 ponto, sem TAL (§7.7). Devolve o texto, ou null se não rendeu. */
     public String applyGraduationTraining(CharacterArt ca) {
         return applyGraduationTraining(ca, 1);
@@ -231,7 +264,9 @@ public class CharacterTechniqueService {
         if (ca.getStatus() != CharacterArtStatus.ACTIVE || ProgressionRules.nextGraduation(ca.getGraduation()) == null) {
             return null;
         }
-        ca.setGraduationPoints(ca.getGraduationPoints() + points);
+        MartialArt art = martialArtRepository.findById(ca.getArtId()).orElse(null);
+        ca.setGraduationPoints(ProgressionRules.addGraduationPoints(ca.getGraduationPoints(), points,
+                ca.getGraduation(), general(art)));
         return "graduação " + ca.getGraduationPoints();
     }
 
@@ -356,8 +391,18 @@ public class CharacterTechniqueService {
         }
         if (Boolean.TRUE.equals(req.approved())) {
             t.setState(TechniqueState.IN_TRAINING);
+            // treinos feitos enquanto o pedido esperava entram agora
+            for (var e : trainingEntryRepository.findBySheetIdAndTechniqueIdAndStatus(sheetId, t.getId(),
+                    com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)) {
+                applyTraining(t, e.getGain());
+                e.setStatus(com.tatakai.manager.progression.entity.TrainingEntryStatus.APPLIED);
+            }
             return finish(c, "APPROVE_TECHNIQUE", "technique:" + t.getName(), TechniqueState.REQUESTED,
                     TechniqueState.IN_TRAINING);
+        }
+        for (var e : trainingEntryRepository.findBySheetIdAndTechniqueIdAndStatus(sheetId, t.getId(),
+                com.tatakai.manager.progression.entity.TrainingEntryStatus.AWAITING)) {
+            e.setStatus(com.tatakai.manager.progression.entity.TrainingEntryStatus.LOST);
         }
         techniqueRepository.delete(t);
         return finish(c, "REJECT_TECHNIQUE", "technique", t.getName(), null);

@@ -88,12 +88,18 @@ public final class SheetRules {
 
     /** RN-ATR-08: peso inicial com clamp pelo índice mínimo/máximo do tipo corporal. */
     public static double initialWeight(double heightM, BodyType bt, int con) {
+        return initialWeight(heightM, bt, con, false);
+    }
+
+    /** `perfect` = Tipo Corporal Perfeito (Físico Perfeito): Peso Base 40, índices 15 a 40, no lugar do tipo. */
+    public static double initialWeight(double heightM, BodyType bt, int con, boolean perfect) {
         int base;
         int minIdx;
         int maxIdx;
-        switch (bt) {
+        if (perfect) bt = null;
+        switch (bt == null ? BodyType.MESOMORPH : bt) {
             case ENDOMORPH -> { base = 50; minIdx = 20; maxIdx = 40; }
-            case MESOMORPH -> { base = 40; minIdx = 17; maxIdx = 33; }
+            case MESOMORPH -> { base = 40; minIdx = perfect ? 15 : 17; maxIdx = perfect ? 40 : 33; }
             default -> { base = 30; minIdx = 15; maxIdx = 26; }
         }
         double w = (heightM - 0.20) * (base + con / 4.0);

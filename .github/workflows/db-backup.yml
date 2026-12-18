@@ -1,0 +1,31 @@
+name: Backup do banco
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+# Segredos do repositório: AIVEN_PG_URL (postgres://...?sslmode=require), MONGO_URI, BACKUP_PASSPHRASE.
+# O arquivo sai criptografado (gpg) porque artefatos de repositório público podem ser baixados por qualquer um.
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: pg_dump
+        run: |
+          docker run --rm -e URL="${{ secrets.AIVEN_PG_URL }}" postgres:17-alpine sh -c 'pg_dump --no-owner --format=custom "$URL"' > pg.dump
+          test -s pg.dump
+      - name: mongodump
+        run: |
+          curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz | tar xz
+          ./mongodb-database-tools-*/bin/mongodump --uri="${{ secrets.MONGO_URI }}" --archive=mongo.archive --gzip
+          test -s mongo.archive
+      - name: criptografar
+        run: |
+          tar cf - pg.dump mongo.archive | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase "${{ secrets.BACKUP_PASSPHRASE }}" -o backup.tar.gpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup.tar.gpg
+          retention-days: 14

@@ -1,7 +1,7 @@
 import { DIDACTICS_LABEL } from '../npc/DidacticsFields';
 import { useCallback, useEffect, useState } from 'react';
 import { listBookings, createBooking, cancelBooking } from '../../api/bookings';
-import { listSheets } from '../../api/characterSheets';
+import { listSheets, getSheet } from '../../api/characterSheets';
 import { getMartial } from '../../api/characterTechniques';
 import { listTimeSkipActivities } from '../../api/timeSkipActivities';
 import { parseApiError } from '../../api/parseApiError';
@@ -11,6 +11,7 @@ import { useWebSocket, useCampaignTopic } from '../../hooks/useWebSocket';
 import { EmptyState } from '../../components/layout/AppShell';
 import { useToast } from '../../contexts/ToastContext';
 import Icon from '../ui/Icon';
+import TrainingTargetPicker from './TrainingTargetPicker';
 
 const SLOTS = [1, 2, 3, 4];
 const SLOTS_PER_DAY = 4;
@@ -34,8 +35,8 @@ const TRAINING_TARGETS = [
 const REST_QUALITIES = [
   ['PRECARIOUS', 'Precário (d6)'], ['SIMPLE', 'Simples (d8)'], ['COMFORTABLE', 'Confortável (d10)'], ['TREATED', 'Tratado (d12)'],
 ];
-const targetLabel = (t) => TRAINING_TARGETS.find(([k]) => k === t)?.[1] ?? ({ TECHNIQUE: 'Técnica', GRADUATION: 'Graduação' }[t] ?? t);
-const emptySoloForm = () => ({ option: 'fixed:TREINO', description: '', target: 'STR', quality: 'SIMPLE' });
+const targetLabel = (t) => TRAINING_TARGETS.find(([k]) => k === t)?.[1] ?? ({ TECHNIQUE: 'Técnica', GRADUATION: 'Graduação', TRAIT: 'Traço/Spec', ART: 'Aprendizagem' }[t] ?? t);
+const emptySoloForm = () => ({ option: 'fixed:TREINO', description: '', target: 'STR', quality: 'SIMPLE', pick: null });
 
 const soloLabel = (type) => SOLO_TYPES.find((t) => t.value === type)?.label ?? type;
 
@@ -48,6 +49,41 @@ const bookingSoloLabel = (b) => b.activityName
 
 const FIXED_OPTION_PREFIX = 'fixed:';
 const CUSTOM_OPTION_PREFIX = 'custom:';
+
+// Alvo de treino da interação: o ligado a ela ou o implícito pelo tipo (Aula = técnica, Sensei = graduação).
+function itTarget(it) {
+  return it.trainingTarget || (it.type === 'Aula' ? 'TECHNIQUE' : it.type === 'Sensei' ? 'GRADUATION' : null);
+}
+
+const TRAIT_NEW = 'NEW';
+const targetLabelFull = (t) => { const l = TRAINING_TARGETS.find(([k]) => k === t)?.[1]; return l ? `Atributo/recurso: ${l}` : null; };
+
+// Submenu de golpes por arte (técnicas e bases que o lutador tem ou está aprendendo); sem arte = avulsas.
+function TechniqueOptions({ techniques, artNames, prefix = '' }) {
+  const groups = {};
+  techniques.forEach((t) => {
+    const g = artNames[t.characterArtId] ?? 'Avulsas';
+    (groups[g] = groups[g] ?? []).push(t);
+  });
+  return Object.entries(groups).map(([g, list]) => (
+    <optgroup key={g} label={g}>
+      {list.map((t) => (
+        <option key={t.id} value={`${prefix}${t.id}`}>
+          {t.kind === 'BASE' ? 'Base' : 'Técnica'} · {t.name}{t.state === 'IN_TRAINING' ? ' (aprendendo)' : ''}
+        </option>
+      ))}
+    </optgroup>
+  ));
+}
+
+function TraitOptions({ traits, prefix = '' }) {
+  return (
+    <optgroup label="Traços e Specs">
+      {traits.map((tr) => <option key={tr.id} value={`${prefix}${tr.id}`}>Traço · {tr.name}</option>)}
+      <option value={`${prefix}${TRAIT_NEW}`}>Spec / traço novo (nome nos detalhes)…</option>
+    </optgroup>
+  );
+}
 
 function SlotGridSkeleton() {
   return (
@@ -118,16 +154,30 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [lessonTech, setLessonTech] = useState('');
   const [senseiArt, setSenseiArt] = useState('');
   const [myArts, setMyArts] = useState([]);
+  const [artNames, setArtNames] = useState({});
+  const [myTraits, setMyTraits] = useState([]);
+  const [lessonTrait, setLessonTrait] = useState('');
+  const [mySheetId, setMySheetId] = useState(null);
+  const [allArts, setAllArts] = useState([]);
+  const [allTechniques, setAllTechniques] = useState([]);
+  const [pickerArea, setPickerArea] = useState(null);
 
   // Técnicas da minha ficha (alvo de treino). Sem ficha: lista vazia.
   useEffect(() => {
     let active = true;
     listSheets(campaignId)
       .then((sheets) => sheets.find((sh) => sh.ownerUserId === user?.userId))
-      .then((mine) => (mine ? getMartial(mine.id) : null))
+      .then((mine) => {
+        if (mine) setMySheetId(mine.id);
+        if (mine) getSheet(mine.id).then((s) => active && setMyTraits(s.traits ?? [])).catch(() => {});
+        return mine ? getMartial(mine.id) : null;
+      })
       .then((m) => {
         if (!active || !m) return;
+        setAllArts(m.arts);
+        setAllTechniques(m.techniques);
         setMyTechniques(m.techniques.filter((t) => t.state !== 'REQUESTED'));
+        setArtNames(Object.fromEntries(m.arts.map((a) => [a.id, a.artName])));
         setMyArts(m.arts.filter((a) => a.status === 'ACTIVE' && a.graduationCost != null));
       })
       .catch(() => {});
@@ -318,7 +368,12 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
       setActionError('A descrição da atividade solo é obrigatória');
       return;
     }
-    const [target, refId] = soloForm.target.split(':');
+    const pick = soloForm.pick;
+    const [target, refId] = pick ? [pick.trainingTarget, null] : soloForm.target.split(':');
+    if (type === 'TREINO' && target === 'TRAIT' && refId === TRAIT_NEW && !soloForm.description.trim()) {
+      setActionError('Informe o nome da Spec ou traço a treinar');
+      return;
+    }
 
     try {
       const booking = isCustom
@@ -331,10 +386,12 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             dayNumber: day,
             slotNumber: slot,
             soloActivityType: type,
-            description: soloForm.description.trim() || null,
+            description: (type === 'TREINO' && pick?.description) || soloForm.description.trim() || null,
             trainingTarget: type === 'TREINO' ? target : null,
-            techniqueId: type === 'TREINO' && target === 'TECHNIQUE' ? refId : null,
-            characterArtId: type === 'TREINO' && target === 'GRADUATION' ? refId : null,
+            techniqueId: type === 'TREINO' && target === 'TECHNIQUE' ? (pick ? pick.techniqueId : refId) : null,
+            characterArtId: type === 'TREINO' && (target === 'GRADUATION' || target === 'ART') ? (pick ? pick.characterArtId : refId) : null,
+            characterTraitId: type === 'TREINO' && target === 'TRAIT' && refId !== TRAIT_NEW ? (pick ? pick.characterTraitId ?? null : refId) : null,
+            targetLabel: type === 'TREINO' ? (pick?.label ?? targetLabelFull(target)) : null,
             restQuality: type === 'REPOUSO' ? soloForm.quality : null,
           });
       setSoloBookings((prev) => ({ ...prev, [booking.id]: booking }));
@@ -382,6 +439,12 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
       (b) => b.dayNumber === day && b.slotNumber === EXTRA_SLOT && b.userId === user?.userId
     );
 
+  // Reservas minhas no dia (NPC ou solo): o mesmo slot não pode ser usado duas vezes pelo mesmo jogador
+  const myDayBookings = [...Object.values(bookings), ...Object.values(soloBookings)]
+    .filter((b) => b.dayNumber === day && b.userId === user?.userId);
+  const myBusyAt = (slot, cost = 1) => myDayBookings.find(
+    (b) => b.slotNumber <= slot + Math.max(cost, 1) - 1 && slot <= bookingEnd(b));
+
   // Desktop: a reserva de custo N vira um recorte só, ocupando N colunas (nunca entra no extra)
   function npcCells(npc) {
     const cells = [];
@@ -406,7 +469,9 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     );
     const mine = booking && booking.userId === user?.userId;
     const cellId = `${npc.id}:${slot}`;
-    const interactions = (npc.interactions ?? []).filter((it) => fits(slot, it.idlePointCost));
+    const interactions = (npc.interactions ?? [])
+      .filter((it) => fits(slot, it.idlePointCost) && !myBusyAt(slot, it.idlePointCost));
+    const busy = !booking ? myBusyAt(slot) : null;
 
     if (booking && booking.slotNumber !== slot) {
       // Continuação de uma reserva iniciada em um slot anterior (custo > 1)
@@ -421,6 +486,11 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
           )}
         </Cut>
       );
+    }
+
+    if (busy) {
+      // Meu personagem já está ocupado neste slot (outro NPC ou ação solo): a linha fica fechada
+      return <Cut cont mine title={busy.interactionName ?? bookingSoloLabel(busy)} />;
     }
 
     if (canBook) {
@@ -444,14 +514,27 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
       }
       return activeCell === cellId ? (
         <div className="flex flex-col gap-1">
-          {interactions.some((it) => it.type === 'Aula') && (
+          {interactions.some((it) => itTarget(it) === 'TECHNIQUE') && (
             <select className="field text-xs" value={lessonTech} onChange={(e) => setLessonTech(e.target.value)}
               aria-label="Técnica a aprender na aula">
               <option value="">Aula: escolha a técnica…</option>
-              {myTechniques.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              <TechniqueOptions techniques={myTechniques} artNames={artNames} />
             </select>
           )}
-          {interactions.some((it) => it.type === 'Sensei') && (
+          {interactions.some((it) => itTarget(it) === 'TRAIT') && (
+            <>
+              <select className="field text-xs" value={lessonTrait} onChange={(e) => setLessonTrait(e.target.value)}
+                aria-label="Traço ou Spec a treinar">
+                <option value="">Treino: escolha o traço ou Spec…</option>
+                <TraitOptions traits={myTraits} />
+              </select>
+              {lessonTrait === TRAIT_NEW && (
+                <input className="field text-xs" value={soloForm.description} placeholder="Nome da Spec ou traço"
+                  onChange={(e) => setSoloForm((f) => ({ ...f, description: e.target.value }))} />
+              )}
+            </>
+          )}
+          {interactions.some((it) => itTarget(it) === 'GRADUATION') && (
             <select className="field text-xs" value={senseiArt} onChange={(e) => setSenseiArt(e.target.value)}
               aria-label="Arte a graduar com o Sensei">
               <option value="">Sensei: escolha a arte…</option>
@@ -462,16 +545,18 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             <button
               key={idx}
               type="button"
-              disabled={(it.type === 'Aula' && !lessonTech) || (it.type === 'Sensei' && !senseiArt)}
+              disabled={(itTarget(it) === 'TECHNIQUE' && !lessonTech) || (itTarget(it) === 'GRADUATION' && !senseiArt)
+                || (itTarget(it) === 'TRAIT' && (!lessonTrait || (lessonTrait === TRAIT_NEW && !soloForm.description.trim())))}
               onClick={() => handleBook(npc, slot, it.name,
-                it.type === 'Aula' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }
-                  : it.type === 'Sensei' ? { trainingTarget: 'GRADUATION', characterArtId: senseiArt } : {})}
+                itTarget(it) === 'TECHNIQUE' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }
+                  : itTarget(it) === 'GRADUATION' ? { trainingTarget: 'GRADUATION', characterArtId: senseiArt }
+                    : itTarget(it) === 'TRAIT' ? { trainingTarget: 'TRAIT', characterTraitId: lessonTrait === TRAIT_NEW ? null : lessonTrait, description: lessonTrait === TRAIT_NEW ? soloForm.description.trim() : null } : {})}
               title={it.description || undefined}
               className="btn-primary px-2 py-1 text-xs"
             >
               {it.type ? `[${it.type}] ` : ''}
               {it.name} · {it.idlePointCost} pts de ócio
-              {(it.type === 'Aula' || it.type === 'Sensei') && npc.didactics ? ` · ${DIDACTICS_LABEL[npc.didactics]}` : ''}
+              {itTarget(it) && npc.didactics ? ` · ${DIDACTICS_LABEL[npc.didactics]}` : ''}
             </button>
           ))}
           <button
@@ -511,7 +596,8 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     // Tipos fixos custam 1 ponto (cabem em qualquer slot 1-4, nunca no extra);
     // atividades customizadas dependem do custo e do espaço restante do dia; o extra é só de NPC
     const fixedOptions = isExtra ? [] : SOLO_TYPES;
-    const customOptions = isExtra && timeSkip.mode === 'IDLE_PERIOD' ? [] : customActivities.filter((a) => fits(slot, a.idlePointCost));
+    const customOptions = isExtra && timeSkip.mode === 'IDLE_PERIOD' ? [] : customActivities.filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost));
+    const npcBusy = !mineCovering ? myBusyAt(slot) : null;
     const canOpenForm =
       (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraToday);
 
@@ -523,7 +609,9 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             : <Cut key={o.id} solo cont title={bookingSoloLabel(o)} who={o.userName} />
         )}
 
-        {mineCovering && !mine ? (
+        {npcBusy ? (
+          <Cut solo cont mine title={npcBusy.interactionName ?? bookingSoloLabel(npcBusy)} />
+        ) : mineCovering && !mine ? (
           <Cut solo cont mine title={bookingSoloLabel(mineCovering)} />
         ) : mine ? (
           <Cut solo mine title={bookingSoloLabel(mine)} cost={mine.idlePointCost} note={mine.description}>
@@ -549,11 +637,17 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 ))}
               </select>
               {soloForm.option === `${FIXED_OPTION_PREFIX}TREINO` && (
-                <select value={soloForm.target} aria-label="Alvo do treino" className="field text-xs"
-                  onChange={(e) => setSoloForm((f) => ({ ...f, target: e.target.value }))}>
+                <select value={soloForm.pick ? 'PICKED' : soloForm.target} aria-label="Alvo do treino" className="field text-xs"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v.startsWith('PICK:')) { setPickerArea(v.slice(5)); return; }
+                    setSoloForm((f) => ({ ...f, target: v, pick: null }));
+                  }}>
+                  {soloForm.pick && <option value="PICKED">{soloForm.pick.label}</option>}
                   {TRAINING_TARGETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                  {myTechniques.map((t) => <option key={t.id} value={`TECHNIQUE:${t.id}`}>Técnica · {t.name}</option>)}
-                  {myArts.map((a) => <option key={a.id} value={`GRADUATION:${a.id}`}>Graduação · {a.artName}</option>)}
+                  <option value="PICK:ARTS">Arte marcial (catálogo)…</option>
+                  <option value="PICK:TRAITS">Traço (catálogo)…</option>
+                  <option value="PICK:SPEC">Spec…</option>
                 </select>
               )}
               {soloForm.option === `${FIXED_OPTION_PREFIX}REPOUSO` ? (
@@ -570,7 +664,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 <textarea
                   value={soloForm.description}
                   onChange={(e) => setSoloForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder={soloForm.option.endsWith("TREINO") ? "Detalhes do treino (opcional)" : "O que seu personagem faz nesse período?"}
+                  placeholder={soloForm.target === 'TRAIT:NEW' ? "Nome da Spec ou traço a treinar" : soloForm.option.endsWith("TREINO") ? "Detalhes do treino (opcional)" : "O que seu personagem faz nesse período?"}
                   rows={2}
                   className="field text-xs"
                 />
@@ -713,7 +807,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             </tr>
           </thead>
           <tbody>
-            <tr>
+            {!isMaster && <tr>
               <td className="p-2">
                 <div className="flex items-center gap-2">
                   <span className="panel grid h-7 w-7 shrink-0 place-items-center text-xs font-bold">
@@ -727,7 +821,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                   {renderSoloSlot(slot)}
                 </td>
               ))}
-            </tr>
+            </tr>}
             {npcs.map((npc) => (
               <tr key={npc.id}>
                 <td className="p-2">
@@ -756,7 +850,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
 
       {/* Mobile: cards empilhados (evita rolagem horizontal) */}
       <div className="mt-4 space-y-3 md:hidden">
-        <div className="panel p-3">
+        {!isMaster && <div className="panel p-3">
           <div className="mb-2.5 flex items-center gap-2">
             <span className="panel grid h-7 w-7 shrink-0 place-items-center text-xs font-bold">
               <Icon name="rest" size={16} />
@@ -773,7 +867,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {npcs.length === 0 ? (
           <EmptyState
@@ -807,6 +901,11 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
           ))
         )}
       </div>
+      <TrainingTargetPicker
+        area={pickerArea ?? 'ARTS'} open={!!pickerArea} onClose={() => setPickerArea(null)}
+        campaignId={campaignId} sheetId={mySheetId} mySheetArts={allArts} myTechniques={allTechniques} myTraits={myTraits}
+        onPick={(pick) => setSoloForm((f) => ({ ...f, pick }))}
+      />
     </div>
   );
 }

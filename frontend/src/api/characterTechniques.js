@@ -5,7 +5,7 @@ const call = async (method, url, body) => (await client[method](url, body)).data
 
 export const getTraining = (sheetId) => call('get', `${base(sheetId)}/training`);
 export const getMartial = (sheetId) => call('get', `${base(sheetId)}/martial`);
-export const requestArt = (sheetId, artId) => call('post', `${base(sheetId)}/arts`, { artId });
+export const requestArt = (sheetId, artId, learning = false) => call('post', `${base(sheetId)}/arts`, { artId, learning });
 export const reviewCharacterArt = (sheetId, id, approved) => call('post', `${base(sheetId)}/arts/${id}/review`, { approved });
 export const setArtGraduation = (sheetId, id, graduation) => call('patch', `${base(sheetId)}/arts/${id}/graduation`, { graduation });
 export const graduateArt = (sheetId, id, duelWon) => call('post', `${base(sheetId)}/arts/${id}/graduate`, { duelWon });
@@ -21,3 +21,5 @@ export const levelUp = (sheetId, id, bonus) => call('post', `${base(sheetId)}/te
 export const setMastery = (sheetId, id, mastery) => call('patch', `${base(sheetId)}/techniques/${id}/mastery`, { mastery });
 export const removeTechnique = (sheetId, id) => call('delete', `${base(sheetId)}/techniques/${id}`);
 export const teachLoose = (sheetId, id, targetSheetId) => call('post', `${base(sheetId)}/techniques/${id}/teach`, { targetSheetId });
+export const getTraitTraining = (sheetId) => call('get', `${base(sheetId)}/trait-training`);
+export const evolveTrait = (sheetId, id) => call('post', `${base(sheetId)}/trait-training/${id}/evolve`);

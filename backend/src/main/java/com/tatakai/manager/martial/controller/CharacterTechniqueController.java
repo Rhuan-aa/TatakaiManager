@@ -43,6 +43,18 @@ public class CharacterTechniqueController {
         return ResponseEntity.ok(trainingService.list(sheetId, AuthenticatedUser.id()));
     }
 
+    @GetMapping("/trait-training")
+    public ResponseEntity<java.util.List<com.tatakai.manager.progression.dto.response.TraitTrainingResponse>> traitTraining(
+            @PathVariable UUID sheetId) {
+        return ResponseEntity.ok(trainingService.listTraits(sheetId, AuthenticatedUser.id()));
+    }
+
+    @PostMapping("/trait-training/{trainingId}/evolve")
+    public ResponseEntity<Void> evolveTrait(@PathVariable UUID sheetId, @PathVariable UUID trainingId) {
+        trainingService.evolveTrait(sheetId, trainingId, AuthenticatedUser.id());
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/martial")
     public ResponseEntity<SheetMartialResponse> get(@PathVariable UUID sheetId) {
         return ResponseEntity.ok(service.get(sheetId, AuthenticatedUser.id()));

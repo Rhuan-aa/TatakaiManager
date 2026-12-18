@@ -650,6 +650,27 @@ public class RollProfileService {
         return (int) bonuses.stream().filter(b::equals).count();
     }
 
+    /** Variáveis que o editor de equação oferece, resolvidas aqui (nunca pelo cliente). Adrenalina só em combate. */
+    public java.util.Map<com.tatakai.manager.roll.entity.RollVariable, Integer> variables(CharacterSheet s) {
+        var m = new java.util.EnumMap<com.tatakai.manager.roll.entity.RollVariable, Integer>(
+                com.tatakai.manager.roll.entity.RollVariable.class);
+        for (Attribute a : Attribute.values()) {
+            m.put(com.tatakai.manager.roll.entity.RollVariable.valueOf(a.name()), RollRules.modOrZero(s.getAttribute(a)));
+        }
+        m.put(com.tatakai.manager.roll.entity.RollVariable.WEIGHT, traits.weightMod(s));
+        m.put(com.tatakai.manager.roll.entity.RollVariable.FAME,
+                com.tatakai.manager.sheet.service.rules.SocialRules.fame(s.getFame(), s.getFameAdjustment()).modifier());
+        m.put(com.tatakai.manager.roll.entity.RollVariable.UNDERWORLD_FAME, com.tatakai.manager.sheet.service.rules
+                .SocialRules.fame(s.getUnderworldFame(), s.getUnderworldFameAdjustment()).modifier());
+        m.put(com.tatakai.manager.roll.entity.RollVariable.HEAT,
+                com.tatakai.manager.sheet.service.rules.SocialRules.heatModifier(s.getHeat()) + s.getHeatAdjustment());
+        m.put(com.tatakai.manager.roll.entity.RollVariable.FATIGUE_PHYSICAL,
+                RollRules.fatiguePenalty(SheetRules.fatigueBand(traits.fatiguePoints(s, false))));
+        m.put(com.tatakai.manager.roll.entity.RollVariable.FATIGUE_MENTAL,
+                RollRules.fatiguePenalty(SheetRules.fatigueBand(traits.fatiguePoints(s, true))));
+        return m;
+    }
+
     private FatigueBand physical(CharacterSheet s) {
         return SheetRules.fatigueBand(traits.fatiguePoints(s, false));
     }

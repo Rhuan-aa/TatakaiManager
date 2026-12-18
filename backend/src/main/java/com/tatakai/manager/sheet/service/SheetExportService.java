@@ -180,7 +180,9 @@ public class SheetExportService {
                 inj && s.getMissingParts() != null ? List.copyOf(s.getMissingParts()) : null,
                 inj ? s.getWounds().stream()
                         .map(w -> new SheetExportFile.WoundData(w.getPart(), w.getType(), w.getGeometry(), w.getSeverity()))
-                        .toList() : null);
+                        .toList() : null,
+                new SheetExportFile.SocialData(s.getFame(), s.getFameAdjustment(), s.getUnderworldFame(),
+                        s.getUnderworldFameAdjustment(), s.getHeat(), s.getHeatAdjustment()));
 
         List<CharacterTechnique> techs = techniqueRepository.findBySheetIdOrderByCreatedAt(s.getId());
         List<ArtData> arts = artRepository.findBySheetIdOrderByCreatedAt(s.getId()).stream()
@@ -281,6 +283,15 @@ public class SheetExportService {
                     warnings.add("Marca no boneco ignorada (" + e.getMessage() + ")");
                 }
             }
+        }
+        if (d.social() != null) {
+            var so = d.social();
+            if (so.fame() != null) s.setFame(so.fame());
+            if (so.underworldFame() != null) s.setUnderworldFame(so.underworldFame());
+            s.setFameAdjustment(so.fameAdjustment());
+            s.setUnderworldFameAdjustment(so.underworldFameAdjustment());
+            s.setHeat(nonNeg(so.heat()));
+            s.setHeatAdjustment(so.heatAdjustment());
         }
         // recursos atuais: ausentes = cheios; acima do máximo = cortados (aviso)
         s.setCurrentHp(clampCurrent("HP", d.currentHp(), SheetRules.effectiveHpMax(s.getHpMax(), s.getInjuries()), warnings));

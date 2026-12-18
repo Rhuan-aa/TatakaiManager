@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  createRollChannel, deleteRollChannel, gmRoll, listCampaignRolls, listRollChannels, revealRoll, updateRollChannel,
+  clearRollHistory, createRollChannel, deleteRollChannel, editRoll, gmRoll, listCampaignRolls, listRollChannels, revealRoll, updateRollChannel,
 } from '../../api/rolls';
 import { listMembers } from '../../api/campaigns';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { useCampaignTopic, useStompDestination } from '../../hooks/useWebSocket';
 import { diceOk } from '../sheet/sheetRules';
 import DiceOptions from './DiceOptions';
 import { RollRow } from './RollCard';
 import RollReveal from './RollReveal';
+import { useConfirm } from '../ui/ConfirmDialog';
 
 const upsert = (list = [], r) => [r, ...list.filter((x) => x.id !== r.id)].slice(0, 100);
 
@@ -103,8 +105,62 @@ function ChannelForm({ campaignId, channel, onDone, onCancel }) {
   );
 }
 
+/** Corrigir uma rolagem: troca uma parcela (ou cria uma) e informa o motivo; o histórico mostra "editado". */
+function EditRollForm({ campaignId, roll, onDone, onCancel }) {
+  const toast = useToast();
+  const parts = (roll.breakdown ?? []).filter((p) => !p.dice && p.part !== 'DISCARDED');
+  const [source, setSource] = useState(parts[0]?.source ?? '');
+  const [custom, setCustom] = useState(parts.length === 0);
+  const [value, setValue] = useState(parts[0]?.value ?? 0);
+  const [reason, setReason] = useState('');
+  const ok = source.trim() && reason.trim();
+
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      onDone(await editRoll(campaignId, roll.id, { source: source.trim(), value: Number(value), reason: reason.trim() }));
+    } catch (err) {
+      toast(parseApiError(err).message, 'error');
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="panel grid gap-2 p-3 sm:grid-cols-[1fr_6rem] sm:items-end">
+      <label className="label">Parcela
+        {custom ? (
+          <input className="field mt-1 w-full" value={source} maxLength={100} placeholder="Nome da parcela nova"
+            onChange={(e) => setSource(e.target.value)} />
+        ) : (
+          <select className="field mt-1 w-full" value={source}
+            onChange={(e) => { setSource(e.target.value); setValue(parts.find((p) => p.source === e.target.value)?.value ?? 0); }}>
+            {parts.map((p) => <option key={p.source} value={p.source}>{p.source} ({p.value >= 0 ? '+' : ''}{p.value})</option>)}
+          </select>
+        )}
+      </label>
+      <label className="label">Novo valor
+        <input type="number" className="field mt-1 w-full" min={-999} max={999} value={value} onChange={(e) => setValue(e.target.value)} />
+      </label>
+      <label className="label sm:col-span-2">Motivo (obrigatório)
+        <input className="field mt-1 w-full" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
+      </label>
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" className="btn-primary" disabled={!ok}>Corrigir rolagem</button>
+        {parts.length > 0 && (
+          <button type="button" className="btn-ghost" onClick={() => { setCustom(!custom); setSource(custom ? parts[0].source : ''); }}>
+            {custom ? 'Escolher parcela existente' : 'Nova parcela'}
+          </button>
+        )}
+        <button type="button" className="btn-ghost" onClick={onCancel}>Cancelar</button>
+      </div>
+    </form>
+  );
+}
+
 export default function RollFeed({ campaignId, isMaster }) {
   const toast = useToast();
+  const { user } = useAuth();
+  const [ask, confirmNode] = useConfirm();
+  const [editing, setEditing] = useState(null); // id da rolagem em correção
   const [channels, setChannels] = useState([]);
   const [tab, setTab] = useState('PUBLIC');
   const [rolls, setRolls] = useState({});
@@ -147,8 +203,24 @@ export default function RollFeed({ campaignId, isMaster }) {
     }
   }
 
+  async function clearHistory() {
+    const where = tab === 'PUBLIC' ? 'Público' : tab === 'GM_PRIVATE' ? 'Privado do Mestre' : current?.name;
+    if (!(await ask({ title: 'Limpar histórico', confirmLabel: 'Apagar tudo', message: `Apagar TODO o histórico do canal "${where}"? Não dá para desfazer.` }))) return;
+    try {
+      const custom = tab !== 'PUBLIC' && tab !== 'GM_PRIVATE';
+      await clearRollHistory(campaignId, custom ? 'CUSTOM' : tab, custom ? tab : undefined);
+      setRolls((m) => ({ ...m, [tab]: [] }));
+      toast('Histórico apagado', 'success');
+    } catch (err) {
+      toast(parseApiError(err).message, 'error');
+    }
+  }
+
+  const canEdit = (r) => isMaster || r.actorId === user?.userId;
+  const edited = (r) => { add(tab, r); setEditing(null); };
+
   async function remove(c) {
-    if (!window.confirm(`Apagar o canal "${c.name}" e todas as suas rolagens?`)) return;
+    if (!(await ask({ title: 'Apagar canal', confirmLabel: 'Apagar', message: `Apagar o canal "${c.name}" e todas as suas rolagens?` }))) return;
     try {
       await deleteRollChannel(campaignId, c.id);
       setChannels((l) => l.filter((x) => x.id !== c.id));
@@ -177,6 +249,7 @@ export default function RollFeed({ campaignId, isMaster }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmNode}
       <div role="tablist" aria-label="Canais de rolagem" className="flex flex-wrap items-center gap-2">
         {tabs.map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setShowHistory(false); }}
@@ -196,13 +269,22 @@ export default function RollFeed({ campaignId, isMaster }) {
         </div>
       )}
 
-      {isMaster && <GmRollForm campaignId={campaignId} tab={tab} />}
+      <GmRollForm campaignId={campaignId} tab={tab} />
       <input className="field w-full max-w-sm" placeholder="Filtrar por propósito ou personagem" value={filter}
         onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar rolagens" />
 
+      {isMaster && (rolls[tab]?.length ?? 0) > 0 && (
+        <button type="button" className="btn-ghost self-start text-xs" onClick={clearHistory}>Limpar histórico</button>
+      )}
       {!latest && <p className="caption">Nenhuma rolagem.</p>}
       {latest && (
         <RollReveal key={latest.id} roll={latest} fresh={!histIds.current.has(latest.id)} onReveal={canReveal && !latest.revealed ? () => reveal(latest) : undefined} />
+      )}
+      {latest && canEdit(latest) && editing !== latest.id && (
+        <button type="button" className="btn-ghost self-start text-xs" onClick={() => setEditing(latest.id)}>Corrigir esta rolagem</button>
+      )}
+      {latest && editing === latest.id && (
+        <EditRollForm campaignId={campaignId} roll={latest} onDone={edited} onCancel={() => setEditing(null)} />
       )}
       {history.length > 0 && (
         <div>
@@ -212,7 +294,13 @@ export default function RollFeed({ campaignId, isMaster }) {
           {showHistory && (
             <ul className="mt-2 flex flex-col">
               {history.map((r) => (
-                <RollRow key={r.id} roll={r} onReveal={canReveal && !r.revealed ? () => reveal(r) : undefined} />
+                <div key={r.id}>
+                  <RollRow roll={r} onReveal={canReveal && !r.revealed ? () => reveal(r) : undefined} />
+                  {canEdit(r) && editing !== r.id && (
+                    <button type="button" className="btn-ghost text-xs" onClick={() => setEditing(r.id)}>Corrigir</button>
+                  )}
+                  {editing === r.id && <EditRollForm campaignId={campaignId} roll={r} onDone={edited} onCancel={() => setEditing(null)} />}
+                </div>
               ))}
             </ul>
           )}

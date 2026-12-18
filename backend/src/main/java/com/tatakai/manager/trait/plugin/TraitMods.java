@@ -30,7 +30,8 @@ public record TraitMods(double carryFactor,
         boolean fullRepeatDose,
         int mutationsBonus,
         boolean pressureAdvantage,
-        boolean doubleMedicalHeal) {
+        boolean doubleMedicalHeal,
+        boolean perfectBody) {
 
     public static final TraitMods NONE = new Builder().build();
 
@@ -62,6 +63,8 @@ public record TraitMods(double carryFactor,
         private int mutationsBonus = 0;
         private boolean pressureAdvantage = false;
         private boolean doubleMedicalHeal = false;
+        private boolean perfectBody = false;
+        public Builder perfectBody(boolean v) { perfectBody |= v; return this; }
         public Builder pressureAdvantage(boolean v) { pressureAdvantage |= v; return this; }
         public Builder doubleMedicalHeal(boolean v) { doubleMedicalHeal |= v; return this; }
         public Builder carryFactor(double v) { carryFactor *= v; return this; }
@@ -90,7 +93,7 @@ public record TraitMods(double carryFactor,
         public Builder fullRepeatDose(boolean v) { fullRepeatDose |= v; return this; }
         public Builder mutationsBonus(int v) { mutationsBonus += v; return this; }
         public TraitMods build() {
-            return new TraitMods(carryFactor, moveMeters, weightModBonus, physicalBandShift, mentalBandShift, paPerTurn, techniqueSpDiscount, breatheBonusSp, restDieSteps, restQualitySteps, restTreated, restFullHp, extraFatigueRecovery, ignoresHeavy, noAdrenaline, ambidextrous, Set.copyOf(noLimiter), techniqueSlotsBonus, notebookSlotsBonus, forgeSlots, forgeCostFactor, spFloor, noNonBombCollateral, fullRepeatDose, mutationsBonus, pressureAdvantage, doubleMedicalHeal);
+            return new TraitMods(carryFactor, moveMeters, weightModBonus, physicalBandShift, mentalBandShift, paPerTurn, techniqueSpDiscount, breatheBonusSp, restDieSteps, restQualitySteps, restTreated, restFullHp, extraFatigueRecovery, ignoresHeavy, noAdrenaline, ambidextrous, Set.copyOf(noLimiter), techniqueSlotsBonus, notebookSlotsBonus, forgeSlots, forgeCostFactor, spFloor, noNonBombCollateral, fullRepeatDose, mutationsBonus, pressureAdvantage, doubleMedicalHeal, perfectBody);
         }
     }
 }

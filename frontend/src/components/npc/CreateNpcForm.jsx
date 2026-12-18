@@ -67,6 +67,7 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
         name: i.name.trim(),
         description: i.description?.trim() || null,
         idlePointCost: i.idlePointCost === '' ? 0 : Number(i.idlePointCost),
+        trainingTarget: i.trainingTarget || null,
       }));
   }
 

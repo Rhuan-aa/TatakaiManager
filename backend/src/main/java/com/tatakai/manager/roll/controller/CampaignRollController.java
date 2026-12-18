@@ -1,6 +1,7 @@
 package com.tatakai.manager.roll.controller;
 
 import com.tatakai.manager.roll.dto.request.CampaignRollRequest;
+import com.tatakai.manager.roll.dto.request.EditRollRequest;
 import com.tatakai.manager.roll.dto.response.RollMessage;
 import com.tatakai.manager.roll.entity.RollChannel;
 import com.tatakai.manager.roll.service.RollService;
@@ -41,5 +42,18 @@ public class CampaignRollController {
     @PostMapping("/{rollId}/reveal")
     public ResponseEntity<RollMessage> reveal(@PathVariable UUID campaignId, @PathVariable UUID rollId) {
         return ResponseEntity.ok(rollService.reveal(campaignId, rollId, AuthenticatedUser.id()));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> clear(@PathVariable UUID campaignId, @RequestParam(required = false) RollChannel channel,
+                                      @RequestParam(required = false) UUID customChannelId) {
+        rollService.clearHistory(campaignId, channel, customChannelId, AuthenticatedUser.id());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{rollId}")
+    public ResponseEntity<RollMessage> edit(@PathVariable UUID campaignId, @PathVariable UUID rollId,
+                                            @Valid @RequestBody EditRollRequest request) {
+        return ResponseEntity.ok(rollService.editRoll(campaignId, rollId, request, AuthenticatedUser.id()));
     }
 }
