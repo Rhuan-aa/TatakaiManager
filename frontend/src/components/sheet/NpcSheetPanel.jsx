@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
 import { listTraits } from '../../api/catalog';
-import { KnowledgeList, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
+import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import NpcVisibilityButton from './NpcVisibilityButton';
 import { parseApiError } from '../../api/parseApiError';
 import { useAuth } from '../../contexts/AuthContext';
@@ -36,31 +36,24 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
   const specList = (sheet.traits ?? []).filter((t) => t.kind === 'SPEC');
   const knowList = sheet.knowledge ?? [];
   const haveIds = new Set(traitList.map((t) => t.traitId));
-  const free = traits.filter((t) => !haveIds.has(t.id));
   return (
     <>
       <div className="panel p-4">
         <h3 className="panel-title mb-3">Traços</h3>
         {traitList.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
-          <ul className="flex flex-col gap-2">
-            {traitList.map((t) => (
-              <li key={t.id} className="bubble flex items-start justify-between gap-2 p-2 text-sm">
-                <span><strong className="panel-title">{t.name}</strong>{t.description && <p className="mt-1 opacity-80">{t.description}</p>}</span>
-                {isOwner && <button type="button" className="btn-ghost" onClick={() => gm({ action: 'REMOVE_TRAIT', targetId: t.id }, 'Traço removido')}>Remover</button>}
-              </li>
-            ))}
-          </ul>
+          <RarityGroups items={traitList} render={(t) => (
+            <li key={t.id} className="bubble flex items-start justify-between gap-2 p-2 text-sm">
+              <span><strong className="panel-title">{t.name}</strong>{t.description && <p className="mt-1 opacity-80">{t.description}</p>}</span>
+              {isOwner && <button type="button" className="btn-ghost" onClick={() => gm({ action: 'REMOVE_TRAIT', targetId: t.id }, 'Traço removido')}>Remover</button>}
+            </li>
+          )} />
         )}
       </div>
       {specList.length > 0 && (
         <div className="panel p-4">
           <h3 className="panel-title mb-3">Specs</h3>
-          {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
-            <ul className="sheet-traits">
-              {specList.map((t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isOwner}
-                onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />)}
-            </ul>
-          )}
+          <RarityGroups items={specList} render={(t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isOwner}
+            onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />} />
         </div>
       )}
       {knowList.length > 0 && (

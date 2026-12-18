@@ -90,6 +90,28 @@ public class NpcSheetMigrator implements ApplicationRunner {
                 traitsAdded = true;
             }
         }
+        // Specs e Conhecimentos em texto viram entradas livres da ficha (mesma mecânica do catálogo)
+        if (npc.getSpecs() != null) {
+            for (NpcDetail d : npc.getSpecs()) {
+                if (d.getName() == null || d.getName().isBlank() || sheet.getTraits().stream()
+                        .anyMatch(t -> "SPEC".equals(t.getKind()) && d.getName().equalsIgnoreCase(t.getName()))) continue;
+                sheet.getTraits().add(CharacterTrait.builder().sheet(sheet).kind("SPEC").name(d.getName())
+                        .rarity(com.tatakai.manager.catalog.entity.TraitRarity.GENERIC)
+                        .description(d.getDescription()).build());
+            }
+        }
+        if (npc.getKnowledge() != null) {
+            if (sheet.getKnowledge() == null) sheet.setKnowledge(new ArrayList<>());
+            for (NpcDetail d : npc.getKnowledge()) {
+                if (d.getName() == null || d.getName().isBlank()) continue;
+                String key = ("livre:" + d.getName().trim().toLowerCase(java.util.Locale.ROOT));
+                key = key.length() > 60 ? key.substring(0, 60) : key;
+                String k = key;
+                if (sheet.getKnowledge().stream().anyMatch(x -> k.equals(x.getKnowledgeKey()))) continue;
+                sheet.getKnowledge().add(com.tatakai.manager.sheet.entity.CharacterKnowledge.builder().sheet(sheet)
+                        .knowledgeKey(key).name(d.getName().trim()).restricted(false).level(1).build());
+            }
+        }
         sheet = sheets.save(sheet);
 
         if (npc.getMartialArtId() != null && characterArts.findBySheetIdOrderByCreatedAt(sheet.getId()).stream()
@@ -113,11 +135,15 @@ public class NpcSheetMigrator implements ApplicationRunner {
     /** Limpa os campos legados já migrados; devolve se algo mudou. */
     public static boolean clearLegacy(Npc npc) {
         boolean dirty = npc.getAttributes() != null || npc.getMartialArtId() != null
-                || (npc.getTraits() != null && !npc.getTraits().isEmpty());
+                || (npc.getTraits() != null && !npc.getTraits().isEmpty())
+                || (npc.getSpecs() != null && !npc.getSpecs().isEmpty())
+                || (npc.getKnowledge() != null && !npc.getKnowledge().isEmpty());
         npc.setAttributes(null);
         npc.setMartialArtId(null);
         npc.setMartialGraduation(null);
         if (npc.getTraits() != null) npc.getTraits().clear();
+        if (npc.getSpecs() != null) npc.getSpecs().clear();
+        if (npc.getKnowledge() != null) npc.getKnowledge().clear();
         return dirty;
     }
 

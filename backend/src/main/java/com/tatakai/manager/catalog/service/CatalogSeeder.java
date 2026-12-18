@@ -55,6 +55,40 @@ public class CatalogSeeder implements ApplicationRunner {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Artes globais: carrega todas se a coleção estiver vazia; senão só acrescenta as que faltam pelo nome (artes novas do
+     * seed chegam a bancos existentes). Nunca sobrescreve uma arte já presente (o catálogo pode ter edições).
+     */
+    public void seedArts() {
+        List<MartialArtPayload> arts = read("catalog/arts.json", new TypeReference<>() {});
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (MartialArt x : artRepository.findByCampaignIdIsNull()) have.add(x.getName().toLowerCase(java.util.Locale.ROOT));
+        int added = 0;
+        for (MartialArtPayload p : arts) {
+            if (have.contains(p.name().toLowerCase(java.util.Locale.ROOT))) continue;
+            MartialArt a = new MartialArt();
+            a.setId(UUID.randomUUID());
+            a.setName(p.name());
+            a.setCategory(p.category());
+            a.setRank(p.rank());
+            a.setMartialType(p.martialType());
+            a.setAttackSpecializations(p.attackSpecializations());
+            a.setReactionSpecializations(p.reactionSpecializations());
+            a.setRequirement(p.requirement());
+            a.setDescription(p.description());
+            a.setSections(p.sections());
+            a.setPassives(p.passives());
+            a.setBases(p.bases());
+            a.setTechniques(p.techniques());
+            a.setBorrowed(p.borrowed() == null ? new java.util.ArrayList<>() : p.borrowed());
+            a.setVersion(1);
+            a.setUpdatedAt(Instant.now());
+            artRepository.save(a);
+            added++;
+        }
+        if (added > 0) log.info("Catálogo: {} artes marciais globais carregadas", added);
+    }
+
     @Override
     public void run(ApplicationArguments args) {
         if (traitRepository.findByCampaignIdIsNull().isEmpty()) {
@@ -97,30 +131,7 @@ public class CatalogSeeder implements ApplicationRunner {
             }
             log.info("Catálogo: {} clãs globais carregados", clans.size());
         }
-        if (artRepository.findByCampaignIdIsNull().isEmpty()) {
-            List<MartialArtPayload> arts = read("catalog/arts.json", new TypeReference<>() {});
-            for (MartialArtPayload p : arts) {
-                MartialArt a = new MartialArt();
-                a.setId(UUID.randomUUID());
-                a.setName(p.name());
-                a.setCategory(p.category());
-                a.setRank(p.rank());
-                a.setMartialType(p.martialType());
-                a.setAttackSpecializations(p.attackSpecializations());
-                a.setReactionSpecializations(p.reactionSpecializations());
-                a.setRequirement(p.requirement());
-                a.setDescription(p.description());
-                a.setSections(p.sections());
-                a.setPassives(p.passives());
-                a.setBases(p.bases());
-                a.setTechniques(p.techniques());
-                a.setBorrowed(p.borrowed() == null ? new java.util.ArrayList<>() : p.borrowed());
-                a.setVersion(1);
-                a.setUpdatedAt(Instant.now());
-                artRepository.save(a);
-            }
-            log.info("Catálogo: {} artes marciais globais carregadas", arts.size());
-        }
+        seedArts();
         if (instinctRepository.findByCampaignIdIsNull().isEmpty()) {
             List<InstinctPayload> instincts = read("catalog/instincts.json", new TypeReference<>() {});
             for (InstinctPayload p : instincts) {

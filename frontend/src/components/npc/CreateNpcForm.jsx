@@ -7,7 +7,6 @@ import { requestArt, setArtGraduation } from '../../api/characterTechniques';
 import { SheetFields, initialSheetFields, sheetPayload } from '../sheet/CharacterSheetForm';
 import TraitPicker from './TraitPicker';
 import { randomNpc } from './randomNpc';
-import DetailListEditor from './DetailListEditor';
 import InteractionListEditor from './InteractionListEditor';
 import DidacticsFields from './DidacticsFields';
 import NpcImagePicker from './NpcImagePicker';
@@ -24,8 +23,6 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
   const [description, setDescription] = useState('');
   const [interactions, setInteractions] = useState([]);
   const [art, setArt] = useState({ artId: null, graduation: 'BEGINNER' });
-  const [knowledge, setKnowledge] = useState([]);
-  const [specs, setSpecs] = useState([]);
   const [imageAction, setImageAction] = useState({ file: null, remove: false });
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -76,8 +73,8 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
     return {
       name,
       description: description || null,
-      knowledge: knowledge.filter((k) => k.name.trim()),
-      specs: specs.filter((s) => s.name.trim()),
+      knowledge: [],
+      specs: [],
       interactions: buildInteractions(),
       didactics,
       temperament: temperament.trim() || null,
@@ -194,9 +191,7 @@ export default function CreateNpcForm({ campaignId, onCreated, onCancel }) {
           {withStats && <div className="mt-3"><SheetFields f={sheetF} set={setSheet} errors={fieldErrors} /></div>}
         </div>
 
-        <DetailListEditor label="Specs (habilidades)" items={specs} onChange={setSpecs} />
 
-        <DetailListEditor label="Conhecimentos" items={knowledge} onChange={setKnowledge} />
 
         {error && <p className="text-sm text-[var(--accent)]">{error}</p>}
       </div>

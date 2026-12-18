@@ -3,11 +3,36 @@ import { listKnowledge, listSpecs } from '../../api/catalog';
 import { gmAdjust } from '../../api/characterSheets';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
-import { RARITY, rarityTagStyle } from '../ui/rarity';
+import { RARITY, compareTraits, rarityTagStyle } from '../ui/rarity';
 import RichText from '../ui/RichText';
 import { LEVEL_LABEL } from '../catalog/SpecsKnowledgeCatalog';
 
 const LEVELS = ['Sem nível (estudando)', 'Básico', 'Intermediário', 'Avançado', 'Especialista'];
+
+/** Cabeçalho de grupo das listas (mesmo traço colorido dos seletores de traço). */
+function GroupHead({ label, color }) {
+  return <div className="label pb-1" style={color ? { color, borderBottom: `3px solid ${color}` } : { borderBottom: '3px solid var(--line)' }}>{label}</div>;
+}
+
+/** Lista agrupada por raridade (da mais baixa para a mais alta); `render(item)` devolve o <li>. */
+export function RarityGroups({ items, render }) {
+  const sorted = [...items].sort(compareTraits);
+  const groups = [];
+  sorted.forEach((t) => {
+    const last = groups[groups.length - 1];
+    if (last && last.rarity === t.rarity) last.list.push(t); else groups.push({ rarity: t.rarity, list: [t] });
+  });
+  return (
+    <div className="flex flex-col gap-3">
+      {groups.map((g) => (
+        <div key={g.rarity ?? 'x'} className="flex flex-col gap-2">
+          <GroupHead label={RARITY[g.rarity]?.label ?? 'Sem raridade'} color={RARITY[g.rarity]?.color} />
+          <ul className="sheet-traits">{g.list.map(render)}</ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** Uma Spec da ficha: nome, raridade e o efeito do catálogo (a ficha guarda só nome/descrição). */
 export function SpecItem({ t, specs, canRemove, onRemove }) {
@@ -48,34 +73,48 @@ export function useRefCatalogs() {
 
 export function KnowledgeList({ items, canEdit, onSet, onRemove }) {
   if (!items.length) return <p className="text-sm">Nenhum conhecimento.</p>;
+  const areas = {};
+  items.forEach((k) => { (areas[k.area || 'Sem área'] = areas[k.area || 'Sem área'] ?? []).push(k); });
   return (
-    <ul className="flex flex-col gap-2">
-      {items.map((k) => (
-        <li key={k.id} className="bubble flex flex-wrap items-center gap-2 p-2 text-sm">
-          <strong className="panel-title">{k.name}</strong>
-          <span className="tag">{k.level > 0 ? `${LEVEL_LABEL[['', 'BASIC', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'][k.level]]} (+${k.bonus})` : 'Estudando'}</span>
-          {k.restricted && <span className="tag-accent tag" title="Conhecimento Restrito">R</span>}
-          {k.area && <span className="hint">{k.area}</span>}
-          {k.cost != null && (
-            <span className="ml-auto flex items-center gap-2" title="Pontos de estudo para o próximo nível">
-              <span className="meter w-24" role="meter" aria-label={`Estudo de ${k.name}`} aria-valuenow={k.points} aria-valuemin={0} aria-valuemax={k.cost}>
-                <span className="meter-fill" style={{ width: `${Math.min(100, (k.points / k.cost) * 100)}%` }} />
-              </span>
-              <span className="tag">{k.points}/{k.cost}</span>
-            </span>
-          )}
-          {canEdit && (
-            <span className="flex items-center gap-2">
-              <select className="field !mt-0 !w-auto" aria-label={`Nível de ${k.name}`} value={k.level}
-                onChange={(e) => onSet(k.key, Number(e.target.value))}>
-                {LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
-              </select>
-              <button type="button" className="btn-ghost" onClick={() => onRemove(k)}>Remover</button>
-            </span>
-          )}
-        </li>
+    <div className="flex flex-col gap-3">
+      {Object.entries(areas).sort(([x], [y]) => x.localeCompare(y, 'pt-BR')).map(([area, list]) => (
+        <div key={area} className="flex flex-col gap-2">
+          <GroupHead label={area} />
+          <ul className="flex flex-col gap-2">
+            {list.sort((x, y) => x.name.localeCompare(y.name, 'pt-BR')).map((k) => (
+              <KnowledgeRow key={k.id} k={k} canEdit={canEdit} onSet={onSet} onRemove={onRemove} />
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
+  );
+}
+
+function KnowledgeRow({ k, canEdit, onSet, onRemove }) {
+  return (
+        <li className="bubble flex flex-wrap items-center gap-2 p-2 text-sm">
+      <strong className="panel-title">{k.name}</strong>
+      <span className="tag">{k.level > 0 ? `${LEVEL_LABEL[['', 'BASIC', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'][k.level]]} (+${k.bonus})` : 'Estudando'}</span>
+      {k.restricted && <span className="tag-accent tag" title="Conhecimento Restrito">R</span>}
+                {k.cost != null && (
+        <span className="ml-auto flex items-center gap-2" title="Pontos de estudo para o próximo nível">
+          <span className="meter w-24" role="meter" aria-label={`Estudo de ${k.name}`} aria-valuenow={k.points} aria-valuemin={0} aria-valuemax={k.cost}>
+            <span className="meter-fill" style={{ width: `${Math.min(100, (k.points / k.cost) * 100)}%` }} />
+          </span>
+          <span className="tag">{k.points}/{k.cost}</span>
+        </span>
+      )}
+      {canEdit && (
+        <span className="flex items-center gap-2">
+          <select className="field !mt-0 !w-auto" aria-label={`Nível de ${k.name}`} value={k.level}
+            onChange={(e) => onSet(k.key, Number(e.target.value))}>
+            {LEVELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
+          </select>
+          <button type="button" className="btn-ghost" onClick={() => onRemove(k)}>Remover</button>
+        </span>
+      )}
+    </li>
   );
 }
 

@@ -51,6 +51,33 @@ class NpcSheetMigratorTest {
     }
 
     @Test
+    @DisplayName("Specs e Conhecimentos em texto viram entradas da ficha e os campos legados são limpos")
+    void movesSpecsAndKnowledge() {
+        Npc npc = legacyNpc();
+        NpcDetail spec = new NpcDetail(); spec.setName("Faro"); spec.setDescription("segue rastros");
+        NpcDetail know = new NpcDetail(); know.setName("Heráldica"); know.setDescription("brasões");
+        npc.setSpecs(new ArrayList<>(List.of(spec)));
+        npc.setKnowledge(new ArrayList<>(List.of(know)));
+        when(sheets.findByNpcId(npc.getId())).thenReturn(Optional.empty());
+        when(sheets.save(any(CharacterSheet.class))).thenAnswer(i -> i.getArgument(0));
+        when(campaignNpcs.findByNpcId(npc.getId())).thenReturn(List.of());
+
+        migrator.migrate(npc);
+
+        var saved = org.mockito.ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheets, org.mockito.Mockito.atLeastOnce()).save(saved.capture());
+        CharacterSheet s = saved.getValue();
+        assertThat(s.getTraits()).filteredOn(t -> "SPEC".equals(t.getKind())).extracting(CharacterTrait::getName).containsExactly("Faro");
+        assertThat(s.getKnowledge()).singleElement().satisfies(k -> {
+            assertThat(k.getName()).isEqualTo("Heráldica");
+            assertThat(k.getLevel()).isEqualTo(1);
+        });
+        NpcSheetMigrator.clearLegacy(npc);
+        assertThat(npc.getSpecs()).isEmpty();
+        assertThat(npc.getKnowledge()).isEmpty();
+    }
+
+    @Test
     @DisplayName("sem ficha: cria leve com atributos pré-preenchidos, traço em texto, arte e visibilidade dos traços")
     void createsLightSheet() {
         Npc npc = legacyNpc();

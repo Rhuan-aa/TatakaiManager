@@ -36,7 +36,7 @@ const DOSE_LABELS = { ANALGESICO: 'Analgésico', CALMANTE: 'Calmante', POMADA: '
   PRE_TREINO: 'Pré-Treino', ANFETAMINA: 'Anfetamina', ESTIMULANTE: 'Estimulante de Combate', ADRENALINA_SINTETICA: 'Adrenalina Sintética' };
 import Icon from '../ui/Icon';
 import PressurePanel from './PressurePanel';
-import { KnowledgeList, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
+import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import { gmAdjust } from '../../api/characterSheets';
 import BleedEdge from '../ui/BleedEdge';
 import AuraLayers from '../ui/AuraLayers';
@@ -602,10 +602,8 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
   const specsBlock = show(sheet.traits) && (specList.length > 0 || isMaster) && (
     <Block title="Specs">
       {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
-        <ul className="sheet-traits">
-          {specList.map((t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isMaster}
-            onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />)}
-        </ul>
+        <RarityGroups items={specList} render={(t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isMaster}
+          onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />} />
       )}
     </Block>
   );

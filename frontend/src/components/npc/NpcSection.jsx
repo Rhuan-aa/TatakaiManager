@@ -119,20 +119,6 @@ function NpcCard({ npc, campaignId, isMaster, onOpen, onToggleVisibility }) {
   );
 }
 
-function DetailList({ title, items, render }) {
-  if (!items?.length) return null;
-  return (
-    <section className="panel p-4">
-      <h3 className="panel-title mb-3">{title}</h3>
-      <ul className="flex flex-col gap-2">
-        {items.map((it, i) => (
-          <li key={i} className="bubble p-2 text-sm">{render(it)}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Conteúdo do detalhe do NPC exibido no modal. */
 function NpcDetailView({ npc, campaignId, isMaster, userId }) {
   return (
@@ -174,26 +160,6 @@ function NpcDetailView({ npc, campaignId, isMaster, userId }) {
           </section>
         )}
 
-        <DetailList
-          title="Specs"
-          items={npc.specs}
-          render={(s) => (
-            <>
-              <strong className="panel-title">{s.name}</strong>
-              {s.description ? <p className="mt-1 opacity-80">{s.description}</p> : null}
-            </>
-          )}
-        />
-        <DetailList
-          title="Conhecimentos"
-          items={npc.knowledge}
-          render={(k) => (
-            <>
-              <strong className="panel-title">{k.name}</strong>
-              {k.description ? <p className="mt-1 opacity-80">{k.description}</p> : null}
-            </>
-          )}
-        />
       </div>
     </div>
   );

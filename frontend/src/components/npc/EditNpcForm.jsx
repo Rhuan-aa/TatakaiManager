@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { updateNpc, uploadNpcImage, deleteNpcImage } from '../../api/npcs';
 import { parseApiError } from '../../api/parseApiError';
-import DetailListEditor from './DetailListEditor';
 import InteractionListEditor from './InteractionListEditor';
 import DidacticsFields from './DidacticsFields';
 import NpcImagePicker from './NpcImagePicker';
@@ -23,12 +22,6 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
       trainingTarget: i.trainingTarget ?? '',
       artId: i.artId ?? '',
     })) ?? []
-  );
-  const [knowledge, setKnowledge] = useState(
-    npc.knowledge?.map((k) => ({ name: k.name, description: k.description ?? '' })) ?? []
-  );
-  const [specs, setSpecs] = useState(
-    npc.specs?.map((s) => ({ name: s.name, description: s.description ?? '' })) ?? []
   );
   const [imageAction, setImageAction] = useState({ file: null, remove: false });
   const [error, setError] = useState('');
@@ -52,8 +45,8 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
     return {
       name,
       description: description || null,
-      knowledge: knowledge.filter((k) => k.name.trim()),
-      specs: specs.filter((s) => s.name.trim()),
+      knowledge: [],
+      specs: [],
       interactions: buildInteractions(),
       didactics,
       temperament: temperament.trim() || null,
@@ -135,9 +128,7 @@ export default function EditNpcForm({ npc, campaignId, onUpdated, onCancel }) {
 
         <p className="caption">Atributos, traços e arte marcial ficam na ficha do NPC.</p>
 
-        <DetailListEditor label="Specs (habilidades)" items={specs} onChange={setSpecs} />
 
-        <DetailListEditor label="Conhecimentos" items={knowledge} onChange={setKnowledge} />
 
         {error && <p className="text-sm text-[var(--accent)]">{error}</p>}
       </div>
