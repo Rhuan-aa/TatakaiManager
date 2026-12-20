@@ -50,7 +50,7 @@ public class FisicoPerfeitoTrait extends BaseTrait {
     @Override
     public void on(TraitEvent ev, EventCtx c) {
         var st = c.combat();
-        if (ev == TraitEvent.TRAINING_GAIN && c.detail() != null && Set.of("STR", "DEX", "CON", "HP", "SP", "KP").contains(c.detail())) {
+        if (ev == TraitEvent.TRAINING_GAIN && c.detail() != null && Set.of("STR", "DEX", "CON", "HP", "SP").contains(c.detail())) {
             c.amount(c.amount() * 2); // o +1 de STR/DEX/CON vem da Genética Única concedida
         }
         if (ev == TraitEvent.FIGHT_RECORDED && ("REAL".equals(c.detail()) || "LETHAL".equals(c.detail()))) {

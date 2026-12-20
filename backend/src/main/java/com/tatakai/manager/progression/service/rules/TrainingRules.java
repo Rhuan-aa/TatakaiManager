@@ -105,7 +105,7 @@ public final class TrainingRules {
         int fatigue = nthToday == 2 && !perfect ? 2 : 1;
         if (nthToday >= 3) return new Outcome(0, false, fatigue, false, "Sobrecarga: 3º treino do dia no alvo");
 
-        int gain = baseGain(target, tal, bt, perfect ? kpIndex * 2 : kpIndex);
+        int gain = baseGain(target, tal, perfect ? null : bt, perfect ? kpIndex * 2 : kpIndex);
         boolean full = true;
         if (!mental) {
             full = fullsThisWeek < fullLimit(venue, portableKit, band, bonus);

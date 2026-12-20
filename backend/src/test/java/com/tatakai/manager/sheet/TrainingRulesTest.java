@@ -103,4 +103,13 @@ class TrainingRulesTest {
                 com.tatakai.manager.progression.entity.TrainingVenue.COMMON_GYM);
         assertThat(normal.full()).isFalse();
     }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("Físico Perfeito: o tipo corporal antigo não soma no treino")
+    void perfectIgnoresOldBodyType() {
+        var o = TrainingRules.train("STR", 10, com.tatakai.manager.sheet.entity.BodyType.MESOMORPH, 1, 0, 1,
+                com.tatakai.manager.sheet.entity.FatigueBand.values()[0], null, false, 0, true);
+        org.assertj.core.api.Assertions.assertThat(o.gain())
+                .isEqualTo(TrainingRules.baseGain("STR", 10, null, 1));
+    }
 }

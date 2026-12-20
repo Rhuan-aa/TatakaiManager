@@ -58,7 +58,7 @@ class OndaTresTest {
         TraitRegistry r = registry(new FisicoPerfeitoTrait(), new GeneticaUnicaTrait());
         CharacterSheet own = sheet("FISICO_PERFEITO");
         assertThat(r.sheetEvent(TraitEvent.TRAINING_GAIN, own, 1, "STR", 2)).isEqualTo(5);
-        assertThat(r.sheetEvent(TraitEvent.TRAINING_GAIN, own, 1, "KP", 1)).isEqualTo(2);
+        assertThat(r.sheetEvent(TraitEvent.TRAINING_GAIN, own, 1, "KP", 1)).isEqualTo(1); // o "conta como dois" do pescoço já está em TrainingRules
         r.sheetEvent(TraitEvent.FIGHT_RECORDED, own, 0, "LETHAL", 0);
         assertThat(own.getPendingOvercomePoints()).isEqualTo(2);
     }
