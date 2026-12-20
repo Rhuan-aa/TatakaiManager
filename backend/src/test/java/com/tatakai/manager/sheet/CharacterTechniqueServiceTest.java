@@ -170,7 +170,7 @@ class CharacterTechniqueServiceTest {
     void learnAndTrain() {
         UUID caId = activeArt();
         assertThatThrownBy(() -> service.learn(sheet.getId(), new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Shuto Uke"),
-                player.getId())).isInstanceOf(InvalidCharacterSheetException.class);
+                master.getId())).isInstanceOf(InvalidCharacterSheetException.class);
 
         CharacterTechniqueResponse t = only(service.learn(sheet.getId(),
                 new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Mae Geri"), player.getId()));
@@ -225,6 +225,23 @@ class CharacterTechniqueServiceTest {
 
         assertThat(r.trainingProgress()).isEqualTo(3);
         assertThat(entry.getStatus()).isEqualTo(com.tatakai.manager.progression.entity.TrainingEntryStatus.APPLIED);
+    }
+
+    @Test
+    @DisplayName("próxima graduação: jogador já pede (para treinar no mesmo TimeSkip); Mestre só aprova depois de graduar")
+    void nextGraduation_requestNowApproveAfterGraduating() {
+        UUID caId = activeArt();
+        CharacterTechniqueResponse t = only(service.learn(sheet.getId(),
+                new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Shuto Uke"), player.getId()));
+        assertThat(t.state()).isEqualTo(TechniqueState.REQUESTED);
+
+        assertThatThrownBy(() -> service.reviewTechnique(sheet.getId(), t.id(), new ReviewArtRequest(true, null), master.getId()))
+                .isInstanceOf(InvalidCharacterSheetException.class).hasMessageContaining("Gradue");
+
+        arts.get(0).setGraduation(Graduation.INTERMEDIATE);
+        CharacterTechniqueResponse ok = only(service.reviewTechnique(sheet.getId(), t.id(),
+                new ReviewArtRequest(true, null), master.getId()));
+        assertThat(ok.state()).isEqualTo(TechniqueState.IN_TRAINING);
     }
 
     @Test

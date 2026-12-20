@@ -96,6 +96,18 @@ class SheetActivityLogServiceTest {
     }
 
     @Test
+    @DisplayName("record corta campo e motivo no tamanho das colunas (nome longo de técnica não derruba a aprovação)")
+    void record_truncatesToColumnSize() {
+        service.record(sheet, master.getId(), ActorRole.MASTER, ActivityCategory.PROGRESSION, "APPROVE_TECHNIQUE",
+                "technique:" + "x".repeat(80), "REQUESTED", "IN_TRAINING", null, "r".repeat(600));
+
+        ArgumentCaptor<SheetActivityLog> cap = ArgumentCaptor.forClass(SheetActivityLog.class);
+        verify(logRepository).save(cap.capture());
+        assertThat(cap.getValue().getField()).hasSize(50).startsWith("technique:");
+        assertThat(cap.getValue().getReason()).hasSize(500);
+    }
+
+    @Test
     @DisplayName("dono e Mestre veem o histórico da ficha; outro jogador não (403)")
     void listForSheet_access() {
         when(logRepository.findBySheetIdOrderByCreatedAtDesc(sheet.getId()))

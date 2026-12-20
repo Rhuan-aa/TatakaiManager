@@ -55,12 +55,16 @@ public class SheetActivityLogService {
                 .actorRole(role)
                 .category(category)
                 .action(action)
-                .field(field)
+                .field(cut(field, 50)) // nomes longos de técnica estouravam a coluna e derrubavam a ação
                 .beforeValue(before == null ? null : String.valueOf(before))
                 .afterValue(after == null ? null : String.valueOf(after))
                 .rollId(rollId)
-                .reason(reason)
+                .reason(cut(reason, 500))
                 .build());
+    }
+
+    private static String cut(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max);
     }
 
     @Transactional(readOnly = true)

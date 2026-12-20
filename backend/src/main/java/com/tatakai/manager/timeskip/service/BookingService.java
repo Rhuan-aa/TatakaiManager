@@ -299,7 +299,9 @@ public class BookingService {
                 .characterTraitId(characterTraitId)
                 .knowledgeKey(knowledgeKey)
                 .materialLevel(knowledgeKey == null ? null : req.materialLevel())
-                .idlePointCost(FIXED_SOLO_ACTIVITY_COST)
+                // Repouso no slot extra é o descanso que todo TimeSkip oferece: não gasta ponto de ócio
+                .idlePointCost(req.soloActivityType() == SoloActivityType.REPOUSO
+                        && req.slotNumber() == day.getTimeSkip().extraSlotNumber() ? (short) 0 : FIXED_SOLO_ACTIVITY_COST)
                 .build();
     }
 
@@ -361,9 +363,8 @@ public class BookingService {
         }
     }
 
-    /** No Período Ocioso o extra tem duas faixas (Repouso extra e conversa com NPC); fora dele é uma só. */
+    /** O extra tem duas faixas independentes, em qualquer TimeSkip: Repouso e o resto (conversa com NPC). */
     private static boolean sameExtraLane(Booking existing, Booking incoming) {
-        if (incoming.getTimeSkipDay().getTimeSkip().getMode() != TimeSkipMode.IDLE_PERIOD) return true;
         return (existing.getRestQuality() != null) == (incoming.getRestQuality() != null);
     }
 
@@ -383,13 +384,13 @@ public class BookingService {
     public void cancel(UUID bookingId, UUID requesterId) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(BookingNotFoundException::new);
-        if (!booking.getUser().getId().equals(requesterId)) {
-            throw new AccessDeniedException("Você só pode cancelar os seus próprios agendamentos");
-        }
-
         // Captura os dados do slot antes de remover, para o broadcast
         TimeSkip timeSkip = booking.getTimeSkipDay().getTimeSkip();
         UUID campaignId = timeSkip.getCampaign().getId();
+        if (!booking.getUser().getId().equals(requesterId)
+                && !memberRepository.existsByCampaignIdAndUserIdAndRole(campaignId, requesterId, Role.MASTER)) {
+            throw new AccessDeniedException("Você só pode cancelar os seus próprios agendamentos");
+        }
         // Mestre nunca é travado
         if (submissionLocks(timeSkip, requesterId)
                 && memberRepository.findByCampaignIdAndUserId(campaignId, requesterId)

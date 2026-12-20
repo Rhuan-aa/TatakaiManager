@@ -413,6 +413,8 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   }
 
   async function handleCancel(booking) {
+    if (booking.userId !== user?.userId
+      && !window.confirm(`Excluir o agendamento de ${booking.userName}? Os logs ligados a ele também são apagados.`)) return;
     setActionError('');
     try {
       await cancelBooking(booking.id);
@@ -441,17 +443,17 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   // Reservas minhas no dia (NPC ou solo): o mesmo slot não pode ser usado duas vezes pelo mesmo jogador
   const myDayBookings = [...Object.values(bookings), ...Object.values(soloBookings)]
     .filter((b) => b.dayNumber === day && b.userId === user?.userId);
-  // No Período Ocioso o slot extra tem duas faixas independentes: conversa com NPC e Repouso extra
-  // (uma de cada por dia); fora dele é uma só. Espelha BookingService.sameExtraLane.
-  const isIdle = timeSkip.mode === 'IDLE_PERIOD';
-  const laneOf = (b) => (isIdle && b.restQuality ? 'rest' : 'npc');
-  const soloLane = isIdle ? 'rest' : 'npc';
+  // O slot extra tem duas faixas independentes: Repouso e o resto (conversa com NPC), uma de cada por dia.
+  // Espelha BookingService.sameExtraLane.
+  const laneOf = (b) => (b.restQuality ? 'rest' : 'npc');
   const usedExtra = (lane) => myDayBookings.some((b) => b.slotNumber === EXTRA_SLOT && laneOf(b) === lane);
   const usedExtraToday = usedExtra('npc');
-  const usedExtraSolo = usedExtra(soloLane);
+  const usedExtraRest = usedExtra('rest');
   const myBusyAt = (slot, cost = 1, lane = 'npc') => myDayBookings.find(
     (b) => (slot !== EXTRA_SLOT || b.slotNumber !== EXTRA_SLOT || laneOf(b) === lane)
       && b.slotNumber <= slot + Math.max(cost, 1) - 1 && slot <= bookingEnd(b));
+
+  const showSoloRow = !isMaster || Object.values(soloBookings).some((b) => b.dayNumber === day);
 
   // Desktop: a reserva de custo N vira um recorte só, ocupando N colunas (nunca entra no extra)
   function npcCells(npc) {
@@ -489,8 +491,10 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     if (booking) {
       return (
         <Cut mine={mine} title={booking.interactionName} cost={booking.idlePointCost} who={booking.userName}>
-          {mine && canBook && (
-            <button type="button" onClick={() => handleCancel(booking)} className="cut-cancel">Cancelar</button>
+          {(mine || isMaster) && canBook && (
+            <button type="button" onClick={() => handleCancel(booking)} className="cut-cancel">
+              {mine ? 'Cancelar' : 'Excluir'}
+            </button>
           )}
         </Cut>
       );
@@ -522,64 +526,91 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
       }
       return activeCell === cellId ? (
         <div className="flex flex-col gap-1">
-          {interactions.some((it) => itTarget(it) === 'TECHNIQUE') && (
-            <select className="field text-xs" value={lessonTech} onChange={(e) => setLessonTech(e.target.value)}
-              aria-label="Técnica a aprender na aula">
-              <option value="">Aula: escolha a técnica…</option>
-              <TechniqueOptions techniques={myTechniques.filter((t) => lessonArtOk(t, interactions.filter((it) => itTarget(it) === 'TECHNIQUE')))} artNames={artNames} />
-            </select>
-          )}
-          {interactions.some((it) => itTarget(it) === 'TRAIT' && !it.refName) && (
-            <>
-              <select className="field text-xs" value={lessonTrait} onChange={(e) => setLessonTrait(e.target.value)}
-                aria-label="Traço ou Spec a treinar">
-                <option value="">Treino: escolha o traço ou Spec…</option>
-                <TraitOptions traits={myTraits} />
-              </select>
-              {lessonTrait === TRAIT_NEW && (
-                <input className="field text-xs" value={soloForm.description} placeholder="Nome da Spec ou traço"
-                  onChange={(e) => setSoloForm((f) => ({ ...f, description: e.target.value }))} />
-              )}
-            </>
-          )}
-          {interactions.some((it) => itTarget(it) === 'KNOWLEDGE' && !it.refName) && (
-            <select className="field text-xs" value={lessonKnowledge} onChange={(e) => setLessonKnowledge(e.target.value)}
-              aria-label="Conhecimento a estudar com o professor">
-              <option value="">Estudo: escolha o conhecimento…</option>
-              <AreaOptions items={knowledgeList} />
-            </select>
-          )}
-          {interactions.some((it) => itTarget(it) === 'GRADUATION') && (
-            <select className="field text-xs" value={senseiArt} onChange={(e) => setSenseiArt(e.target.value)}
-              aria-label="Arte a graduar com o Sensei">
-              <option value="">Sensei: escolha a arte…</option>
-              {myArts.map((a) => <option key={a.id} value={a.id}>{a.artName}</option>)}
-            </select>
-          )}
-          {interactions.map((it, idx) => (
-            <button
-              key={idx}
-              type="button"
-              disabled={(itTarget(it) === 'TECHNIQUE' && (!lessonTech || !lessonArtOk(myTechniques.find((t) => t.id === lessonTech), [it]))) || (itTarget(it) === 'GRADUATION' && !senseiArt)
-                || (itTarget(it) === 'TRAIT' && !it.refName && (!lessonTrait || (lessonTrait === TRAIT_NEW && !soloForm.description.trim())))
-                || (itTarget(it) === 'KNOWLEDGE' && !it.refName && !lessonKnowledge)}
-              onClick={() => handleBook(npc, slot, it.name,
-                itTarget(it) === 'TECHNIQUE' ? { trainingTarget: 'TECHNIQUE', techniqueId: lessonTech }
-                  : itTarget(it) === 'GRADUATION' ? { trainingTarget: 'GRADUATION', characterArtId: senseiArt }
-                    : itTarget(it) === 'KNOWLEDGE' ? { trainingTarget: 'KNOWLEDGE', knowledgeKey: it.refName || lessonKnowledge }
-                    : itTarget(it) === 'TRAIT' && it.refName ? (() => {
-                      const have = (myTraits ?? []).find((t) => t.name.toLowerCase() === it.refName.toLowerCase());
-                      return have ? { trainingTarget: 'TRAIT', characterTraitId: have.id } : { trainingTarget: 'TRAIT', description: it.refName };
-                    })()
-                    : itTarget(it) === 'TRAIT' ? { trainingTarget: 'TRAIT', characterTraitId: lessonTrait === TRAIT_NEW ? null : lessonTrait, description: lessonTrait === TRAIT_NEW ? soloForm.description.trim() : null } : {})}
-              title={it.description || undefined}
-              className="btn-primary px-2 py-1 text-xs"
-            >
-              {it.type ? `[${it.type}] ` : ''}
-              {it.name} · {it.idlePointCost} pts de ócio
-              {itTarget(it) && npc.didactics ? ` · ${DIDACTICS_LABEL[npc.didactics]}` : ''}
-            </button>
-          ))}
+          {interactions.map((it, idx) => {
+            // Cada botão traz o seletor de que depende e, se estiver apagado, o motivo
+            const target = itTarget(it);
+            const techs = target === 'TECHNIQUE' ? myTechniques.filter((t) => lessonArtOk(t, [it])) : [];
+            const arts = target === 'GRADUATION' ? myArts : [];
+            const tech = techs.some((t) => t.id === lessonTech) ? lessonTech : '';
+            const art = arts.some((a) => a.id === senseiArt) ? senseiArt : '';
+            const needsTrait = target === 'TRAIT' && !it.refName;
+            const needsKnowledge = target === 'KNOWLEDGE' && !it.refName;
+            let reason = null;
+            if (target === 'TECHNIQUE' && !tech) {
+              reason = techs.length ? 'Escolha a técnica acima' : `Você não tem técnica aprovada${it.artId ? ' desta arte' : ''}`;
+            } else if (target === 'GRADUATION' && !art) {
+              reason = arts.length ? 'Escolha a arte acima' : 'Você não tem arte ativa para graduar aqui';
+            } else if (needsTrait && !lessonTrait) {
+              reason = 'Escolha o traço ou Spec acima';
+            } else if (needsTrait && lessonTrait === TRAIT_NEW && !soloForm.description.trim()) {
+              reason = 'Digite o nome da Spec ou traço';
+            } else if (needsKnowledge && !lessonKnowledge) {
+              reason = 'Escolha o conhecimento acima';
+            }
+            const extras = () => {
+              if (target === 'TECHNIQUE') return { trainingTarget: target, techniqueId: tech };
+              if (target === 'GRADUATION') return { trainingTarget: target, characterArtId: art };
+              if (target === 'KNOWLEDGE') return { trainingTarget: target, knowledgeKey: it.refName || lessonKnowledge };
+              if (target !== 'TRAIT') return {};
+              if (it.refName) {
+                const have = (myTraits ?? []).find((t) => t.name.toLowerCase() === it.refName.toLowerCase());
+                return have ? { trainingTarget: target, characterTraitId: have.id } : { trainingTarget: target, description: it.refName };
+              }
+              return lessonTrait === TRAIT_NEW
+                ? { trainingTarget: target, characterTraitId: null, description: soloForm.description.trim() }
+                : { trainingTarget: target, characterTraitId: lessonTrait, description: null };
+            };
+            return (
+              <div key={idx} className="flex flex-col gap-1">
+                {techs.length > 0 && (
+                  <select className="field text-xs" value={tech} onChange={(e) => setLessonTech(e.target.value)}
+                    aria-label={`Técnica para ${it.name}`}>
+                    <option value="">Escolha a técnica…</option>
+                    <TechniqueOptions techniques={techs} artNames={artNames} />
+                  </select>
+                )}
+                {arts.length > 0 && (
+                  <select className="field text-xs" value={art} onChange={(e) => setSenseiArt(e.target.value)}
+                    aria-label={`Arte para ${it.name}`}>
+                    <option value="">Escolha a arte…</option>
+                    {arts.map((a) => <option key={a.id} value={a.id}>{a.artName}</option>)}
+                  </select>
+                )}
+                {needsTrait && (
+                  <>
+                    <select className="field text-xs" value={lessonTrait} onChange={(e) => setLessonTrait(e.target.value)}
+                      aria-label={`Traço ou Spec para ${it.name}`}>
+                      <option value="">Escolha o traço ou Spec…</option>
+                      <TraitOptions traits={myTraits} />
+                    </select>
+                    {lessonTrait === TRAIT_NEW && (
+                      <input className="field text-xs" value={soloForm.description} placeholder="Nome da Spec ou traço"
+                        onChange={(e) => setSoloForm((f) => ({ ...f, description: e.target.value }))} />
+                    )}
+                  </>
+                )}
+                {needsKnowledge && (
+                  <select className="field text-xs" value={lessonKnowledge} onChange={(e) => setLessonKnowledge(e.target.value)}
+                    aria-label={`Conhecimento para ${it.name}`}>
+                    <option value="">Escolha o conhecimento…</option>
+                    <AreaOptions items={knowledgeList} />
+                  </select>
+                )}
+                <button
+                  type="button"
+                  disabled={!!reason}
+                  onClick={() => handleBook(npc, slot, it.name, extras())}
+                  title={it.description || undefined}
+                  className="btn-primary px-2 py-1 text-xs"
+                >
+                  {it.type ? `[${it.type}] ` : ''}
+                  {it.name} · {it.idlePointCost} pts de ócio
+                  {target && npc.didactics ? ` · ${DIDACTICS_LABEL[npc.didactics]}` : ''}
+                </button>
+                {reason && <p className="hint">{reason}</p>}
+              </div>
+            );
+          })}
           <button
             type="button"
             onClick={() => setActiveCell(null)}
@@ -615,20 +646,26 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     const cellId = `solo:${slot}`;
     const isExtra = slot === EXTRA_SLOT;
     // Tipos fixos custam 1 ponto (cabem em qualquer slot 1-4, nunca no extra);
-    // atividades customizadas dependem do custo e do espaço restante do dia; o extra é só de NPC
-    const fixedOptions = isExtra ? [] : SOLO_TYPES;
-    const customOptions = customActivities.filter((a) => !(isExtra && timeSkip.mode === 'IDLE_PERIOD' && !a.restQuality)).filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost, soloLane));
-    const npcBusy = !mineCovering ? myBusyAt(slot, 1, soloLane) : null;
+    // atividades customizadas dependem do custo e do espaço restante do dia; no extra, o Repouso é de graça
+    const fixedOptions = !isExtra ? SOLO_TYPES : usedExtraRest ? [] : SOLO_TYPES.filter((t) => t.value === 'REPOUSO');
+    const customOptions = customActivities.filter((a) => !(isExtra && timeSkip.mode === 'IDLE_PERIOD' && !a.restQuality)).filter((a) => fits(slot, a.idlePointCost) && !myBusyAt(slot, a.idlePointCost, laneOf(a)));
+    const npcBusy = !mineCovering ? myBusyAt(slot, 1, isExtra ? 'rest' : 'npc') : null;
     const canOpenForm =
-      (fixedOptions.length > 0 || customOptions.length > 0) && !(isExtra && usedExtraSolo);
+      fixedOptions.length > 0 || customOptions.length > 0;
+
+    const otherCuts = others.map((o) =>
+      o.slotNumber === slot ? (
+        <Cut key={o.id} solo title={bookingSoloLabel(o)} cost={o.idlePointCost} who={o.userName}>
+          {isMaster && canBook && <button type="button" onClick={() => handleCancel(o)} className="cut-cancel">Excluir</button>}
+        </Cut>
+      ) : <Cut key={o.id} solo cont title={bookingSoloLabel(o)} who={o.userName} />
+    );
+    // O Mestre não tem ação solo própria: a linha dele só mostra as dos jogadores
+    if (isMaster) return <div className="flex flex-col gap-1">{otherCuts}</div>;
 
     return (
       <div className="flex flex-col gap-1">
-        {others.map((o) =>
-          o.slotNumber === slot
-            ? <Cut key={o.id} solo title={bookingSoloLabel(o)} cost={o.idlePointCost} who={o.userName} />
-            : <Cut key={o.id} solo cont title={bookingSoloLabel(o)} who={o.userName} />
-        )}
+        {otherCuts}
 
         {npcBusy ? (
           <Cut solo cont mine title={npcBusy.interactionName ?? bookingSoloLabel(npcBusy)} />
@@ -648,7 +685,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               >
                 {fixedOptions.map((t) => (
                   <option key={t.value} value={`${FIXED_OPTION_PREFIX}${t.value}`}>
-                    {t.label} · 1 pt de ócio
+                    {t.label} · {isExtra ? 'slot extra' : '1 pt de ócio'}
                   </option>
                 ))}
                 {customOptions.map((a) => (
@@ -716,10 +753,10 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
               type="button"
               onClick={() => {
                 setActiveCell(cellId);
-                // No extra só há atividades customizadas de custo zero (e nenhuma no Período Ocioso, que é só de NPC)
                 setSoloForm({
                   ...emptySoloForm(),
-                  option: isExtra ? `${CUSTOM_OPTION_PREFIX}${customOptions[0].id}` : `${FIXED_OPTION_PREFIX}TREINO`,
+                  option: fixedOptions.length === 0 ? `${CUSTOM_OPTION_PREFIX}${customOptions[0].id}`
+                    : `${FIXED_OPTION_PREFIX}${isExtra ? 'REPOUSO' : 'TREINO'}`,
                 });
               }}
               className="btn-secondary w-full border-dashed px-2 py-2 text-xs"
@@ -730,7 +767,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             <span
               className="text-xs text-[var(--text)] opacity-40"
               title={
-                isExtra && usedExtraSolo
+                isExtra && usedExtraRest
                   ? 'Você já usou o slot extra deste dia'
                   : isExtra
                     ? (timeSkip.mode === 'IDLE_PERIOD' ? 'O slot extra do Período Ocioso aceita apenas conversa rápida com NPC' : 'O slot extra aceita apenas ações de custo zero')
@@ -821,7 +858,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
                 <th
                   key={slot}
                   className={`slot-th ${slot === EXTRA_SLOT ? 'is-extra' : ''}`}
-                  title={slot === EXTRA_SLOT ? (timeSkip.mode === 'IDLE_PERIOD' ? 'Slot extra: uma conversa rápida com NPC (custo zero) e um Repouso extra por dia' : 'Slot extra: uma ação de custo zero por dia') : undefined}
+                  title={slot === EXTRA_SLOT ? (timeSkip.mode === 'IDLE_PERIOD' ? 'Slot extra: uma conversa rápida com NPC (custo zero) e um Repouso por dia' : 'Slot extra: uma ação de custo zero e um Repouso por dia') : undefined}
                 >
                   {slotLabel(slot)}
                 </th>
@@ -829,7 +866,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             </tr>
           </thead>
           <tbody>
-            {!isMaster && <tr>
+            {showSoloRow && <tr>
               <td className="p-2">
                 <div className="flex items-center gap-2">
                   <span className="panel grid h-7 w-7 shrink-0 place-items-center text-xs font-bold">
@@ -872,7 +909,7 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
 
       {/* Mobile: cards empilhados (evita rolagem horizontal) */}
       <div className="mt-4 space-y-3 md:hidden">
-        {!isMaster && <div className="panel p-3">
+        {showSoloRow && <div className="panel p-3">
           <div className="mb-2.5 flex items-center gap-2">
             <span className="panel grid h-7 w-7 shrink-0 place-items-center text-xs font-bold">
               <Icon name="rest" size={16} />

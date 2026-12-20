@@ -292,7 +292,10 @@ public class CharacterTechniqueService {
         BorrowedTechnique borrowed = req.kind() != MoveKind.TECHNIQUE || art.getBorrowed() == null ? null
                 : art.getBorrowed().stream().filter(b -> b.getName().equals(req.name())).findFirst().orElse(null);
         Move move = borrowed == null ? findMove(art, req.kind(), req.name()) : borrowedMove(c.sheet(), borrowed);
-        if (move.graduation().ordinal() > ca.getGraduation().ordinal()) {
+        // O jogador já pode pedir a próxima graduação para treiná-la no mesmo TimeSkip; a aprovação espera graduar
+        Graduation next = ProgressionRules.nextGraduation(ca.getGraduation());
+        Graduation limit = c.master() || next == null ? ca.getGraduation() : next;
+        if (move.graduation().ordinal() > limit.ordinal()) {
             throw new InvalidCharacterSheetException("Graduação da arte insuficiente para " + move.name());
         }
         boolean already = techniqueRepository.findBySheetIdOrderByCreatedAt(sheetId).stream()
@@ -390,6 +393,11 @@ public class CharacterTechniqueService {
             throw new InvalidCharacterSheetException("A técnica não está aguardando aprovação");
         }
         if (Boolean.TRUE.equals(req.approved())) {
+            CharacterArt own = t.getCharacterArt();
+            if (own != null && t.getGraduation().ordinal() > own.getGraduation().ordinal()) {
+                throw new InvalidCharacterSheetException("Gradue a arte " + own.getArtName()
+                        + " antes de aprovar " + t.getName() + " (os treinos feitos ficam guardados)");
+            }
             t.setState(TechniqueState.IN_TRAINING);
             // treinos feitos enquanto o pedido esperava entram agora
             for (var e : trainingEntryRepository.findBySheetIdAndTechniqueIdAndStatus(sheetId, t.getId(),

@@ -720,6 +720,27 @@ class BookingServiceTest {
     }
 
     @Test
+    @DisplayName("TimeSkip normal: o Repouso no extra também não fecha a conversa com NPC")
+    void book_npcExtra_afterRestExtra_timeSkipMode_accepted() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.TIMESKIP);
+        aldric.getInteractions().add(new NpcInteraction("Diálogo", "Conversa", "Papo rápido", (short) 0));
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        mockVisibleAssociation();
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.findByTimeSkipDayIdAndUserId(day3.getId(), player.getId()))
+                .thenReturn(java.util.List.of(extraBooking(null, com.tatakai.manager.progression.entity.RestQuality.COMFORTABLE)));
+        when(bookingRepository.findByTimeSkipDayIdAndNpcId(day3.getId(), aldric.getId())).thenReturn(java.util.List.of());
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = service.book(campaign.getId(), activeSkip.getId(), player.getId(), extraDialogueReq());
+
+        assertThat(res.slotNumber()).isEqualTo(TimeSkipDay.EXTRA_SLOT_NUMBER);
+        assertThat(res.npcId()).isEqualTo(aldric.getId());
+    }
+
+    @Test
     @DisplayName("Repouso extra: só um por dia (400)")
     void book_secondRestExtraSameDay_rejected() {
         TimeSkipActivity sesta = sestaActivity();
@@ -731,6 +752,24 @@ class BookingServiceTest {
                 .isInstanceOf(InvalidBookingException.class)
                 .hasMessageContaining("já usou");
         verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Descanso no extra: Repouso fixo entra no slot extra de qualquer TimeSkip, a custo zero, sem atividade cadastrada")
+    void book_fixedRest_inExtraSlot_costsZero() {
+        activeSkip.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        mockPlayerMember();
+        when(timeSkipRepository.findById(activeSkip.getId())).thenReturn(Optional.of(activeSkip));
+        when(timeSkipDayRepository.findByTimeSkipIdAndDayNumber(activeSkip.getId(), (short) 3)).thenReturn(Optional.of(day3));
+        when(userRepository.findById(player.getId())).thenReturn(Optional.of(player));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = service.book(campaign.getId(), activeSkip.getId(), player.getId(),
+                new CreateBookingRequest(null, (short) 3, TimeSkipDay.EXTRA_SLOT_NUMBER, null, SoloActivityType.REPOUSO,
+                        null, null, null, null, com.tatakai.manager.progression.entity.RestQuality.SIMPLE, null));
+
+        assertThat(res.idlePointCost()).isEqualTo((short) 0);
+        assertThat(res.restQuality()).isEqualTo(com.tatakai.manager.progression.entity.RestQuality.SIMPLE);
     }
 
     private CreateBookingRequest lessonReq(String target, UUID techniqueId) {
@@ -1090,6 +1129,21 @@ class BookingServiceTest {
 
         assertThatThrownBy(() -> service.book(campaign.getId(), activeSkip.getId(), player.getId(), req((short) 6)))
                 .isInstanceOf(InvalidBookingException.class);
+    }
+
+    @Test
+    @DisplayName("Mestre da campanha exclui o agendamento de um jogador")
+    void cancel_byCampaignMaster_deletesPlayersBooking() {
+        Booking booking = Booking.builder().id(UUID.randomUUID())
+                .timeSkipDay(day3).npcId(aldric.getId()).npcName(aldric.getName()).user(player)
+                .slotNumber((short) 1).interactionName("Treino").idlePointCost((short) 1).build();
+        when(bookingRepository.findById(booking.getId())).thenReturn(Optional.of(booking));
+        when(memberRepository.existsByCampaignIdAndUserIdAndRole(campaign.getId(), master.getId(),
+                com.tatakai.manager.campaign.entity.Role.MASTER)).thenReturn(true);
+
+        service.cancel(booking.getId(), master.getId());
+
+        verify(bookingRepository).delete(booking);
     }
 
     @Test
