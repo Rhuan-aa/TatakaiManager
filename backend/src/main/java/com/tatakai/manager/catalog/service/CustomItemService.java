@@ -35,7 +35,9 @@ public class CustomItemService {
     private static final Set<String> REACH = Set.of("CURTO", "MEDIO", "LONGO", "ARREMESSO", "DISPARO");
     private static final Set<String> EQUIP_KINDS = Set.of("PROTECTION", "COMPETITION", "ACADEMY", "TOOL", "CLOTHING");
     private static final Set<String> USES = Set.of("SELF", "ALLY", "OFFENSIVE", "AMMO", "NONE", "MAJOR");
-    private static final java.util.regex.Pattern DICE = java.util.regex.Pattern.compile("^\\d{1,2}d\\d{1,3}([+-]\\d{1,3})?$");
+    private static final java.util.regex.Pattern DICE = java.util.regex.Pattern.compile(
+            "^\\d{1,2}d\\d{1,3}(\\+\\d{1,2}d\\d{1,3}|[+-](\\d{1,3}|FOR|DES|CON|INT|CAR|MEN|TAL|PESO))*$",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
 
     private final CustomCatalogItemRepository repository;
     private final CampaignMemberRepository members;
@@ -166,6 +168,6 @@ public class CustomItemService {
 
     private static void dice(Map<String, Object> d, String k) {
         String v = str(d, k);
-        if (v != null && !DICE.matcher(v).matches()) throw new InvalidCatalogItemException("Dano inválido em '" + k + "' (use 1d8, 2d6+1…)");
+        if (v != null && !DICE.matcher(v.replace(" ", "")).matches()) throw new InvalidCatalogItemException("Dano inválido em '" + k + "' (comece por um dado: 1d8, 2d6+3+FOR, 1d10+1d4+PESO)");
     }
 }

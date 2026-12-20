@@ -225,7 +225,7 @@ public class RollProfileService {
         List<RollPart> damage = new ArrayList<>();
         Attribute dmgAttr = alt != null && !alt.test() ? alt.attribute() : Attribute.STR;
         if (weapon != null) {
-            damage.addAll(weaponAttribute(sheet, weapon, false));
+            damage.addAll(weaponBonus(sheet, armed, weapon, false));
         } else {
             damage.add(part("DAMAGE", dmgAttr == Attribute.STR ? "FOR" : label(dmgAttr) + " (Atributo Alternativo)",
                     RollRules.modOrZero(sheet.getAttribute(dmgAttr))));
@@ -473,9 +473,30 @@ public class RollProfileService {
         return null;
     }
 
+    private static String formula(InventoryItem item, WeaponCatalog.Def w) {
+        return item.isTwoHanded() && w.variable() ? w.diceTwoHands() : w.dice();
+    }
+
+    /**
+     * Parcelas fixas do dano da arma. Se a equação cita um atributo, ela substitui o atributo automático da categoria;
+     * só número ("1d8+2") soma por cima. Golpe Rápido é só o dado.
+     */
+    private List<RollPart> weaponBonus(CharacterSheet sheet, InventoryItem item, WeaponCatalog.Def w, boolean quick) {
+        if (quick) return List.of();
+        List<RollRules.Extra> extras = RollRules.damageExtras(formula(item, w));
+        boolean ownAttribute = extras.stream().anyMatch(x -> x.variable() != null);
+        List<RollPart> out = new ArrayList<>(ownAttribute ? List.of() : weaponAttribute(sheet, w, false));
+        for (RollRules.Extra x : extras) {
+            out.add(x.variable() == null ? part("DAMAGE", item.getName(), x.value())
+                    : part("DAMAGE", (x.value() < 0 ? "−" : "") + x.variable().label(),
+                            x.value() * variables(sheet).get(x.variable())));
+        }
+        return out;
+    }
+
     /** Dados da arma: Empunhadura Variável com duas mãos, danificada −1 dado, arremesso com Escala pela DES. */
     private static RollRules.Dice weaponDice(CharacterSheet sheet, InventoryItem item, WeaponCatalog.Def w) {
-        RollRules.Dice d = RollRules.Dice.parse(item.isTwoHanded() && w.variable() ? w.diceTwoHands() : w.dice());
+        RollRules.Dice d = RollRules.Dice.parse(formula(item, w));
         if (d == null) return null;
         if (item.isDamaged()) d = new RollRules.Dice(Math.max(1, d.count() - 1), d.sides(), d.plus());
         if (w.thrownWeapon() && !w.area()) d = d.scaled(1 + RollRules.strengthExtra(sheet.getDex(), false));
@@ -525,7 +546,7 @@ public class RollProfileService {
         }
         hit.addAll(localized(o));
         hit.addAll(fatigueParts(sheet, physical(sheet)));
-        List<RollPart> damage = new ArrayList<>(weaponAttribute(sheet, w, quick));
+        List<RollPart> damage = new ArrayList<>(weaponBonus(sheet, item, w, quick));
         String name = item.getName() + (thrown ? " (arremesso)" : quick ? " (Golpe Rápido)" : "");
         return new Calc(RollSourceType.BASIC_ATTACK, item.getId(), name, thrown ? "THROWN" : quick ? "QUICK" : null,
                 BasicAttack.ARMA, BASIC_SP_COST, RollRules.CRIT_MARGIN, adv, hit, weaponDice(sheet, item, w), damage, w);

@@ -2,9 +2,9 @@ import { DIDACTICS_LABEL } from '../npc/DidacticsFields';
 import { useCallback, useEffect, useState } from 'react';
 import { listBookings, createBooking, cancelBooking } from '../../api/bookings';
 import { listSheets, getSheet } from '../../api/characterSheets';
-import { listKnowledge } from '../../api/catalog';
+import { getArt, listKnowledge } from '../../api/catalog';
 import { AreaOptions } from '../ui/GroupedOptions';
-import { getMartial } from '../../api/characterTechniques';
+import { getMartial, learnMove } from '../../api/characterTechniques';
 import { listTimeSkipActivities } from '../../api/timeSkipActivities';
 import { parseApiError } from '../../api/parseApiError';
 import { useAuth } from '../../contexts/AuthContext';
@@ -61,6 +61,9 @@ const TRAIT_NEW = 'NEW';
 const targetLabelFull = (t) => { const l = TRAINING_TARGETS.find(([k]) => k === t)?.[1]; return l ? `Atributo/recurso: ${l}` : null; };
 
 // Submenu de golpes por arte (técnicas e bases que o lutador tem ou está aprendendo); sem arte = avulsas.
+const GRADUATIONS = ['BEGINNER', 'INTERMEDIATE', 'MASTER'];
+const NEW_TECH_PREFIX = 'NEW:';
+
 function TechniqueOptions({ techniques, artNames, prefix = '' }) {
   const groups = {};
   techniques.forEach((t) => {
@@ -71,7 +74,7 @@ function TechniqueOptions({ techniques, artNames, prefix = '' }) {
     <optgroup key={g} label={g}>
       {list.map((t) => (
         <option key={t.id} value={`${prefix}${t.id}`}>
-          {t.kind === 'BASE' ? 'Base' : 'Técnica'} · {t.name}{t.state === 'IN_TRAINING' ? ' (aprendendo)' : ''}
+          {t.kind === 'BASE' ? 'Base' : 'Técnica'} · {t.name}{t.state === 'IN_TRAINING' ? ' (aprendendo)' : t.state === 'REQUESTED' ? ' (pedida)' : ''}
         </option>
       ))}
     </optgroup>
@@ -152,7 +155,6 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [actionError, setActionError] = useState('');
   const [activeCell, setActiveCell] = useState(null);
   const [soloForm, setSoloForm] = useState(emptySoloForm);
-  const [myTechniques, setMyTechniques] = useState([]);
   const [lessonTech, setLessonTech] = useState('');
   const [senseiArt, setSenseiArt] = useState('');
   const [myArts, setMyArts] = useState([]);
@@ -169,6 +171,27 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
   const [allTechniques, setAllTechniques] = useState([]);
   const [pickerArea, setPickerArea] = useState(null);
 
+  // Catálogo das minhas artes ativas: a aula com NPC também ensina técnica que a ficha ainda não tem
+  const [artCatalog, setArtCatalog] = useState({});
+  useEffect(() => {
+    let active = true;
+    Promise.all(allArts.filter((a) => a.status === 'ACTIVE').map((a) => getArt(a.artId)))
+      .then((list) => active && setArtCatalog(Object.fromEntries(list.map((a) => [a.id, a]))))
+      .catch(() => {});
+    return () => { active = false; };
+  }, [allArts]);
+  // Até a próxima graduação (o Mestre só aprova essas depois de graduar a arte)
+  const newLessonTechs = (it) => allArts
+    .filter((a) => a.status === 'ACTIVE' && (!it.artId || a.artId === it.artId))
+    .map((a) => ({
+      art: a,
+      names: [...(artCatalog[a.artId]?.techniques ?? []), ...(artCatalog[a.artId]?.borrowed ?? [])]
+        .filter((m) => GRADUATIONS.indexOf(m.graduation) <= GRADUATIONS.indexOf(a.graduation) + 1
+          && !allTechniques.some((t) => t.characterArtId === a.id && t.kind === 'TECHNIQUE' && t.name === m.name))
+        .map((m) => m.name),
+    }))
+    .filter((g) => g.names.length);
+
   // Técnicas da minha ficha (alvo de treino). Sem ficha: lista vazia.
   useEffect(() => {
     let active = true;
@@ -183,7 +206,6 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
         if (!active || !m) return;
         setAllArts(m.arts);
         setAllTechniques(m.techniques);
-        setMyTechniques(m.techniques.filter((t) => t.state !== 'REQUESTED'));
         setArtNames(Object.fromEntries(m.arts.map((a) => [a.id, a.artName])));
         setMyArts(m.arts.filter((a) => a.status === 'ACTIVE' && a.graduationCost != null));
       })
@@ -345,6 +367,15 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
     setActionError('');
     setActiveCell(null);
     try {
+      if (extra.techniqueId?.startsWith(NEW_TECH_PREFIX)) {
+        const [characterArtId, ...rest] = extra.techniqueId.slice(NEW_TECH_PREFIX.length).split(':');
+        const name = rest.join(':');
+        const res = await learnMove(mySheetId, { characterArtId, kind: 'TECHNIQUE', name });
+        setAllTechniques(res.techniques);
+        const created = res.techniques.find((t) => t.characterArtId === characterArtId && t.kind === 'TECHNIQUE' && t.name === name);
+        extra = { ...extra, techniqueId: created.id };
+        toast('Pedido de aprendizado enviado ao Mestre. O treino rende quando ele liberar.', 'info');
+      }
       const booking = await createBooking(campaignId, timeSkip.id, {
         npcId: npc.id,
         dayNumber: day,
@@ -529,15 +560,17 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
           {interactions.map((it, idx) => {
             // Cada botão traz o seletor de que depende e, se estiver apagado, o motivo
             const target = itTarget(it);
-            const techs = target === 'TECHNIQUE' ? myTechniques.filter((t) => lessonArtOk(t, [it])) : [];
+            const techs = target === 'TECHNIQUE' ? allTechniques.filter((t) => lessonArtOk(t, [it])) : [];
+            const fresh = target === 'TECHNIQUE' ? newLessonTechs(it) : [];
             const arts = target === 'GRADUATION' ? myArts : [];
-            const tech = techs.some((t) => t.id === lessonTech) ? lessonTech : '';
+            const tech = techs.some((t) => t.id === lessonTech)
+              || fresh.some((g) => g.names.some((n) => `${NEW_TECH_PREFIX}${g.art.id}:${n}` === lessonTech)) ? lessonTech : '';
             const art = arts.some((a) => a.id === senseiArt) ? senseiArt : '';
             const needsTrait = target === 'TRAIT' && !it.refName;
             const needsKnowledge = target === 'KNOWLEDGE' && !it.refName;
             let reason = null;
             if (target === 'TECHNIQUE' && !tech) {
-              reason = techs.length ? 'Escolha a técnica acima' : `Você não tem técnica aprovada${it.artId ? ' desta arte' : ''}`;
+              reason = techs.length || fresh.length ? 'Escolha a técnica acima' : `Você não tem técnica nem arte ativa para treinar aqui${it.artId ? ' (desta arte)' : ''}`;
             } else if (target === 'GRADUATION' && !art) {
               reason = arts.length ? 'Escolha a arte acima' : 'Você não tem arte ativa para graduar aqui';
             } else if (needsTrait && !lessonTrait) {
@@ -562,11 +595,16 @@ export default function SlotGrid({ campaignId, timeSkip, npcs, activitiesVersion
             };
             return (
               <div key={idx} className="flex flex-col gap-1">
-                {techs.length > 0 && (
+                {(techs.length > 0 || fresh.length > 0) && (
                   <select className="field text-xs" value={tech} onChange={(e) => setLessonTech(e.target.value)}
                     aria-label={`Técnica para ${it.name}`}>
                     <option value="">Escolha a técnica…</option>
                     <TechniqueOptions techniques={techs} artNames={artNames} />
+                    {fresh.map((g) => (
+                      <optgroup key={g.art.id} label={`Aprender · ${g.art.artName} (pede ao Mestre)`}>
+                        {g.names.map((n) => <option key={n} value={`${NEW_TECH_PREFIX}${g.art.id}:${n}`}>Técnica · {n}</option>)}
+                      </optgroup>
+                    ))}
                   </select>
                 )}
                 {arts.length > 0 && (

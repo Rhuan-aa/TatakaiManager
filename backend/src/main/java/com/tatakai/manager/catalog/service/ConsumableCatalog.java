@@ -24,12 +24,13 @@ public class ConsumableCatalog {
                       String price, String access, String risk) {}
 
     private List<Def> defs;
-    private CustomItemService custom;
+    /** Estático: ficha, rolagens e combate usam `new` e também precisam ver os itens do Mestre. */
+    private static CustomItemService custom;
 
     /** Itens criados pelo Mestre (chave `c-…`); opcional para os testes que usam o catálogo puro. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setCustom(CustomItemService custom) {
-        this.custom = custom;
+        ConsumableCatalog.custom = custom;
     }
 
     /** Lista do livro mais os itens do Mestre na campanha. */

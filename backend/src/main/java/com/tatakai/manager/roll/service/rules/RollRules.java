@@ -1,5 +1,6 @@
 package com.tatakai.manager.roll.service.rules;
 
+import com.tatakai.manager.roll.entity.RollVariable;
 import com.tatakai.manager.sheet.entity.FatigueBand;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 
@@ -51,12 +52,37 @@ public final class RollRules {
         public static Dice parse(String text) {
             if (text == null || text.isBlank()) return null;
             List<Dice> terms = new java.util.ArrayList<>();
-            for (String t : text.replace(" ", "").toLowerCase().split("\\+")) {
+            for (String t : text.replace(" ", "").toLowerCase().split("[+-]")) {
+                if (!t.matches("\\d+d\\d+")) continue; // número e atributo: ver damageExtras
                 String[] p = t.split("d");
                 terms.add(new Dice(Integer.parseInt(p[0]), Integer.parseInt(p[1])));
             }
+            if (terms.isEmpty()) return null;
             return new Dice(terms.get(0).count(), terms.get(0).sides(), terms.subList(1, terms.size()));
         }
+    }
+
+    /** Parcela fixa da equação de dano: número (variable nulo) ou variável da ficha (value = +1/−1). */
+    public record Extra(RollVariable variable, int value) {}
+
+    private static final java.util.Map<String, RollVariable> DAMAGE_VARIABLES = java.util.Map.of("FOR", RollVariable.STR,
+            "DES", RollVariable.DEX, "CON", RollVariable.CON, "INT", RollVariable.INT, "CAR", RollVariable.CHA,
+            "MEN", RollVariable.MEN, "TAL", RollVariable.TAL, "PESO", RollVariable.WEIGHT);
+    private static final java.util.regex.Pattern EXTRA =
+            java.util.regex.Pattern.compile("([+-])(\\d+(?![\\ddD])|[A-Za-z]{2,})");
+
+    /** Tudo que não é dado numa equação como "2d6+3+FOR". */
+    public static List<Extra> damageExtras(String text) {
+        List<Extra> out = new java.util.ArrayList<>();
+        if (text == null) return out;
+        var m = EXTRA.matcher(text.replace(" ", ""));
+        while (m.find()) {
+            int sign = m.group(1).equals("-") ? -1 : 1;
+            RollVariable v = DAMAGE_VARIABLES.get(m.group(2).toUpperCase());
+            if (v != null) out.add(new Extra(v, sign));
+            else if (m.group(2).matches("\\d+")) out.add(new Extra(null, sign * Integer.parseInt(m.group(2))));
+        }
+        return out;
     }
 
     /** Degraus de Dado da Criação Marcial: 1d4 … 1d12, 1d12+1d4, 1d12+1d6, 1d12+1d8, 2d12. */

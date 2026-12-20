@@ -82,4 +82,16 @@ class RollRulesTest {
         assertThat(RollRules.signed(-2)).isEqualTo("-2");
         assertThat(RollRules.signed(3)).isEqualTo("+3");
     }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("Dano como equação: dados, número e atributo; o leitor de dados ignora o resto")
+    void damageEquation() {
+        var dice = com.tatakai.manager.roll.service.rules.RollRules.Dice.parse("2d6 + 1d4 - 1 + for");
+        org.assertj.core.api.Assertions.assertThat(dice.text()).isEqualTo("2d6+1d4");
+        org.assertj.core.api.Assertions.assertThat(com.tatakai.manager.roll.service.rules.RollRules.damageExtras("2d6 + 1d4 - 1 + for - PESO"))
+                .extracting(x -> x.variable() == null ? "flat" : x.variable().name(), x -> x.value())
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("flat", -1), org.assertj.core.groups.Tuple.tuple("STR", 1),
+                        org.assertj.core.groups.Tuple.tuple("WEIGHT", -1));
+        org.assertj.core.api.Assertions.assertThat(com.tatakai.manager.roll.service.rules.RollRules.damageExtras("1d8")).isEmpty();
+    }
 }

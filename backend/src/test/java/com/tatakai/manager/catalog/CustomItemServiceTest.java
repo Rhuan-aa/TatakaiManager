@@ -77,6 +77,12 @@ class CustomItemServiceTest {
         var base = Map.<String, Object>of("name", "X", "group", "MELEE", "reach", "CURTO", "dice", "1d6");
         assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "dice", "forte")))
                 .isInstanceOf(InvalidCatalogItemException.class);
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "dice", "2d6 + 1d4 + 3 + FOR - 1"));
+        assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "dice", "3+FOR")))
+                .isInstanceOf(InvalidCatalogItemException.class);
+        assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "dice", "1d8-1d4")))
+                .isInstanceOf(InvalidCatalogItemException.class);
         assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "damageType", "ACID")))
                 .isInstanceOf(InvalidCatalogItemException.class);
         assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.WEAPON, merge(base, "name", "<b>x</b>")))
@@ -106,6 +112,8 @@ class CustomItemServiceTest {
         var weapons = new WeaponCatalog();
         org.springframework.test.util.ReflectionTestUtils.invokeMethod(weapons, "setCustom", service);
         assertThat(weapons.find(saved.getKey())).isPresent();
+        // Ficha, rolagens e combate criam o catálogo com `new`: também precisam enxergar o item do Mestre
+        assertThat(new WeaponCatalog().find(saved.getKey())).isPresent();
         assertThat(weapons.find("c-nao-existe")).isEmpty();
         assertThat(new ConsumableCatalog().find(saved.getKey())).isEmpty();
     }

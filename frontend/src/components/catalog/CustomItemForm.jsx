@@ -74,7 +74,7 @@ export default function CustomItemForm({ kind, campaignId, item, onDone, onCance
       {kind === 'weapon' && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="Dano (ex.: 2d6)">{text('dice')}</Field>
+            <Field label="Dano (ex.: 2d6+3+DES)">{text('dice')}</Field>
             <Field label="Dano a duas mãos (opcional)">{text('diceTwoHands')}</Field>
             <Field label="Tipo de dano">{sel('damageType', DAMAGE)}</Field>
             <Field label="Alcance">{sel('reach', REACH)}</Field>
@@ -89,6 +89,7 @@ export default function CustomItemForm({ kind, campaignId, item, onDone, onCance
             </>}
             {f.group === 'FIREARM' && <Field label="Explosão (m, se explosiva)">{num('explosiveRadius')}</Field>}
           </div>
+          <p className="hint">Dano aceita dados, números e FOR, DES, CON, INT, CAR, MEN, TAL, PESO. Citando um atributo, ele substitui o automático (FOR ou DES).</p>
           <fieldset className="well flex flex-wrap gap-x-4 gap-y-1">
             <legend className="label">Propriedades</legend>
             {FLAGS.map(([k, l]) => (
