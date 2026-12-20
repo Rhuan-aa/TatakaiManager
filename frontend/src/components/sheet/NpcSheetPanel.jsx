@@ -20,7 +20,7 @@ const PREFILL = (a) => (a ? {
 // Ficha leve: o dono monta Traços, Specs e Conhecimentos do catálogo sem precisar completar atributos e recursos.
 function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
   const toast = useToast();
-  const ref = useRefCatalogs();
+  const ref = useRefCatalogs(campaignId);
   const [traits, setTraits] = useState([]);
   useEffect(() => {
     if (!isOwner) return undefined;

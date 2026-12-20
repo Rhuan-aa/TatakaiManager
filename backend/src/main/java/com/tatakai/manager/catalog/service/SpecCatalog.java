@@ -21,6 +21,12 @@ public class SpecCatalog {
                       List<String> requirementOf, String requirements) { }
 
     private List<Def> defs;
+    private static CustomItemService custom; // estático: há quem use `new SpecCatalog()`
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setCustom(CustomItemService custom) {
+        SpecCatalog.custom = custom;
+    }
 
     public synchronized List<Def> all() {
         if (defs == null) {
@@ -34,6 +40,8 @@ public class SpecCatalog {
     }
 
     public Optional<Def> find(String key) {
-        return all().stream().filter(d -> d.key().equals(key)).findFirst();
+        var base = all().stream().filter(d -> d.key().equals(key)).findFirst();
+        return base.isPresent() || custom == null ? base
+                : custom.find(com.tatakai.manager.catalog.entity.CatalogItemKind.SPEC, key, Def.class);
     }
 }

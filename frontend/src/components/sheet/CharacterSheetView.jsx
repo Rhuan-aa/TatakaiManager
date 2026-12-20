@@ -427,7 +427,7 @@ function InteractionsBlock({ items }) {
 export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, campaignId, refreshKey = 0, onChange, onBack, onDeleted, focusSection, interactions }) {
   const { user } = useAuth();
   const toast = useToast();
-  const ref = useRefCatalogs();
+  const ref = useRefCatalogs(campaignId);
   const [editing, setEditing] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const editCtl = useEditDraft();

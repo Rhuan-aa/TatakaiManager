@@ -110,8 +110,10 @@ export const createCustomItem = async (cid, kind, def) => (await client.post(cus
 export const updateCustomItem = async (cid, id, kind, def) => (await client.put(`${customBase(cid)}/${id}`, { kind, def })).data;
 export const deleteCustomItem = async (cid, id) => { await client.delete(`${customBase(cid)}/${id}`); };
 
-export async function listSpecs() {
-  const { data } = await client.get('/catalog/specs');
+/** Specs do livro e, com a campanha, as criadas pelo Mestre. */
+export async function listSpecs(campaignId) {
+  const [{ data: book }, mine] = await Promise.all([client.get('/catalog/specs'), campaignId ? listCustomItems(campaignId) : []]);
+  const data = [...book, ...mine.filter((i) => i.kind === 'SPEC').map((i) => ({ ...i.def, id: i.id, custom: true }))];
   return data;
 }
 

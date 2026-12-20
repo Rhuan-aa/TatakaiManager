@@ -68,14 +68,14 @@ export function SpecItem({ t, specs, canRemove, onRemove, ed }) {
 }
 
 /** Carrega os catálogos uma vez por montagem. */
-export function useRefCatalogs() {
+export function useRefCatalogs(campaignId) {
   const [data, setData] = useState({ specs: null, knowledge: null });
   useEffect(() => {
     let active = true;
-    Promise.all([listSpecs(), listKnowledge()]).then(([specs, knowledge]) => active && setData({ specs, knowledge }))
+    Promise.all([listSpecs(campaignId), listKnowledge()]).then(([specs, knowledge]) => active && setData({ specs, knowledge }))
       .catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [campaignId]);
   return data;
 }
 

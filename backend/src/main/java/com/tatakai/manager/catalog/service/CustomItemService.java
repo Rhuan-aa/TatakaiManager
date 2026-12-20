@@ -35,6 +35,7 @@ public class CustomItemService {
     private static final Set<String> REACH = Set.of("CURTO", "MEDIO", "LONGO", "ARREMESSO", "DISPARO");
     private static final Set<String> EQUIP_KINDS = Set.of("PROTECTION", "COMPETITION", "ACADEMY", "TOOL", "CLOTHING");
     private static final Set<String> USES = Set.of("SELF", "ALLY", "OFFENSIVE", "AMMO", "NONE", "MAJOR");
+    private static final Set<String> RARITIES = Set.of("GENERIC", "COMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE");
     private static final java.util.regex.Pattern DICE = java.util.regex.Pattern.compile(
             "^\\d{1,2}d\\d{1,3}(\\+\\d{1,2}d\\d{1,3}|[+-](\\d{1,3}|FOR|DES|CON|INT|CAR|MEN|TAL|PESO))*$",
             java.util.regex.Pattern.CASE_INSENSITIVE);
@@ -144,12 +145,22 @@ public class CustomItemService {
                 oneOf(def, "use", USES, true);
                 def.putIfAbsent("group", "TACTICAL");
             }
+            case SPEC -> {
+                oneOf(def, "rarity", RARITIES, true);
+                String effect = str(def, "effect");
+                if (effect == null) throw new InvalidCatalogItemException("Informe o efeito da Spec");
+                if (new SpecCatalog().all().stream().anyMatch(s -> s.name().equalsIgnoreCase(name))) {
+                    throw new InvalidCatalogItemException("Já existe uma Spec do livro com esse nome");
+                }
+                def.put("effects", List.of(Map.of("name", "", "text", effect)));
+            }
         }
         try { // precisa caber no Def do tipo
             switch (kind) {
                 case WEAPON -> MAPPER.convertValue(def, WeaponCatalog.Def.class);
                 case EQUIPMENT -> MAPPER.convertValue(def, EquipmentCatalog.Def.class);
                 case CONSUMABLE -> MAPPER.convertValue(def, ConsumableCatalog.Def.class);
+                case SPEC -> MAPPER.convertValue(def, SpecCatalog.Def.class);
             }
         } catch (IllegalArgumentException e) {
             throw new InvalidCatalogItemException("Campos do item incompatíveis com o tipo");

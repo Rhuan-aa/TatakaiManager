@@ -118,6 +118,7 @@ public class CatalogItemImageService {
             case WEAPON -> weapons.find(key).isPresent();
             case EQUIPMENT -> equipment.find(key).isPresent();
             case CONSUMABLE -> consumables.find(key).isPresent();
+            case SPEC -> false; // Spec é só texto, sem imagem
         };
         if (!exists) throw new CatalogItemNotFoundException("Item do catálogo não encontrado");
     }

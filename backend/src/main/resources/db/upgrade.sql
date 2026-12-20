@@ -379,6 +379,7 @@ ALTER TABLE public.character_sheets ALTER COLUMN npc_owner_id DROP NOT NULL;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS body_type character varying(20);
 ALTER TABLE public.character_sheets ALTER COLUMN body_type DROP NOT NULL;
 ALTER TABLE public.character_sheets DROP CONSTRAINT IF EXISTS character_sheets_body_type_check;
+ALTER TABLE IF EXISTS public.custom_catalog_items DROP CONSTRAINT IF EXISTS custom_catalog_items_kind_check;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS build_status character varying(20);
 ALTER TABLE public.character_sheets ALTER COLUMN build_status DROP NOT NULL;
 ALTER TABLE public.character_sheets ADD COLUMN IF NOT EXISTS dominance character varying(20);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listKnowledge, listSpecs } from '../../api/catalog';
+import { createCustomItem, deleteCustomItem, listKnowledge, listSpecs, updateCustomItem } from '../../api/catalog';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
 import { RARITY, rarityTagStyle } from '../ui/rarity';
@@ -17,7 +17,49 @@ function Effects({ effects }) {
   ));
 }
 
-function SpecCard({ s }) {
+/** Spec criada pelo Mestre na campanha: só texto, sem efeito automático. */
+function SpecForm({ campaignId, spec, onDone, onCancel }) {
+  const toast = useToast();
+  const [f, setF] = useState({ name: spec?.name ?? '', rarity: spec?.rarity ?? 'COMMON', description: spec?.description ?? '', effect: spec?.effect ?? '' });
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (spec) await updateCustomItem(campaignId, spec.id, 'SPEC', f);
+      else await createCustomItem(campaignId, 'SPEC', f);
+      toast(spec ? 'Spec atualizada.' : 'Spec criada.');
+      onDone();
+    } catch (err) {
+      toast(parseApiError(err).message, 'error');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="panel flex flex-col gap-3 p-3" onSubmit={save}>
+      <strong className="panel-title">{spec ? 'Editar Spec' : 'Nova Spec'}</strong>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="label flex flex-col gap-1">Nome<input className="field" required maxLength={100} value={f.name} onChange={set('name')} /></label>
+        <label className="label flex flex-col gap-1">Raridade
+          <select className="field" value={f.rarity} onChange={set('rarity')}>
+            {['GENERIC', 'COMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'].map((r) => <option key={r} value={r}>{RARITY[r]?.label ?? r}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="label flex flex-col gap-1">Descrição<textarea className="field" rows={3} maxLength={2000} value={f.description} onChange={set('description')} /></label>
+      <label className="label flex flex-col gap-1">Efeito<textarea className="field" rows={3} required maxLength={2000} value={f.effect} onChange={set('effect')} /></label>
+      <div className="flex gap-2">
+        <button type="submit" className="btn-primary" disabled={busy}>{spec ? 'Salvar' : 'Criar Spec'}</button>
+        <button type="button" className="btn-secondary" onClick={onCancel}>Cancelar</button>
+      </div>
+    </form>
+  );
+}
+
+function SpecCard({ s, onEdit, onDelete }) {
   return (
     <details className="bubble p-2 text-sm">
       <summary className="flex cursor-pointer flex-wrap items-center gap-2">
@@ -30,6 +72,12 @@ function SpecCard({ s }) {
         <Effects effects={s.effects} />
         {s.requirements && <p className="hint"><strong>Requisitos:</strong> {s.requirements}</p>}
         {s.evolvesTo?.length > 0 && <p className="hint"><strong>Evolui para:</strong> {s.evolvesTo.join(', ')}</p>}
+        {s.custom && onEdit && (
+          <div className="flex gap-2">
+            <button type="button" className="btn-ghost" onClick={() => onEdit(s)}>Editar</button>
+            <button type="button" className="btn-ghost" onClick={() => onDelete(s)}>Excluir</button>
+          </div>
+        )}
       </div>
     </details>
   );
@@ -64,19 +112,32 @@ function KnowledgeCard({ k }) {
 }
 
 /** Catálogo (leitura) de Specs ou Conhecimentos. `kind` = 'spec' | 'knowledge'. */
-export default function SpecsKnowledgeCatalog({ kind }) {
+export default function SpecsKnowledgeCatalog({ kind, campaignId, isMaster }) {
   const toast = useToast();
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('');
   const spec = kind === 'spec';
+  const canCreate = spec && isMaster && !!campaignId;
+  const [editing, setEditing] = useState(null); // null fechado, {} nova, Spec em edição
+  const [rev, setRev] = useState(0);
+
+  async function remove(s) {
+    if (!window.confirm(`Excluir a Spec "${s.name}" do catálogo? Fichas que já a têm ficam com o nome e a descrição, sem o texto do efeito.`)) return;
+    try {
+      await deleteCustomItem(campaignId, s.id);
+      setRev((r) => r + 1);
+    } catch (e) {
+      toast(parseApiError(e).message, 'error');
+    }
+  }
 
   useEffect(() => {
     let active = true;
-    (spec ? listSpecs() : listKnowledge()).then((d) => active && setRows(d))
+    (spec ? listSpecs(campaignId) : listKnowledge()).then((d) => active && setRows(d))
       .catch((e) => toast(parseApiError(e).message, 'error'));
     return () => { active = false; };
-  }, [spec, toast]);
+  }, [spec, campaignId, rev, toast]);
 
   const groups = useMemo(() => [...new Set((rows ?? []).map((r) => (spec ? r.rarity : r.area)))], [rows, spec]);
   const shown = (rows ?? []).filter((r) => (!group || (spec ? r.rarity : r.area) === group)
@@ -94,9 +155,12 @@ export default function SpecsKnowledgeCatalog({ kind }) {
           {groups.map((g) => <option key={g} value={g}>{spec ? RARITY[g]?.label ?? g : g}</option>)}
         </select>
         <span className="caption self-center">{shown.length} de {rows.length}</span>
+        {canCreate && <button type="button" className="btn-primary ml-auto" onClick={() => setEditing({})}>Nova Spec</button>}
       </div>
+      {canCreate && editing && <SpecForm key={editing.id ?? 'nova'} campaignId={campaignId} spec={editing.id ? editing : undefined}
+        onDone={() => { setEditing(null); setRev((r) => r + 1); }} onCancel={() => setEditing(null)} />}
       <div className="flex flex-col gap-2">
-        {shown.map((r) => (spec ? <SpecCard key={r.key} s={r} /> : <KnowledgeCard key={r.key} k={r} />))}
+        {shown.map((r) => (spec ? <SpecCard key={r.key} s={r} onEdit={canCreate ? setEditing : null} onDelete={remove} /> : <KnowledgeCard key={r.key} k={r} />))}
       </div>
     </div>
   );

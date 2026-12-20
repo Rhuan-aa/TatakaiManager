@@ -99,7 +99,7 @@ class CustomItemServiceTest {
         assertThatThrownBy(() -> service.listRaw(cid, uid)).isInstanceOf(AccessDeniedException.class);
         when(members.existsByCampaignIdAndUserId(cid, uid)).thenReturn(true);
         when(repo.findByCampaignIdAndKind(any(), any())).thenReturn(List.of(CustomCatalogItem.builder().build()));
-        assertThat(service.listRaw(cid, uid)).hasSize(3);
+        assertThat(service.listRaw(cid, uid)).hasSize(CatalogItemKind.values().length);
     }
 
     @Test
@@ -122,5 +122,25 @@ class CustomItemServiceTest {
         var m = new java.util.HashMap<>(base);
         m.put(k, v);
         return m;
+    }
+
+    @Test
+    @DisplayName("Spec do Mestre: raridade, descrição e efeito em texto; o SpecCatalog acha pela chave")
+    void customSpec() {
+        master();
+        when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
+        var saved = service.create(cid, uid, CatalogItemKind.SPEC, Map.of("name", "Punho de Ferro", "rarity", "RARE",
+                "description", "Treino em poste.", "effect", "+1 no soco."));
+        when(repo.findByKey(saved.getKey())).thenReturn(Optional.of(saved));
+
+        var d = service.find(CatalogItemKind.SPEC, saved.getKey(), com.tatakai.manager.catalog.service.SpecCatalog.Def.class).orElseThrow();
+        assertThat(d.rarity()).isEqualTo("RARE");
+        assertThat(d.description()).isEqualTo("Treino em poste.");
+        assertThat(d.effects()).containsExactly(Map.of("name", "", "text", "+1 no soco."));
+        for (var bad : List.of(Map.<String, Object>of("name", "X", "rarity", "ULTRA", "effect", "a"),
+                Map.<String, Object>of("name", "X", "rarity", "RARE"),
+                Map.<String, Object>of("name", "Calos de Operário", "rarity", "RARE", "effect", "a"))) {
+            assertThatThrownBy(() -> service.create(cid, uid, CatalogItemKind.SPEC, bad)).isInstanceOf(InvalidCatalogItemException.class);
+        }
     }
 }

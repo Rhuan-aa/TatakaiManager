@@ -40,7 +40,7 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
     if (!open) return;
     setQ(''); setArt(null); setSpec(''); setError(''); setKn(null);
     const load = area === 'ARTS' ? listArts(campaignId).then(setArts) : area === 'TRAITS' ? listTraits(campaignId).then(setTraits)
-      : area === 'SPEC' ? listSpecs().then(setSpecs) : area === 'KNOWLEDGE' ? listKnowledge().then(setKnowledge) : Promise.resolve();
+      : area === 'SPEC' ? listSpecs(campaignId).then(setSpecs) : area === 'KNOWLEDGE' ? listKnowledge().then(setKnowledge) : Promise.resolve();
     load.catch((e) => setError(parseApiError(e).message));
   }, [open, area, campaignId]);
 

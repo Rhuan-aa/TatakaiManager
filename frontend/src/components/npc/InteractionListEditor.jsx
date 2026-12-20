@@ -24,7 +24,7 @@ export default function InteractionListEditor({ items, onChange, campaignId }) {
   useEffect(() => {
     let active = true;
     listArts(campaignId).then((d) => active && setArts(d)).catch(() => {});
-    Promise.all([listTraits(campaignId), listSpecs(), listKnowledge()])
+    Promise.all([listTraits(campaignId), listSpecs(campaignId), listKnowledge()])
       .then(([traits, specs, knowledge]) => active && setRefs({ traits, specs, knowledge })).catch(() => {});
     return () => { active = false; };
   }, [campaignId]);

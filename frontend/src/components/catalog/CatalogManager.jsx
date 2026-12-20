@@ -513,7 +513,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
       )}
 
       {isProgression && <ProgressionCatalog campaignId={campaignId} kind={tab} refreshKey={artsKey} />}
-      {isRef && <SpecsKnowledgeCatalog kind={tab} />}
+      {isRef && <SpecsKnowledgeCatalog kind={tab} campaignId={campaignId} isMaster={isMaster} />}
       {isItem && <ItemsCatalog campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} />}
       {isArt && <ArtsPanel campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} refreshKey={artsKey} />}
 
