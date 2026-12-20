@@ -51,6 +51,7 @@ public final class TrainingRules {
             case ENDOMORPH -> "CON".equals(target) ? 1 : 0;
             case MESOMORPH -> "STR".equals(target) ? 1 : 0;
             case ECTOMORPH -> "DEX".equals(target) ? 1 : 0;
+            case PERFECT -> 0; // o bônus vem do traço (FisicoPerfeitoTrait)
         };
     }
 

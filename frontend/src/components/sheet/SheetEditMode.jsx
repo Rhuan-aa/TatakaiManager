@@ -5,7 +5,7 @@ import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
 import { RARITY, compareTraits } from '../ui/rarity';
 import { RarityOptions } from '../ui/GroupedOptions';
-import { BODY_TYPES } from './sheetRules';
+import { ALL_BODY_TYPES } from './sheetRules';
 
 /**
  * Não nulo quando a ficha mostra alterações: no Modo edição (jogador mexe) ou com pedido pendente
@@ -109,7 +109,7 @@ export function socialBefore(sheet, key) {
 
 /** Altura (cm) e tipo corporal (índice) como o servidor grava. */
 export function identityBefore(sheet, key) {
-  return key === 'HEIGHT' ? Math.round(sheet.heightM * 100) : BODY_TYPES.findIndex((b) => b.value === sheet.bodyType);
+  return key === 'HEIGHT' ? Math.round(sheet.heightM * 100) : ALL_BODY_TYPES.findIndex((b) => b.value === sheet.bodyType);
 }
 
 /** Altura e tipo corporal no Modo edição (ou o pedido, em leitura). */
@@ -118,6 +118,7 @@ export function IdentityEditor({ sheet, ctl }) {
   const b = identityBefore(sheet, 'BODY_TYPE');
   const body = ctl.draft.identity.BODY_TYPE ?? b;
   if (ctl.readOnly && Object.keys(ctl.draft.identity).length === 0) return null;
+  const perfect = sheet.bodyType === 'PERFECT' || sheet.traits?.some((t) => t.traitKey === 'FISICO_PERFEITO');
   return (
     <div className="mt-2 grid grid-cols-2 gap-2 text-xs uppercase">
       <div className="flex flex-col gap-0.5">
@@ -127,12 +128,12 @@ export function IdentityEditor({ sheet, ctl }) {
       </div>
       <div className={`flex flex-col gap-0.5 ${body !== b ? 'edit-changed' : ''}`}>
         <span className="font-bold">Tipo corporal</span>
-        {ctl.readOnly ? <strong>{BODY_TYPES[body]?.label}</strong> : (
+        {ctl.readOnly ? <strong>{ALL_BODY_TYPES[body]?.label}</strong> : (
           <select className="field !mt-0" aria-label="Tipo corporal" value={body} onChange={(e) => ctl.setIdentity('BODY_TYPE', Number(e.target.value))}>
-            {BODY_TYPES.map((o, i) => <option key={o.value} value={i}>{o.label}</option>)}
+            {ALL_BODY_TYPES.map((o, i) => (o.value !== 'PERFECT' || perfect) && <option key={o.value} value={i}>{o.label}</option>)}
           </select>
         )}
-        {body !== b && <span className="text-[10px] opacity-80">antes {BODY_TYPES[b]?.label}</span>}
+        {body !== b && <span className="text-[10px] opacity-80">antes {ALL_BODY_TYPES[b]?.label}</span>}
       </div>
     </div>
   );

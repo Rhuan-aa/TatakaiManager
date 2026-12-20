@@ -133,7 +133,7 @@ CREATE TABLE character_sheets (
     npc_owner_id             UUID REFERENCES users(id),
     name                     VARCHAR(100) NOT NULL,
     build_status             VARCHAR(20) NOT NULL CHECK (build_status IN ('IN_BUILD', 'DRAFT', 'PENDING_APPROVAL', 'COMPLETED')),
-    body_type                VARCHAR(20) NOT NULL CHECK (body_type IN ('ENDOMORPH', 'MESOMORPH', 'ECTOMORPH')),
+    body_type                VARCHAR(20) NOT NULL CHECK (body_type IN ('ENDOMORPH', 'MESOMORPH', 'ECTOMORPH', 'PERFECT')),
     dominance                VARCHAR(20) NOT NULL CHECK (dominance IN ('RIGHT', 'LEFT', 'AMBIDEXTROUS')),
     height_m                 DOUBLE PRECISION NOT NULL,
     weight_kg                DOUBLE PRECISION NOT NULL,

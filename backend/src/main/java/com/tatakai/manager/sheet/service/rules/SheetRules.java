@@ -96,6 +96,7 @@ public final class SheetRules {
         int base;
         int minIdx;
         int maxIdx;
+        perfect |= bt == BodyType.PERFECT;
         if (perfect) bt = null;
         switch (bt == null ? BodyType.MESOMORPH : bt) {
             case ENDOMORPH -> { base = 50; minIdx = 20; maxIdx = 40; }

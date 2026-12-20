@@ -69,7 +69,7 @@ public final class ChangeSummary {
     }
 
     private static String body(BodyType t) {
-        return t == null ? "?" : switch (t) { case ENDOMORPH -> "Endomorfo"; case MESOMORPH -> "Mesomorfo"; case ECTOMORPH -> "Ectomorfo"; };
+        return t == null ? "?" : switch (t) { case ENDOMORPH -> "Endomorfo"; case MESOMORPH -> "Mesomorfo"; case ECTOMORPH -> "Ectomorfo"; case PERFECT -> "Perfeito"; };
     }
 
     private static Integer attr(CharacterSheet s, String f) {

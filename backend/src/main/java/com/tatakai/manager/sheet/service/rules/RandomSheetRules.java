@@ -67,7 +67,7 @@ public final class RandomSheetRules {
             if (focus != null && focus.contains(a)) v += FOCUS_BONUS;
             attrs.put(a, v);
         }
-        BodyType[] bodies = BodyType.values();
+        BodyType[] bodies = {BodyType.ENDOMORPH, BodyType.MESOMORPH, BodyType.ECTOMORPH};
         int d = rnd.nextInt(100);
         Dominance dom = d < 80 ? Dominance.RIGHT : d < 95 ? Dominance.LEFT : Dominance.AMBIDEXTROUS;
         double height = Math.round((1.5 + rnd.nextDouble() * 0.5) * 100) / 100.0;

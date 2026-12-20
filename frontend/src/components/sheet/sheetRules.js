@@ -16,6 +16,8 @@ export const BODY_TYPES = [
   { value: 'MESOMORPH', label: 'Mesomorfo' },
   { value: 'ECTOMORPH', label: 'Ectomorfo' },
 ];
+/** Os da criação (BODY_TYPES) e o do Físico Perfeito, que só entra pela edição. */
+export const ALL_BODY_TYPES = [...BODY_TYPES, { value: 'PERFECT', label: 'Perfeito' }];
 export const DOMINANCES = [
   { value: 'RIGHT', label: 'Destro' },
   { value: 'LEFT', label: 'Canhoto' },

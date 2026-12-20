@@ -110,7 +110,7 @@ class CharacterSheetServiceTest {
         service = new CharacterSheetService(sheetRepository, memberRepository, visibilityRepository,
                 activityLog, events, campaignNpcRepository, npcVisibilityRepository, npcRepository, userRepository,
                 ruleService, catalogService, buildRepository, imageRepository, rollService,
-                new com.tatakai.manager.sheet.service.BombService(rollService, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()));
+                new com.tatakai.manager.sheet.service.BombService(rollService, activityLog, ruleService, com.tatakai.manager.trait.FakeTraits.registry()), new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of(new com.tatakai.manager.trait.plugins.divine.FisicoPerfeitoTrait())));
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Mesa").build();
         masterUser = user("Mestre");
         playerUser = user("Ana");
@@ -945,5 +945,21 @@ class CharacterSheetServiceTest {
             assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), bad, masterUser.getId()))
                     .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
         }
+    }
+
+    @Test
+    @DisplayName("Tipo corporal Perfeito: só com Físico Perfeito, e sai junto com o traço")
+    void gm_setPerfectBody() {
+        var perfect = gm(GmAction.SET_IDENTITY, "BODY_TYPE", 3);
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), perfect, masterUser.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
+        var trait = com.tatakai.manager.sheet.entity.CharacterTrait.builder().id(java.util.UUID.randomUUID())
+                .sheet(sheet).name("Físico Perfeito").traitKey("FISICO_PERFEITO").build();
+        sheet.getTraits().add(trait);
+        service.applyGmAdjustment(sheet.getId(), perfect, masterUser.getId());
+        assertThat(sheet.getBodyType()).isEqualTo(com.tatakai.manager.sheet.entity.BodyType.PERFECT);
+        service.applyGmAdjustment(sheet.getId(),
+                new GmAdjustmentRequest(GmAction.REMOVE_TRAIT, null, null, "motivo", null, null, trait.getId()), masterUser.getId());
+        assertThat(sheet.getBodyType()).isEqualTo(com.tatakai.manager.sheet.entity.BodyType.MESOMORPH);
     }
 }

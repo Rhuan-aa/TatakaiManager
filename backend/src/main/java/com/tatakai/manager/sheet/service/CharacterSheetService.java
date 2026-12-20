@@ -581,6 +581,7 @@ public class CharacterSheetService {
                     throw new InvalidCharacterSheetException("Ajuste de identidade inválido");
                 }
                 BodyType before = s.getBodyType();
+                requireBody(s, BodyType.values()[v]);
                 s.setBodyType(BodyType.values()[v]);
                 return new Change(gm, "bodyType", before, s.getBodyType());
             }
@@ -865,6 +866,7 @@ public class CharacterSheetService {
                         .findFirst().orElseThrow(SheetEntryNotFoundException::new);
                 s.getTraits().remove(t);
                 com.tatakai.manager.trait.service.TraitGrants.removeOrphans(s, traitRegistry); // Físico Perfeito leva os concedidos junto
+                if (s.getBodyType() == BodyType.PERFECT && !traitRegistry.mods(s).perfectBody()) s.setBodyType(BodyType.MESOMORPH);
                 return new Change(ActivityCategory.PROGRESSION, "trait:" + t.getId(), t.getName(), null);
             }
             default -> throw new InvalidCharacterSheetException("Ação inválida");
@@ -925,10 +927,17 @@ public class CharacterSheetService {
     // ---------------------------------------------------------------- construção
 
     /** Copia os dados de construção e recalcula máximos; atual = máximo (ficha em rascunho). */
+    private void requireBody(CharacterSheet s, BodyType bt) {
+        if (bt == BodyType.PERFECT && !traitRegistry.mods(s).perfectBody()) {
+            throw new InvalidCharacterSheetException("O tipo corporal Perfeito exige o traço Físico Perfeito");
+        }
+    }
+
     private void applyBuild(CharacterSheet s, String name, BodyType bodyType,
                             com.tatakai.manager.sheet.entity.Dominance dominance, Double heightM,
                             Double weightKg, AttributesPayload a) {
         s.setName(name);
+        requireBody(s, bodyType);
         s.setBodyType(bodyType);
         s.setDominance(dominance);
         s.setHeightM(heightM);

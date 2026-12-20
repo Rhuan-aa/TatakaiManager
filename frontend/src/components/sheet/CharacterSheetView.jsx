@@ -27,7 +27,7 @@ import TrainingPanel from './TrainingPanel';
 import ProgressPanel from './ProgressPanel';
 import SocialPanel from './SocialPanel';
 import NotebookPanel from './NotebookPanel';
-import { ATTRS, BODY_TYPES, DOMINANCES, BAND_LABELS, FATIGUE_LABELS, KEIKEN, KEIKEN_MIN, label } from './sheetRules';
+import { ATTRS, ALL_BODY_TYPES, DOMINANCES, BAND_LABELS, FATIGUE_LABELS, KEIKEN, KEIKEN_MIN, label } from './sheetRules';
 import { RARITY, rarityTagStyle } from '../ui/rarity';
 import RichText from '../ui/RichText';
 import InventoryGrid from './InventoryGrid';
@@ -153,7 +153,7 @@ const ICON = {
 };
 // Silhueta varia pela largura do tronco: ecto estreito, meso médio, endo largo.
 function BodyIcon({ type }) {
-  const w = { ECTOMORPH: 3, MESOMORPH: 5, ENDOMORPH: 7 }[type] ?? 5;
+  const w = { ECTOMORPH: 3, MESOMORPH: 5, ENDOMORPH: 7, PERFECT: 6 }[type] ?? 5;
   return (
     <svg {...svgProps}>
       <circle cx="12" cy="5" r="2.5" />
@@ -636,7 +636,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
         <div className="panel hero-card p-3">
           <div className="grid grid-cols-2 gap-2" aria-label="Identidade">
             <IdentityChip icon={ICON.ruler} title="Altura" value={`${sheet.heightM} m`} />
-            <IdentityChip icon={<BodyIcon type={sheet.bodyType} />} title="Tipo corporal" value={label(BODY_TYPES, sheet.bodyType)} />
+            <IdentityChip icon={<BodyIcon type={sheet.bodyType} />} title="Tipo corporal" value={label(ALL_BODY_TYPES, sheet.bodyType)} />
             <IdentityChip icon={ICON.hand} title="Dominância" value={label(DOMINANCES, sheet.dominance)} />
             <IdentityChip icon={ICON.scale} title="Peso" value={`${sheet.weightKg} kg`} corner={d?.weightMod} />
             {d && <IdentityChip icon={ICON.pack} title="Carga" value={`${kg(d.carriedKg)} / ${d.carryKg} kg`} />}

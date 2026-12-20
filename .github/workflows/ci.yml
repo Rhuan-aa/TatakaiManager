@@ -67,11 +67,3 @@ jobs:
             sleep 2
           done
           cat app.log | tail -60; exit 1
-
-  # Só em main e só se tudo acima passou: backup criptografado do banco ANTES do deploy.
-  # No Render, deixe Auto-Deploy em "After CI Checks Pass" para o deploy esperar este job.
-  backup:
-    needs: [backend, frontend, migration]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/db-backup.yml
-    secrets: inherit
