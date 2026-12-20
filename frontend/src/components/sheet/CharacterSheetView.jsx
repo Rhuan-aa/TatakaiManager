@@ -568,8 +568,8 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
   );
   // NPC separa TRAITS de CLANS; no jogador as duas vêm juntas.
   const traitsBlock = show(sheet.traits || sheet.clans) && (
-      <Block title="Traços e clãs" changed={parts.traits}>
-        {!sheet.traits && !sheet.clans ? <Hidden name="traços e clãs" /> : (
+      <Block title="Traços" changed={parts.traits}>
+        {!sheet.traits && !sheet.clans ? <Hidden name="traços" /> : (
           <div className="flex flex-col gap-3">
             {sheet.traits && (sheet.traits.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
               <ul className="sheet-traits">
