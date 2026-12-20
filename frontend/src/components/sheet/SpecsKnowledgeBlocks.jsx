@@ -36,11 +36,12 @@ export function RarityGroups({ items, render }) {
 }
 
 /** Uma Spec da ficha: nome, raridade e o efeito do catálogo (a ficha guarda só nome/descrição). */
-export function SpecItem({ t, specs, canRemove, onRemove }) {
+export function SpecItem({ t, specs, canRemove, onRemove, ed }) {
   const def = specs?.find((s) => s.name === t.name);
+  const removed = ed?.draft.remove.includes(t.id);
   return (
-    <li>
-      <details className="bubble min-w-0 p-2 text-sm">
+    <li className={`${ed ? 'flex items-start gap-2' : ''}${removed ? ' edit-changed' : ''}`}>
+      <details className={`bubble min-w-0 flex-1 p-2 text-sm${removed ? ' edit-removed' : ''}`}>
         <summary className="flex cursor-pointer flex-wrap items-center gap-2">
           <strong className="panel-title">{t.name}</strong>
           <span className="tag" style={rarityTagStyle(t.rarity)}>{RARITY[t.rarity]?.label ?? t.rarity}</span>
@@ -56,6 +57,12 @@ export function SpecItem({ t, specs, canRemove, onRemove }) {
           {canRemove && <button type="button" className="btn-ghost self-start" onClick={() => onRemove(t)}>Remover Spec</button>}
         </div>
       </details>
+      {ed && !ed.readOnly && (
+        <button type="button" className="btn-ghost shrink-0" onClick={() => ed.toggleRemove(t.id)}>
+          {removed ? 'Manter' : 'Remover'}
+        </button>
+      )}
+      {removed && ed.readOnly && <span className="tag-accent tag shrink-0 m-1">será removida</span>}
     </li>
   );
 }

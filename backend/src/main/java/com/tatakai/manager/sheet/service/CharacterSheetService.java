@@ -569,6 +569,21 @@ public class CharacterSheetService {
                 s.setPendingOvercomePoints(before + v);
                 return new Change(gm, "pendingOvercomePoints", before, before + v);
             }
+            case SET_IDENTITY -> {
+                int v = requireValue(req);
+                if ("HEIGHT".equals(req.field())) {
+                    if (v < 100 || v > 250) throw new InvalidCharacterSheetException("A altura vai de 1,00 m a 2,50 m");
+                    Double before = s.getHeightM();
+                    s.setHeightM(v / 100.0);
+                    return new Change(gm, "heightM", before, s.getHeightM());
+                }
+                if (!"BODY_TYPE".equals(req.field()) || v < 0 || v >= BodyType.values().length) {
+                    throw new InvalidCharacterSheetException("Ajuste de identidade inválido");
+                }
+                BodyType before = s.getBodyType();
+                s.setBodyType(BodyType.values()[v]);
+                return new Change(gm, "bodyType", before, s.getBodyType());
+            }
             case SET_RESOURCE -> {
                 ResourceType r = parseEnum(ResourceType.class, req.field());
                 int v = requireValue(req);

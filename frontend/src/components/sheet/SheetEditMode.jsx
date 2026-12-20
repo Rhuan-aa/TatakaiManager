@@ -4,6 +4,8 @@ import { listTraits } from '../../api/catalog';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
 import { RARITY, compareTraits } from '../ui/rarity';
+import { RarityOptions } from '../ui/GroupedOptions';
+import { BODY_TYPES } from './sheetRules';
 
 /**
  * Não nulo quando a ficha mostra alterações: no Modo edição (jogador mexe) ou com pedido pendente
@@ -11,12 +13,12 @@ import { RARITY, compareTraits } from '../ui/rarity';
  */
 export const EditCtx = createContext(null);
 
-const EMPTY = { attrs: {}, max: {}, lims: {}, social: {}, el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
+const EMPTY = { attrs: {}, max: {}, lims: {}, social: {}, identity: {}, addSpecs: [], el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
 const noop = () => {};
 
 function controls(draft, setDraft, readOnly) {
   if (readOnly) {
-    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setSocial: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
+    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setSocial: noop, setIdentity: noop, addSpec: noop, dropSpec: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
       dropAdded: noop, toggleRemove: noop, addItem: noop, dropItem: noop, toggleRemoveItem: noop, reset: noop };
   }
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -27,6 +29,9 @@ function controls(draft, setDraft, readOnly) {
     setMax: (k, v) => setDraft((d) => ({ ...d, max: { ...d.max, [k]: v } })),
     setLimiter: (k, v) => setDraft((d) => ({ ...d, lims: { ...d.lims, [k]: v } })),
     setSocial: (k, v) => setDraft((d) => ({ ...d, social: { ...d.social, [k]: v } })),
+    setIdentity: (k, v) => setDraft((d) => ({ ...d, identity: { ...d.identity, [k]: v } })),
+    addSpec: (sp) => setDraft((d) => (d.addSpecs.some((x) => x.key === sp.key) ? d : { ...d, addSpecs: [...d.addSpecs, sp] })),
+    dropSpec: (key) => setDraft((d) => ({ ...d, addSpecs: d.addSpecs.filter((x) => x.key !== key) })),
     setEl: (v) => setDraft((d) => ({ ...d, el: v })),
     setPs: (v) => setDraft((d) => ({ ...d, ps: v })),
     setMoney: (v) => setDraft((d) => ({ ...d, money: v })),
@@ -53,13 +58,15 @@ export function readOnlyCtl(sheet, changes) {
 
 /** Pedido salvo → rascunho, para desenhar as alterações no lugar de cada campo. */
 export function draftFrom(sheet, changes) {
-  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, social: {}, add: [], remove: [], addItems: [], removeItems: [] };
+  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, social: {}, identity: {}, addSpecs: [], add: [], remove: [], addItems: [], removeItems: [] };
   const p = sheet.progress ?? {};
   for (const c of changes) {
     if (c.action === 'SET_ATTRIBUTE') d.attrs[c.field] = c.value;
     else if (c.action === 'SET_MAX') d.max[c.field] = c.value;
     else if (c.action === 'ADJUST_LIMITER') d.lims[c.field] = (limiterBefore(sheet, c.field) ?? 0) + c.value;
     else if (c.action === 'SET_SOCIAL') d.social[c.field] = c.value;
+    else if (c.action === 'SET_IDENTITY') d.identity[c.field] = c.value;
+    else if (c.action === 'ADD_SPEC') d.addSpecs.push({ key: c.field, name: c.field });
     else if (c.action === 'GRANT_FIGHT_EXPERIENCE') d.el = (p.fightExperience ?? 0) + c.value;
     else if (c.action === 'ADJUST_OVERCOME_POINTS') d.ps = (p.pendingOvercomePoints ?? 0) + c.value;
     else if (c.action === 'ADJUST_MONEY') d.money = (sheet.money ?? 0) + c.value;
@@ -98,6 +105,63 @@ export function socialBefore(sheet, key) {
     UNDERWORLD_FAME: FAME_LEVELS.indexOf(s.underworldFame.level), UNDERWORLD_FAME_ADJ: s.underworldFame.adjustment,
     HEAT: s.heat, HEAT_ADJ: s.heatAdjustment,
   }[key] ?? null;
+}
+
+/** Altura (cm) e tipo corporal (índice) como o servidor grava. */
+export function identityBefore(sheet, key) {
+  return key === 'HEIGHT' ? Math.round(sheet.heightM * 100) : BODY_TYPES.findIndex((b) => b.value === sheet.bodyType);
+}
+
+/** Altura e tipo corporal no Modo edição (ou o pedido, em leitura). */
+export function IdentityEditor({ sheet, ctl }) {
+  const h = identityBefore(sheet, 'HEIGHT');
+  const b = identityBefore(sheet, 'BODY_TYPE');
+  const body = ctl.draft.identity.BODY_TYPE ?? b;
+  if (ctl.readOnly && Object.keys(ctl.draft.identity).length === 0) return null;
+  return (
+    <div className="mt-2 grid grid-cols-2 gap-2 text-xs uppercase">
+      <div className="flex flex-col gap-0.5">
+        <span className="font-bold">Altura (cm)</span>
+        <EditField label="Altura em cm" min={100} before={h} after={ctl.draft.identity.HEIGHT ?? h}
+          onChange={(n) => ctl.setIdentity('HEIGHT', n)} readOnly={ctl.readOnly} />
+      </div>
+      <div className={`flex flex-col gap-0.5 ${body !== b ? 'edit-changed' : ''}`}>
+        <span className="font-bold">Tipo corporal</span>
+        {ctl.readOnly ? <strong>{BODY_TYPES[body]?.label}</strong> : (
+          <select className="field !mt-0" aria-label="Tipo corporal" value={body} onChange={(e) => ctl.setIdentity('BODY_TYPE', Number(e.target.value))}>
+            {BODY_TYPES.map((o, i) => <option key={o.value} value={i}>{o.label}</option>)}
+          </select>
+        )}
+        {body !== b && <span className="text-[10px] opacity-80">antes {BODY_TYPES[b]?.label}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Specs pedidas (e, no Modo edição, escolha do catálogo). */
+export function SpecAdder({ ctl, specs, have }) {
+  const free = (specs ?? []).filter((s) => !have.has(s.name));
+  return (
+    <div className="flex flex-col gap-2">
+      {!ctl.readOnly && (
+        <label className="label flex flex-col gap-1">+ Adicionar Spec (pede ao Mestre)
+          <select className="field" value="" onChange={(e) => {
+            const sp = free.find((s) => s.key === e.target.value);
+            if (sp) ctl.addSpec({ key: sp.key, name: sp.name });
+          }}>
+            <option value="">Escolha…</option>
+            <RarityOptions items={free} value={(s) => s.key} />
+          </select>
+        </label>
+      )}
+      {ctl.draft.addSpecs.map((s) => (
+        <div key={s.key} className="edit-changed flex items-center justify-between gap-2 p-2 text-sm">
+          <span><strong>{(specs ?? []).find((x) => x.key === s.key)?.name ?? s.name}</strong> <span className="tag-accent tag">nova</span></span>
+          {!ctl.readOnly && <button type="button" className="btn-ghost" onClick={() => ctl.dropSpec(s.key)}>Desfazer</button>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** Campos do limitador no Modo edição; limitador anulado por traço fica travado. */
@@ -139,6 +203,10 @@ export function buildChanges(sheet, draft, reason) {
   for (const [k, v] of Object.entries(draft.social)) {
     if (v !== socialBefore(sheet, k)) push({ action: 'SET_SOCIAL', field: k, value: v });
   }
+  for (const [k, v] of Object.entries(draft.identity)) {
+    if (v !== identityBefore(sheet, k)) push({ action: 'SET_IDENTITY', field: k, value: v });
+  }
+  draft.addSpecs.forEach((s) => push({ action: 'ADD_SPEC', field: s.key }));
   const elDelta = draft.el == null ? 0 : draft.el - sheet.progress.fightExperience;
   if (elDelta > 0) push({ action: 'GRANT_FIGHT_EXPERIENCE', value: elDelta });
   const psDelta = draft.ps == null ? 0 : draft.ps - sheet.progress.pendingOvercomePoints;
@@ -164,8 +232,10 @@ export function changedParts(sheet, ctl) {
   const limiters = Object.entries(d.lims).some(([k, v]) => v !== limiterBefore(sheet, k));
   const social = Object.entries(d.social).some(([k, v]) => v !== socialBefore(sheet, k));
   const traits = d.add.length > 0 || d.remove.length > 0;
+  const identity = Object.entries(d.identity).some(([k, v]) => v !== identityBefore(sheet, k));
+  const specs = d.addSpecs.length > 0 || (sheet.traits ?? []).some((t) => t.kind === 'SPEC' && d.remove.includes(t.id));
   const inventory = d.addItems.length > 0 || d.removeItems.length > 0 || (d.money != null && d.money !== sheet.money);
-  return { attrs, resources, limiters, social, traits, inventory, overview: attrs || resources || limiters || traits };
+  return { attrs, resources, limiters, social, identity, specs, traits, inventory, overview: attrs || resources || limiters || traits || identity || specs };
 }
 
 /** Selo "alterado" para títulos de bloco. */
@@ -268,7 +338,7 @@ export function EditBar({ sheet, ctl, on, setOn, onSent }) {
   return (
     <div className="panel edit-bar flex w-full flex-wrap items-end gap-2 p-3">
       <p className="w-full text-sm">
-        <strong>Modo edição:</strong> mexa nos números, traços, itens e dinheiro direto na ficha. O que mudar fica
+        <strong>Modo edição:</strong> mexa nos números, altura, tipo corporal, traços, Specs, itens e dinheiro direto na ficha. O que mudar fica
         destacado e só vale se o Mestre aprovar — se recusar, nada é aplicado.
       </p>
       <label className="label min-w-60 flex-1">

@@ -930,4 +930,20 @@ class CharacterSheetServiceTest {
                 sheet.getBombs().getPending().get(0).getId()), masterUser.getId());
         assertThat(sheet.getBombs().getPending()).isEmpty();
     }
+
+    @Test
+    @DisplayName("Identidade por ajuste: altura em cm e biotipo pelo índice; fora da faixa é recusado")
+    void gm_setIdentity() {
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_IDENTITY, "HEIGHT", 182), masterUser.getId());
+        service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_IDENTITY, "BODY_TYPE", 2), masterUser.getId());
+        assertThat(sheet.getHeightM()).isEqualTo(1.82);
+        assertThat(sheet.getBodyType()).isEqualTo(com.tatakai.manager.sheet.entity.BodyType.ECTOMORPH);
+        assertThat(com.tatakai.manager.sheet.service.rules.ChangeSummary.describe(sheet, gm(GmAction.SET_IDENTITY, "HEIGHT", 190)))
+                .isEqualTo("Altura: 1.82 m → 1.9 m");
+        for (var bad : java.util.List.of(gm(GmAction.SET_IDENTITY, "HEIGHT", 90), gm(GmAction.SET_IDENTITY, "BODY_TYPE", 3),
+                gm(GmAction.SET_IDENTITY, "PESO", 70))) {
+            assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), bad, masterUser.getId()))
+                    .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
+        }
+    }
 }

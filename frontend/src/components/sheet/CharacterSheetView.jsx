@@ -19,7 +19,7 @@ import { useToast } from '../../contexts/ToastContext';
 import CharacterSheetForm from './CharacterSheetForm';
 import GmAdjustmentPanel from './GmAdjustmentPanel';
 import { DeleteSheetBlock, ChangeRequestsBlock } from './SheetManagePanels';
-import { ChangedTag, EditBar, EditCtx, EditField, LimiterEditor, PendingBar, TraitAdder, changedParts, readOnlyCtl, useEditDraft } from './SheetEditMode';
+import { IdentityEditor, SpecAdder, ChangedTag, EditBar, EditCtx, EditField, LimiterEditor, PendingBar, TraitAdder, changedParts, readOnlyCtl, useEditDraft } from './SheetEditMode';
 import RollsPanel from './RollsPanel';
 import ActivityLogPanel from './ActivityLogPanel';
 import MartialPanel from './MartialPanel';
@@ -599,12 +599,14 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     try { onChange?.(await gmAdjust(sheet.id, { reason: 'Ajuste do Mestre', ...body })); toast(msg, 'success'); }
     catch (err) { toast(parseApiError(err).message, 'error'); }
   }
-  const specsBlock = show(sheet.traits) && (specList.length > 0 || isMaster) && (
-    <Block title="Specs">
+  const specsBlock = show(sheet.traits) && (specList.length > 0 || isMaster || ed) && (
+    <Block title="Specs" changed={parts.specs}>
       {specList.length === 0 ? <p className="text-sm">Nenhuma Spec.</p> : (
         <RarityGroups items={specList} render={(t) => <SpecItem key={t.id} t={t} specs={ref.specs} canRemove={isMaster}
-          onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')} />} />
+          onRemove={(x) => gm({ action: 'REMOVE_TRAIT', targetId: x.id }, 'Spec removida')}
+          ed={ed} />} />
       )}
+      {ed && <SpecAdder ctl={ed} specs={ref.specs} have={new Set(specList.map((t) => t.name))} />}
     </Block>
   );
   const knowledgeBlock = show(sheet.knowledge) && (knowList.length > 0 || isMaster) && (
@@ -640,6 +642,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
             {d && <IdentityChip icon={ICON.pack} title="Carga" value={`${kg(d.carriedKg)} / ${d.carryKg} kg`} />}
             {p && <IdentityChip icon={ICON.belt} title="Keiken" value={KEIKEN[p.keiken]} color="var(--keiken)" />}
           </div>
+          {ed && <IdentityEditor sheet={sheet} ctl={ed} />}
         </div>
         {/* NPC não tem retrato aqui: os atributos sobem para baixo da identidade */}
         {isNpc && attrBlock}
