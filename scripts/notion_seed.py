@@ -820,13 +820,14 @@ def dump(path, data):
 def main():
     traits, tstats = build_traits()
     arts = [build_art(f) for f in sorted(ARTES.glob("*.md"), key=lambda p: noacc(p.name))]
-    for folder, cat, nm in (("Criadas", "CREATED", "Morte Branca"), ("Artes Perdidas", "LOST", "Arte da Espada de Lâmina Cega")):
-        f = next((ARTES.parent / folder).glob(nm + " *.md"), None)
-        if f:
+    for folder, cat in (("Criadas", "CREATED"), ("Artes Perdidas", "LOST")):
+        for f in sorted((ARTES.parent / folder).glob("*.md"), key=lambda p: noacc(p.name)):
+            nm = f.name.rsplit(" ", 1)[0]
             extra = build_art(f)
             extra["category"] = cat
             for tech in extra["techniques"]:
-                tech["weaponClass"] = ART_WEAPON[nm]
+                if nm in ART_WEAPON:  # arte desarmada (ex.: Vale-Tudo Absoluto) não tem classe de arma
+                    tech["weaponClass"] = ART_WEAPON[nm]
             arts.append(extra)
     dump(OUT / "traits.json", traits)
     structure_arts(arts)

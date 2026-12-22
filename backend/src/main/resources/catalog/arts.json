@@ -11013,6 +11013,472 @@
     "borrowed": []
   },
   {
+    "name": "Vale-Tudo Absoluto",
+    "category": "CREATED",
+    "rank": "Criada",
+    "martialType": "Geral-Desarmada (Trocação, Derrubada e Raspagem)",
+    "attackSpecializations": [
+      "Socos",
+      "Chutes",
+      "Joelhadas",
+      "Cotoveladas",
+      "Agarrões",
+      "Projeções",
+      "Arremessos",
+      "Constrições"
+    ],
+    "reactionSpecializations": [
+      "Defesa",
+      "Esquiva",
+      "Contra-Ataque"
+    ],
+    "requirement": null,
+    "description": "O Vale-Tudo Absoluto não tem dojo, linhagem nem mestre. Ele nasceu do que acontece quando um corpo sem limites passa por academias de boxe, tatames de luta olímpica e esteiras de jiu-jitsu, e percebe que nenhuma delas, sozinha, explicava como vencer as outras. O MMA real aprendeu isso em trinta anos de octógono: o lutador de trocação que nunca treinou queda termina de costas, o grappler que não sabe socar nunca chega perto o bastante para agarrar, e quem vence é quem faz o oponente defender tudo ao mesmo tempo. O jab não serve para machucar; serve para que as mãos do outro subam. Quando elas sobem, a cintura fica aberta, e a queda entra por baixo. Quando ele aprende a temer a queda, baixa o quadril, e a joelhada encontra o rosto que desceu.\nA filosofia da arte cabe em uma frase: nunca o mesmo problema duas vezes. Cada combinação é uma pergunta diferente, e o oponente que decorou a resposta da anterior já está atrasado para a próxima.\nA arte nunca ensinou a respirar. O corpo de quem a criou nunca precisou aprender: o fôlego dele não acaba, e a lacuna que seria fatal em outro lutador é, nele, apenas um capítulo que ninguém escreveu.",
+    "sections": [
+      {
+        "name": "Critério de Vitória",
+        "text": "Parada. O duelo de graduação segue as regras unificadas do octógono. Vence quem conseguir, com técnicas da arte, uma de três coisas: nocaute (o oponente perde todos os PQ), nocaute técnico (o oponente sofre três golpes seguidos, em turnos diferentes, sem conseguir reagir a nenhum deles com sucesso, e o árbitro para a luta) ou finalização (o oponente desiste dentro de uma Constrição). São proibidos a cabeçada, os dedos nos olhos, a mordida, os golpes na garganta, na virilha, na nuca e na coluna, as chaves em dedos e pequenas articulações, e as joelhadas e chutes na cabeça de um oponente Derrubado.\n\nExemplo do Grão-Mestre: \"O outro é judoca, faixa preta de verdade, e passou os dois primeiros minutos esperando uma pegada que nunca veio. Cada vez que a mão dele procura a gola, encontra um jab. Cada vez que ele sobe a guarda para o jab, o quadril do lutador desce meio metro e as mãos estão atrás dos joelhos dele. Na terceira vez, o judoca já não sabe o que defender: abaixa a cabeça para a queda que vai vir, e o que vem é o joelho. O árbitro entra antes do segundo\"."
+      }
+    ],
+    "passives": [
+      {
+        "name": "Mistura",
+        "group": "Passivas",
+        "description": "No octógono, ninguém perde para um golpe; perde para a combinação. O primeiro golpe faz o oponente escolher uma defesa, e o segundo entra pelo lugar que essa defesa deixou aberto. Um boxeador que levanta as mãos para o jab não tem o quadril baixo para segurar a queda. Um wrestler que se prepara para a queda não tem a cabeça erguida para ver o joelho. A arte inteira é a ciência de trocar de pergunta antes que o oponente termine a resposta, e por isso ela pune o próprio praticante quando ele se repete.\n\nPlanos. Todo golpe do lutador acontece em um de três planos:\n\n- Em Pé: Soco, Chute, Cotovelada, Joelhada e Cabeçada contra um alvo em pé.\n- Agarre: Agarrão, Projeção e Arremesso.\n- Solo: Constrição, Pisão e qualquer golpe contra um alvo Derrubado ou feito com o lutador no chão. Um soco por cima de quem caiu é Solo, e não Em Pé.\n\nCombinação. Uma combinação são dois ou mais golpes do lutador contra o mesmo alvo, no mesmo turno, feitos com técnicas da arte ou com Ataques Básicos, cada um de uma família diferente das já usadas na combinação, conforme as famílias do capítulo de Combate. A combinação continua enquanto cada golpe acertar ou for Defendido; um golpe Esquivado ou que erre encerra a combinação.\n\nElo. Cada golpe da combinação, a partir do segundo, forma um Elo com o golpe anterior, desde que essa transição (a família anterior seguida da nova, nessa ordem) seja inédita contra aquele alvo no combate. Um Jab seguido de uma Projeção é uma transição; uma Projeção seguida de um Jab é outra. O jogador anota as transições já usadas contra cada oponente. Uma transição repetida não forma Elo, e o golpe segue sendo um golpe comum.\nO Elo é declarado antes da reação do alvo, e o seu efeito vale contra o golpe que entra, conforme o plano de onde a combinação sai e o plano em que ela entra:\n\n| Sai de → Entra em | Elo | Efeito no golpe que entra |\n|---|---|---|\n| Em Pé → Em Pé | Troca de Arma | O alvo preparou o corpo para o impacto errado: se Defender, não recebe a Mitigação Garantida. |\n| Em Pé → Agarre | Troca de Nível | As mãos subiram para o golpe anterior e o quadril ficou para a frente: o alvo não pode reagir com Esquiva. |\n| Em Pé → Solo | Seguir a Queda | O lutador desce sobre quem caiu: antes do golpe, desloca-se até 1,5 m e se põe por cima do alvo, sem gastar PA, e o golpe soma o Modificador de Peso do lutador ao dano. |\n| Agarre → Em Pé | Golpe na Saída | O alvo não tem espaço nem tempo para responder: não pode reagir com Contra-Ataque, e o lutador pode soltar o agarre ou o Clinch sem provocar Ataque de Oportunidade. |\n| Agarre → Agarre | Cadeia de Quedas | O alvo gastou a defesa na primeira entrada, e a segunda vem de outro ângulo: não pode reagir com Defender. |\n| Agarre → Solo | Peso por Cima | Se o golpe acertar, o lutador termina por cima do alvo, e, até o fim do próximo turno do alvo, levantar-se custa a ele +2 PA. |\n| Solo → Em Pé | Levantar Batendo | O lutador se levanta como parte do golpe, sem gastar PA, e o golpe não provoca Ataque de Oportunidade. |\n| Solo → Agarre | Costas Tomadas | O lutador gira para as costas do alvo: se o golpe deixar o alvo Agarrado, ele fica Imobilizado em vez disso. |\n| Solo → Solo | Cadeia de Finalização | Cada fuga abre a próxima chave: se o golpe acertar, o alvo perde 1 PA no seu próximo turno. |\n\nPadrão Quebrado. Quando um golpe forma um Elo, a contagem de Timing de todas as técnicas e ataques do lutador contra aquele alvo volta a zero. O oponente que vinha lendo o ritmo da luta perde a partitura inteira: não há padrão para prever em quem nunca repete a frase.\n\nLuta Sem Intervalo. O octógono não tem pausa entre os turnos. O primeiro golpe do turno do lutador pode continuar a combinação do seu último golpe do turno anterior contra o mesmo alvo, formando Elo com ele, desde que o alvo tenha passado o próprio turno a até 1,5 m do lutador.\n\nAssinatura. Todo lutador de MMA tem a frase que já repetiu dez mil vezes, até ela deixar de parecer repetição: o jab, o direto e o chute baixo; a joelhada que nasce do double leg abortado. O lutador registra na ficha uma combinação de duas ou três famílias, na ordem, como a sua Assinatura, e cria para ela um Elo Assinatura, o efeito que só aquela frase produz.\n\n- Criando o Elo Assinatura. O Elo Assinatura é montado pela Criação Marcial, com até 5 de Complexidade, usando os Efeitos e os módulos de Potência e Execução de técnica, ou um efeito único precificado pelo método dos Efeitos Únicos. Módulos que só dão bônus na rolagem (Precisão, Reforço) não podem ser usados. O limite de dois Efeitos por técnica não se aplica ao golpe que recebe o Elo Assinatura, mas o Elo Assinatura tem, no máximo, dois Efeitos próprios. Criá-lo custa pontos de treino iguais à sua Complexidade, sem Esboço.\n- Executando a Assinatura. Uma vez por combate, quando o lutador faz a Assinatura completa, na ordem, contra um alvo, todas as transições dela formam Elo mesmo que já tenham sido usadas contra ele, e o último golpe aplica o Elo Assinatura além do Elo normal da sua transição. Os golpes da Assinatura não contam para o Timing.\n- Trocando. Mudar a combinação ou o Elo Assinatura exige um treino de readaptação (1 ponto de ócio) e o pagamento dos pontos de treino do novo Elo Assinatura."
+      }
+    ],
+    "bases": [
+      {
+        "name": "Guarda de Octógono",
+        "graduation": "BEGINNER",
+        "description": "A guarda do MMA não é a do boxe nem a da luta olímpica, e é exatamente por isso que funciona. As mãos ficam à altura das maçãs do rosto, mas meio abertas, prontas para socar ou para segurar um pulso; os pés se afastam mais do que um boxeador ousaria, e o quadril fica baixo o suficiente para recuar em uma queda e alto o suficiente para checar um chute. O queixo se esconde atrás do ombro da frente. Com luvas de quatro onças, a mão que defende o jab é a mesma que prende o braço que o lançou.",
+        "rules": [
+          {
+            "name": "Mão Aberta",
+            "text": "uma vez por turno, quando um Soco do lutador acerta ou é Defendido, o próximo Agarrão dele contra o mesmo alvo, no mesmo turno, é uma Ação Menor ofensiva (2 PA). O punho que tocou a guarda já está a um palmo do pulso dela."
+          }
+        ],
+        "effect": "+2 em Defender e +1 em Esquiva.",
+        "restrictions": null,
+        "function": "Postura",
+        "assembly": "Guarda +2 em Defender (2), Guarda +1 em Esquiva (1), Mão Aberta (única, 2)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": "Guarda",
+            "label": "Guarda +2 em Defender",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Guarda",
+            "label": "Guarda +1 em Esquiva",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Mão Aberta",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Corte de Grade",
+        "graduation": "BEGINNER",
+        "description": "O octógono tem oito lados e nenhum canto, e o lutador que só anda para a frente persegue o oponente em círculos até perder a luta nos pontos. Cortar a grade é andar de lado: um passo cruzado que fecha o ângulo de fuga antes que o outro chegue nele, até que as costas dele encontrem a tela. O mesmo trabalho de pés esconde a troca de nível, o passo de penetração em que o joelho de trás quase raspa o chão e o ombro entra na cintura do oponente.",
+        "rules": [
+          {
+            "name": "Cortar a Grade",
+            "text": "uma vez por rodada, quando um oponente no alcance do lutador se afasta dele, o lutador pode se deslocar até 1,5 m atrás dele, sem gastar PA e sem provocar Ataque de Oportunidade."
+          },
+          {
+            "name": "Passo de Penetração",
+            "text": "um golpe de Agarre feito depois de um golpe Em Pé que acertou ou foi Defendido, no mesmo turno e contra o mesmo alvo, inclui um deslocamento de até 1,5 m em direção a ele, sem gastar PA."
+          }
+        ],
+        "effect": "a Movimentação do lutador aumenta em 3 m.",
+        "restrictions": null,
+        "function": "Deslocamento",
+        "assembly": "Cortar a Grade (única, 2), Passo de Penetração (única, 1), Passada +3 m (2)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": null,
+            "label": "Cortar a Grade",
+            "qty": 1,
+            "cost": 2,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Passo de Penetração",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Passada",
+            "label": "Passada +3 m",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Sprawl",
+        "graduation": "BEGINNER",
+        "description": "A primeira coisa que um lutador de trocação aprende ao entrar no MMA, e a que mais o salva. Quando a queda vem, o quadril vai para trás e para baixo, as pernas se estendem para longe das mãos do oponente, e o peito cai sobre as costas dele com o peso inteiro do corpo. O wrestler que mergulhou nas pernas termina de quatro no chão, com cem quilos de cima apertando os seus ombros contra a lona. Tudo depende do tempo: o sprawl que chega um instante tarde é só um jeito de cair por cima de quem já te derrubou.",
+        "rules": [
+          {
+            "name": "Reflexo de Sprawl",
+            "text": "uma vez por rodada, depois de ver a rolagem de acerto de um golpe de Agarre contra ele, o lutador pode trocar a reação que declarou por Esquiva."
+          },
+          {
+            "name": "Peso nas Costas",
+            "text": "quando o lutador Esquiva com sucesso um golpe de Agarre, o atacante cai Derrubado, de quatro e sem dano de derrubada, com o lutador em pé por cima dele."
+          }
+        ],
+        "effect": "+2 para resistir a Empurrar, Derrubar e Quebrar Base, e +1 de dano em técnicas e ataques de Trocação: quem não é derrubado bate de cima.",
+        "restrictions": "a base só pode ser usada em pé.",
+        "function": "Transferência de Peso",
+        "assembly": "Reflexo de Sprawl (única, 3), Peso nas Costas (única, 1), Enraizado +2 (1), Força do Golpe +1 em Trocação (1), Posição: só em pé (−1)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": null,
+            "label": "Reflexo de Sprawl",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Peso nas Costas",
+            "qty": 1,
+            "cost": 1,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Enraizado",
+            "label": "Enraizado +2",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Força do Golpe",
+            "label": "Força do Golpe +1 em Trocação",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição: só em pé",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      }
+    ],
+    "techniques": [
+      {
+        "name": "Abre Guarda",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "A luta de mãos que ninguém na plateia vê. Contra um oponente de guarda fechada, o lutador não bate na guarda: desmonta-a. A mão aberta da Guarda de Octógono cai sobre o punho da frente do outro e o puxa para baixo, ou a sola do pé toca a coxa da frente e o obriga a mudar o peso, e por meio segundo o braço que protegia o queixo está no lugar errado. É um gesto do boxe de rua e do clinch de muay thai, e no MMA vira a ponte entre a mão que prende e o golpe que entra.",
+        "rules": [
+          {
+            "name": "Desmontar a Guarda",
+            "text": "só contra um oponente em uma base de Trocação. O lutador escolhe Força ou Destreza e faz uma competição desse atributo contra o mesmo atributo do alvo. Se vencer, o próximo golpe do lutador contra ele, até o fim do turno, não pode ser reagido com Defender. O alvo ainda pode Esquivar ou Contra-Atacar."
+          }
+        ],
+        "effect": "é uma Ação Menor ofensiva (2 PA). Só pode ser usada na Guarda de Octógono. Não é um golpe para a Mistura: não forma Elo nem encerra uma combinação.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Preparação, Técnica Rápida (3), Desmontar a Guarda (única, 3), Exige Base: Guarda de Octógono (−1)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "spCost": "10",
+        "spCostBase": 10,
+        "variations": [
+          {
+            "name": null,
+            "core": "PREPARATION",
+            "items": [
+              {
+                "module": "Técnica Rápida",
+                "label": "Técnica Rápida",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Desmontar a Guarda",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Base",
+                "label": "Exige Base: Guarda de Octógono",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Stomp",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O calcanhar desce sobre o peito do pé do oponente com o peso do corpo inteiro e fica lá. Não é um golpe para machucar, embora machuque: é uma âncora. Os vinte e seis ossos do pé ficam presos contra o chão, e o lutador mais rápido da luta descobre que não consegue recuar, girar nem levantar a perna para chutar. Funciona porque é sujo e porque é simples: ninguém treina defesa para o próprio pé. O preço é que a âncora prende os dois. Enquanto pisa, o lutador também não sai do lugar.",
+        "rules": [
+          {
+            "name": "Pé Cravado",
+            "text": "se o alvo falhar em resistir (Força contra o resultado do acerto), o pé dele fica cravado no chão. Enquanto estiver cravado, ele não pode se deslocar nem Esquivar, e não chuta com aquela perna; Defender e Contra-Atacar continuam possíveis, desde que não usem a perna presa. O lutador também não se desloca nem chuta com a perna que pisa, e pode soltar o pé como Ação Livre. No próprio turno, o alvo pode tentar se soltar como Ação Menor, com uma competição de Força contra o lutador. O pé se solta também se um dos dois cair Derrubado ou for Empurrado."
+          }
+        ],
+        "effect": "é uma Ação Menor ofensiva (2 PA) e causa 1d4 + mod. de Força de dano.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Golpe, Técnica Rápida (3), Pé Cravado (única, 5)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "12",
+        "spCostBase": 12,
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Técnica Rápida",
+                "label": "Técnica Rápida",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Pé Cravado",
+                "qty": 1,
+                "cost": 5,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Chute Oblíquo",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O chute mais odiado do MMA moderno. A perna da frente sobe pouco, o pé vira de lado e desce de cima para baixo sobre o joelho do oponente, como quem chuta uma porta emperrada. O joelho foi feito para dobrar para trás, não para receber peso pela frente, e cada oblíquo empurra a articulação para além da extensão. Ninguém cai no primeiro. Mas quem luta andando para a frente coloca o peso exatamente na perna que o chute procura, e no terceiro já não consegue apoiar o corpo nela sem que o joelho avise.",
+        "rules": [],
+        "effect": "é uma Ação Menor ofensiva (2 PA) e causa 1d8 + mod. de Força de dano. Cada acerto que cause dano deixa 1 Contusão na perna do alvo. O alvo faz um teste de Constituição contra o acerto: na falha, não chuta com aquela perna e tem −2 em Esquiva até o fim do seu próximo turno. E faz um teste de Destreza contra o acerto: na falha, perde a base em que está.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Golpe, Dado Maior ×2 (2), Técnica Rápida (3), Contusão: perna (2), Adormecer: perna (2), Quebrar Base (2)",
+        "complexity": 11,
+        "trainingPoints": 11,
+        "spCost": "15",
+        "spCostBase": 15,
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Técnica Rápida",
+                "label": "Técnica Rápida",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Contusão",
+                "label": "Contusão: perna",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Adormecer",
+                "label": "Adormecer: perna",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Quebrar Base",
+                "label": "Quebrar Base",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Apagão",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "Um gancho curto, a mão fechada meio de lado, que não procura o queixo: procura a têmpora, onde o crânio é mais fino e onde a cabeça, atingida de lado, gira sobre o pescoço. O golpe não precisa de distância nem de preparação. Sai de perto, quase sem o ombro, no instante em que o oponente avança, e o cérebro, que continua indo para a frente dentro de uma cabeça que já virou, bate contra a parede do próprio crânio. Quem leva não cai pelo dano: cai porque, por um instante, as pernas deixaram de receber ordens.",
+        "rules": [],
+        "effect": "causa 1d10 + mod. de Força de dano e ignora a penalidade de Ataque Localizado na têmpora (Ponto de Nocaute). Sempre que o golpe já causaria perda de PQ, causa +1 PQ. O alvo faz um teste de Constituição contra o acerto: na falha, fica Desorientado até o fim do seu próximo turno.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Golpe, Dado Maior ×3 (3), Ponto Vital: têmpora (2), Impacto na Cabeça (2), Desorientar (2)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "spCost": "13",
+        "spCostBase": 13,
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×3",
+                "qty": 3,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Ponto Vital",
+                "label": "Ponto Vital: têmpora",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Impacto na Cabeça",
+                "label": "Impacto na Cabeça",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Desorientar",
+                "label": "Desorientar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      }
+    ],
+    "borrowed": []
+  },
+  {
     "name": "Arte da Espada de Lâmina Cega",
     "category": "LOST",
     "rank": "Perdida",

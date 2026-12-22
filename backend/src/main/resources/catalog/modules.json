@@ -1140,5 +1140,25 @@
     "maxQty": null,
     "appliesTo": "BASE",
     "note": "a penalidade de Ataque Localizado contra a parte indicada cai pela metade"
+  },
+  {
+    "name": "Contusão",
+    "group": "Potência",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE",
+    "note": "cada acerto que cause dano deixa 1 Contusão na parte indicada (rótulo)"
+  },
+  {
+    "name": "Adormecer",
+    "group": "Efeito",
+    "kind": "EFFECT",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE",
+    "note": "teste de Constituição do alvo: na falha, a parte indicada (rótulo) fica adormecida"
   }
 ]
