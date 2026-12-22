@@ -599,7 +599,8 @@ def parse_item(tok, applies, where):
             "kind": "LIMITATION" if cost < 0 else "UNIQUE" if unique else "MODULE",
             "nonAffine": non_affine, "onDie": on_die, "note": None}
     if not unique:
-        cands = [mo for mo in MODULES if mo["appliesTo"] == applies and noacc(label).startswith(noacc(mo["name"]))]
+        key = "folego" if noacc(label).startswith("golpe no folego") else noacc(label)  # Golpe no Fôlego = módulo Fôlego
+        cands = [mo for mo in MODULES if mo["appliesTo"] == applies and key.startswith(noacc(mo["name"]))]
         if cands:
             mo = max(cands, key=lambda x: len(x["name"]))
             item["module"] = mo["name"]

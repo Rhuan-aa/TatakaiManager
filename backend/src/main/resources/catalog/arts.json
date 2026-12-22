@@ -11226,6 +11226,126 @@
     ],
     "techniques": [
       {
+        "name": "Rompe Tormentas",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "Uma cotovelada que não deveria funcionar e funciona. O braço que golpeia dobra até o punho encostar no peito, e a mão livre crava a palma no punho dele e empurra. O cotovelo deixa de ser levado só pelo giro do quadril e do ombro: atrás dele vem também o outro braço inteiro, como um pistão empurrando outro pistão. O arco é curto e feio, sem a elegância de um cotovelo de muay thai, mas a ponta do olécrano chega com a força de dois braços concentrada em três centímetros de osso. Ela não escorrega na pele nem para na musculatura: atravessa, e o ar que estava no peito de quem recebe sai junto.",
+        "rules": [],
+        "effect": "causa 1d12 + mod. de Força de dano, e o dado de dano também é causado no SP do alvo. O golpe ignora a Redução de Dano do alvo.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Golpe, Golpe no Fôlego (2), Dado Maior ×4 (4), Atravessar (2)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "12",
+        "spCostBase": 12,
+        "variations": [
+          {
+            "name": null,
+            "core": "STRIKE",
+            "items": [
+              {
+                "module": "Fôlego",
+                "label": "Golpe no Fôlego",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×4",
+                "qty": 4,
+                "cost": 4,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Ruptura",
+        "graduation": "BEGINNER",
+        "group": "Padrão",
+        "description": "Um lobo não se defende com as patas: defende-se com os dentes. O lutador não bloqueia o golpe com a palma nem com o antebraço; ele fecha os braços e oferece as pontas dos cotovelos ao que vem, um ou os dois, conforme o golpe. O punho que esperava um rosto encontra o olécrano e quebra o quinto metacarpo; a canela que procurava as costelas bate na ponta de um osso e volta tremendo. Quem defende assim não gasta fôlego para absorver o impacto: deixa o impacto quebrar contra o osso, e respira enquanto o outro olha para a própria mão.",
+        "rules": [],
+        "effect": "usada ao Defender: a redução de dano sobe um grau na escala. Se a Defesa tiver sucesso, o atacante sofre 1d8 + mod. de Força de dano no membro que atacou. Ao usar a técnica, o lutador recupera SP igual ao seu mod. de Constituição.",
+        "restrictions": null,
+        "range": null,
+        "side": null,
+        "assembly": "Reação, Redução Escalonada (2), Bloqueio Punitivo (2), Dado Maior ×2 no Bloqueio Punitivo (2), Fôlego Tático (2)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "12",
+        "spCostBase": 12,
+        "variations": [
+          {
+            "name": null,
+            "core": "REACTION",
+            "items": [
+              {
+                "module": "Redução Escalonada",
+                "label": "Redução Escalonada",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Bloqueio Punitivo",
+                "label": "Bloqueio Punitivo",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2 no Bloqueio Punitivo",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Fôlego Tático",
+                "label": "Fôlego Tático",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
         "name": "Abre Guarda",
         "graduation": "BEGINNER",
         "group": "Padrão",
