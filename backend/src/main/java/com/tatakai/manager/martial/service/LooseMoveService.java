@@ -46,7 +46,9 @@ public class LooseMoveService {
         }
         ArtCategory cat = req.category() == ArtCategory.CLAN || req.category() == ArtCategory.LOST ? req.category() : ArtCategory.CREATED;
         var check = base ? AssemblyRules.checkBase(cat, req.base()) : AssemblyRules.checkTechnique(cat, req.technique());
-        if (!check.issues().isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", check.issues()));
+        // O Mestre decide o poder do catálogo: o teto de Complexidade da graduação não vale aqui.
+        var issues = check.issues().stream().filter(i -> !i.contains("acima do teto")).toList();
+        if (!issues.isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", issues));
         Graduation g = base ? req.base().getGraduation() : req.technique().getGraduation();
         String name = req.name().trim();
         if (base) req.base().setName(name); else req.technique().setName(name);
