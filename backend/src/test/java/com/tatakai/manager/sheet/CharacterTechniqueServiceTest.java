@@ -319,6 +319,16 @@ class CharacterTechniqueServiceTest {
     }
 
     @Test
+    @DisplayName("treino com a maestria cheia não rende (null)")
+    void applyTraining_masteryFull_returnsNull() {
+        CharacterTechnique t = CharacterTechnique.builder().sheet(sheet).state(TechniqueState.ACTIVE)
+                .mastery(Mastery.STANDARD).trainingPoints(7).build();
+        t.setMasteryPoints(com.tatakai.manager.martial.service.rules.MasteryRules.nextLevelCost(7, Mastery.STANDARD));
+
+        assertThat(service.applyTraining(t, 1)).isNull();
+    }
+
+    @Test
     @DisplayName("pontos de maestria: só positivos e limitados ao custo do próximo nível")
     void masteryPointsBounds() {
         UUID caId = activeArt();

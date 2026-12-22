@@ -11,6 +11,7 @@ import ProgressionCatalog from './ProgressionCatalog';
 import ArtsPanel from './ArtsPanel';
 import ItemsCatalog from './ItemsCatalog';
 import SpecsKnowledgeCatalog from './SpecsKnowledgeCatalog';
+import { LooseCatalog } from '../sheet/LooseMoves';
 import RichText from '../ui/RichText';
 import { rarityTagStyle, compareTraits, TRAIT_CATEGORIES } from '../ui/rarity';
 
@@ -455,7 +456,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
   const isArt = tab === 'art';
   const isProgression = tab === 'instinct' || tab === 'milestone';
   const isItem = tab === 'item';
-  const isRef = tab === 'spec' || tab === 'knowledge'; // catálogos de leitura (Specs e Conhecimentos)
+  const isRef = tab === 'spec' || tab === 'knowledge' || tab === 'loose'; // catálogos de leitura (Specs, Conhecimentos, Avulsas)
   const isOwnList = tab === 'trait' || tab === 'clan'; // listas editáveis deste componente
 
   const items = useMemo(() => {
@@ -483,7 +484,7 @@ export default function CatalogManager({ campaignId, isMaster }) {
   return (
     <div className="flex flex-col gap-4">
       <div role="tablist" aria-label="Catálogo" className="flex gap-2">
-        {[['trait', 'Traços'], ['clan', 'Clãs'], ['art', 'Artes'], ['instinct', 'Instintos'], ['milestone', 'Marcos'], ['item', 'Itens'], ['spec', 'Specs'], ['knowledge', 'Conhecimentos']].map(([k, l]) => (
+        {[['trait', 'Traços'], ['clan', 'Clãs'], ['art', 'Artes'], ['instinct', 'Instintos'], ['milestone', 'Marcos'], ['item', 'Itens'], ['spec', 'Specs'], ['knowledge', 'Conhecimentos'], ['loose', 'Avulsas']].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn-primary' : 'btn-secondary'}
             onClick={() => { setTab(k); setForm(null); }}>{l}</button>
         ))}
@@ -513,7 +514,9 @@ export default function CatalogManager({ campaignId, isMaster }) {
       )}
 
       {isProgression && <ProgressionCatalog campaignId={campaignId} kind={tab} refreshKey={artsKey} />}
-      {isRef && <SpecsKnowledgeCatalog kind={tab} campaignId={campaignId} isMaster={isMaster} />}
+      {(tab === 'spec' || tab === 'knowledge') && <SpecsKnowledgeCatalog kind={tab} campaignId={campaignId} isMaster={isMaster} />}
+      {tab === 'loose' && (campaignId ? <LooseCatalog campaignId={campaignId} isMaster={isMaster} canPick={false} />
+        : <p className="caption">As avulsas pertencem a uma campanha: abra o catálogo dentro dela.</p>)}
       {isItem && <ItemsCatalog campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} />}
       {isArt && <ArtsPanel campaignId={campaignId} isMaster={isMaster} globalEditor={globalEditor} refreshKey={artsKey} />}
 

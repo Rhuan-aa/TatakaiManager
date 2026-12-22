@@ -242,6 +242,98 @@ class TrainingServiceTest {
     }
 
     @Test
+    @DisplayName("Aula em técnica ainda REQUESTED: o bônus de didática entra no ganho que fica AGUARDANDO")
+    void lesson_requested_addsDidactics() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.REQUESTED);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, t);
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).singleElement().satisfies(e -> {
+            assertThat(e.getStatus()).isEqualTo(TrainingEntryStatus.AWAITING);
+            assertThat(e.getGain()).isEqualTo(com.tatakai.manager.martial.service.rules.MasteryRules.trainingGain(sheet.getTal()) + 2);
+        });
+    }
+
+    @Test
+    @DisplayName("Maestria cheia: o treino é PERDIDO e a nota manda subir o nível")
+    void technique_masteryFull_lost() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE);
+        t.setMastery(com.tatakai.manager.martial.entity.Mastery.STANDARD);
+        t.setMasteryPoints(com.tatakai.manager.martial.service.rules.MasteryRules
+                .nextLevelCost(t.getTrainingPoints(), t.getMastery()));
+        when(techniqueService.applyTraining(eq(t), org.mockito.ArgumentMatchers.anyInt())).thenReturn(null);
+        lessonWith(com.tatakai.manager.npc.entity.Didactics.SAGE, t);
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).singleElement().satisfies(e -> {
+            assertThat(e.getStatus()).isEqualTo(TrainingEntryStatus.LOST);
+            assertThat(e.getGain()).isZero();
+            assertThat(e.getNote()).isEqualTo("Soco Reto: maestria cheia; suba o nível de maestria para voltar a acumular");
+        });
+    }
+
+    private void soloTechnique(com.tatakai.manager.martial.entity.CharacterTechnique t, short day, short slot) {
+        book(day, slot, SoloActivityType.TREINO, "TECHNIQUE", null);
+        bookings.get(bookings.size() - 1).setTechniqueId(t.getId());
+    }
+
+    @Test
+    @DisplayName("Sobrecarga (ócio): 2º treino da técnica no dia dá +2 Desgaste, o 3º não rende")
+    void technique_dailyOverload() {
+        ts.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE);
+        soloTechnique(t, (short) 1, (short) 1);
+        soloTechnique(t, (short) 1, (short) 2);
+        soloTechnique(t, (short) 1, (short) 3);
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).extracting(TrainingEntry::getStatus)
+                .containsExactly(TrainingEntryStatus.APPLIED, TrainingEntryStatus.APPLIED, TrainingEntryStatus.LOST);
+        assertThat(entries.get(2).getGain()).isZero();
+        assertThat(entries.get(2).getNote()).isEqualTo("Sobrecarga: 3º treino do dia no alvo");
+        assertThat(sheet.getPhysicalFatigue()).isEqualTo(5); // 1 + 2 + 1, +1 do dia sem Repouso
+    }
+
+    @Test
+    @DisplayName("Sobrecarga (ócio): 3º treino de graduação do dia não rende")
+    void graduation_dailyOverload() {
+        ts.setMode(com.tatakai.manager.timeskip.entity.TimeSkipMode.IDLE_PERIOD);
+        UUID[] npc = new UUID[1];
+        var ca = senseiSetup(com.tatakai.manager.npc.entity.Didactics.SAGE,
+                com.tatakai.manager.catalog.entity.Graduation.MASTER, npc);
+        when(techniqueService.applyGraduationTraining(ca)).thenReturn("ok");
+        for (short slot = 1; slot <= 2; slot++) {
+            book((short) 1, slot, SoloActivityType.TREINO, "GRADUATION", null);
+            bookings.get(bookings.size() - 1).setCharacterArtId(ca.getId());
+        }
+        senseiBooking(ca, npc[0], (short) 1);
+        bookings.get(2).setSlotNumber((short) 3);
+
+        service.processUpTo(ts, (short) 2);
+
+        assertThat(entries).extracting(TrainingEntry::getStatus)
+                .containsExactly(TrainingEntryStatus.APPLIED, TrainingEntryStatus.APPLIED, TrainingEntryStatus.LOST);
+        assertThat(ca.getSenseiNpcIds()).isEmpty(); // Sensei perdido não é gasto
+    }
+
+    @Test
+    @DisplayName("Teto Semanal (TimeSkip): 5º treino da técnica na semana não rende; a semana seguinte zera")
+    void technique_weeklyCap() {
+        var t = lessonTechnique(com.tatakai.manager.martial.entity.TechniqueState.ACTIVE);
+        for (short day : new short[]{1, 2, 3, 4, 5, 8}) soloTechnique(t, day, (short) 1);
+
+        service.processUpTo(ts, (short) 9);
+
+        assertThat(entries).extracting(TrainingEntry::getStatus).containsExactly(
+                TrainingEntryStatus.APPLIED, TrainingEntryStatus.APPLIED, TrainingEntryStatus.APPLIED,
+                TrainingEntryStatus.APPLIED, TrainingEntryStatus.LOST, TrainingEntryStatus.APPLIED);
+        assertThat(entries.get(4).getNote()).isEqualTo("Teto Semanal: 4 treinos por semana na técnica");
+    }
+
+    @Test
     @DisplayName("Aprendizagem: arte pedida fica AGUARDANDO; arte aprendendo soma 1 ponto de aprendizagem")
     void artLearning_awaitingAndLearning() {
         UUID artId = UUID.randomUUID();

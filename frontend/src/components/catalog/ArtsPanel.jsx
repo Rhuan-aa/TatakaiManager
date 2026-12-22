@@ -62,7 +62,7 @@ function CheckLine({ check, m, technique }) {
   );
 }
 
-function MoveCard({ m, technique }) {
+export function MoveCard({ m, technique }) {
   const sp = m.spCost || m.spCostBase;
   return (
     <li className="panel p-3 flex flex-col gap-2">

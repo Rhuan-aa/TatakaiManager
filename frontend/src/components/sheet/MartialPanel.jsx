@@ -7,6 +7,7 @@ import { ART_CATEGORIES, GRADS, lab } from '../catalog/artLabels';
 import { KEIKEN } from './sheetRules';
 import RichText from '../ui/RichText';
 import Icon from '../ui/Icon';
+import { MoveCard } from '../catalog/ArtsPanel';
 import { LooseCatalog, MoveBuilder, TeachPicker } from './LooseMoves';
 import ArtEditor from '../catalog/ArtEditor';
 
@@ -90,6 +91,7 @@ function MoveRow({ t, isMaster, canAct, run, teach }) {
       </button>
       {open && (
         <>
+          {t.detail && <ul><MoveCard m={t.detail} technique={t.kind !== 'BASE'} /></ul>}
           {(t.state === 'IN_TRAINING' || (learned && !isMaster && t.nextLevelCost != null)) && (
             <div className="flex flex-wrap items-baseline gap-4">
               {t.state === 'IN_TRAINING' && (

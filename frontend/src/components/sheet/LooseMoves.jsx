@@ -5,6 +5,7 @@ import { listSheets } from '../../api/characterSheets';
 import { parseApiError } from '../../api/parseApiError';
 import { useToast } from '../../contexts/ToastContext';
 import { BaseEditor, TechniqueEditor } from '../catalog/ArtEditor';
+import { MoveCard } from '../catalog/ArtsPanel';
 import { GRADS, emptyBase, emptyTechnique, lab } from '../catalog/artLabels';
 
 /** Montagem na hora (Criação Marcial, categoria Criada): devolve { kind, name, technique|base } em onSave. */
@@ -86,6 +87,12 @@ export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
             )}
             {canPick && <button type="button" className="btn-secondary px-2 text-xs" onClick={() => onPick(m)}>{isMaster ? 'Adicionar' : 'Pedir'}</button>}
             {isMaster && <button type="button" className="btn-ghost px-2 text-xs" onClick={() => deleteLooseMove(campaignId, m.id).then(load).catch(fail)}>Apagar</button>}
+            {(m.technique || m.base) && (
+              <details className="w-full">
+                <summary className="cursor-pointer text-xs font-bold uppercase">Detalhes</summary>
+                <ul className="mt-2"><MoveCard m={m.technique ?? m.base} technique={m.kind !== 'BASE'} /></ul>
+              </details>
+            )}
           </li>
         ))}
       </ul>

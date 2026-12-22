@@ -14,4 +14,6 @@ public record CharacterTechniqueResponse(UUID id, UUID characterArtId, MoveKind 
                                          int complexity, int trainingPoints, int trainingProgress, TechniqueState state,
                                          Mastery mastery, int masteryPoints, Integer nextLevelCost,
                                          List<MasteryBonus> bonuses, String borrowedFrom, boolean assembled,
-                                         String taughtBy) {}
+                                         String taughtBy,
+                                         /** Montagem completa (ArtTechnique ou ArtBase) quando a avulsa foi montada/importada; senão null. */
+                                         Object detail) {}

@@ -6,6 +6,7 @@ import { useToast } from '../../contexts/ToastContext';
 
 const GRAD_ORDER = { BEGINNER: 0, INTERMEDIATE: 1, MASTER: 2 };
 const GRAD_LABEL = { BEGINNER: 'Iniciante', INTERMEDIATE: 'Intermediário', MASTER: 'Mestre' };
+const MASTERY_LABEL = { SKETCH: 'Esboço', UNCORRECTED: 'Não Corrigida', STANDARD: 'Padrão', IMPROVED: 'Melhorada', SPECIALIZED: 'Especializada', MASTERED: 'Masterizada' };
 const norm = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /**
@@ -127,7 +128,7 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
                 <li key={a.id}>
                   <button type="button" style={{ '--i': i }} className="pick-item" onClick={() => openArt(a)}>
                     <span>{a.name}</span>
-                    <span className="pick-tag">{m ? (m.status === 'ACTIVE' ? `na ficha · ${GRAD_LABEL[m.graduation] ?? ''}` : 'pedida') : 'não adquirida'}</span>
+                    <span className="pick-tag">{m ? (m.status === 'ACTIVE' ? `na ficha · ${GRAD_LABEL[m.graduation] ?? ''}` : m.status === 'LEARNING' ? 'aprendendo' : 'pedida') : 'não adquirida'}</span>
                   </button>
                 </li>
               );
@@ -161,7 +162,7 @@ export default function TrainingTargetPicker({ area, open, onClose, onPick, camp
                       onClick={() => pickMove(m.kind, m)}>
                       <span>{m.kind === 'BASE' ? 'Base' : 'Técnica'} · {m.name}{m.borrowedFrom ? ` (de ${m.borrowedFrom})` : ''}</span>
                       <span className="pick-tag">
-                        {GRAD_LABEL[m.graduation] ?? ''} · {have ? (have.state === 'REQUESTED' ? 'pedida' : have.state === 'IN_TRAINING' ? `aprendendo ${have.trainingProgress}/${have.trainingPoints}` : `maestria ${have.mastery}`) : 'pedir aprendizado'}
+                        {GRAD_LABEL[m.graduation] ?? ''} · {have ? (have.state === 'REQUESTED' ? 'pedida' : have.state === 'IN_TRAINING' ? `aprendendo ${have.trainingProgress}/${have.trainingPoints}` : `maestria ${MASTERY_LABEL[have.mastery] ?? have.mastery}`) : 'pedir aprendizado'}
                       </span>
                     </button>
                   </li>

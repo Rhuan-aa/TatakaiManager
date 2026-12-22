@@ -72,6 +72,7 @@ class ProgressionServiceTest {
     @Mock private com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository;
     @Mock private com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository;
     @Mock private CatalogService catalogService;
+    @Mock private com.tatakai.manager.catalog.repository.MartialArtRepository martialArtRepository;
     @Mock private SheetActivityLogService activityLog;
     @Mock private ApplicationEventPublisher events;
 
@@ -87,7 +88,7 @@ class ProgressionServiceTest {
     void setUp() {
         service = new ProgressionService(sheetRepository, memberRepository, characterArtRepository, fightRepository,
                 overcomeRepository, instinctRepository, timeSkipRepository, rivalRepository, catalogService, activityLog, events, new com.tatakai.manager.trait.service.TraitRegistry(java.util.List.of()),
-                knownNpcRepository, campaignNpcRepository);
+                knownNpcRepository, campaignNpcRepository, martialArtRepository);
         campaign = Campaign.builder().id(UUID.randomUUID()).build();
         master = user("Mestre", Role.MASTER);
         player = user("Ana", Role.PLAYER);
@@ -197,6 +198,23 @@ class ProgressionServiceTest {
         assertThat(ca.getGraduationPoints()).isEqualTo(3);
         fight(FightClassification.REAL, null, Map.of(ca.getId(), 5));
         assertThat(ca.getGraduationPoints()).isEqualTo(5); // cortado no EL da luta (2)
+        fight(FightClassification.LETHAL, null, Map.of(ca.getId(), 3));
+        fight(FightClassification.LETHAL, null, Map.of(ca.getId(), 3));
+        assertThat(ca.getGraduationPoints()).isEqualTo(8); // o excedente do custo não é guardado
+    }
+
+    @Test
+    @DisplayName("Assinatura não passa do custo e arte Mestre não acumula pontos de graduação")
+    void graduationPointsCapped() {
+        CharacterArt ca = CharacterArt.builder().id(UUID.randomUUID()).sheet(sheet).status(CharacterArtStatus.ACTIVE)
+                .graduation(Graduation.MASTER).build();
+        when(characterArtRepository.findById(ca.getId())).thenReturn(Optional.of(ca));
+        when(catalogService.milestonesFor(campaign.getId())).thenReturn(List.of(
+                FightMilestone.builder().name("Assinatura").grantsArtPoint(true).build()));
+
+        fight(FightClassification.LETHAL, List.of("Assinatura"), Map.of(ca.getId(), 3));
+
+        assertThat(ca.getGraduationPoints()).isZero();
     }
 
     @Test

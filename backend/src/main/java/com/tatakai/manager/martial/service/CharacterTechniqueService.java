@@ -135,7 +135,7 @@ public class CharacterTechniqueService {
                 .filter(t -> t.kind() == MoveKind.BASE ? bases : techs)
                 .map(t -> arts ? t : new CharacterTechniqueResponse(t.id(), null, t.kind(), t.name(), t.graduation(),
                         t.complexity(), t.trainingPoints(), t.trainingProgress(), t.state(), t.mastery(),
-                        t.masteryPoints(), t.nextLevelCost(), t.bonuses(), null, t.assembled(), t.taughtBy()))
+                        t.masteryPoints(), t.nextLevelCost(), t.bonuses(), null, t.assembled(), t.taughtBy(), t.detail()))
                 .toList();
         return new SheetMartialResponse(arts ? full.arts() : List.of(), moves);
     }
@@ -451,7 +451,8 @@ public class CharacterTechniqueService {
             return "treino " + t.getTrainingProgress() + "/" + t.getTrainingPoints();
         }
         Integer cap = MasteryRules.nextLevelCost(t.getTrainingPoints(), t.getMastery());
-        if ((t.getState() == TechniqueState.ACTIVE || t.getState() == TechniqueState.STORED) && cap != null) {
+        if ((t.getState() == TechniqueState.ACTIVE || t.getState() == TechniqueState.STORED) && cap != null
+                && t.getMasteryPoints() < cap) {
             t.setMasteryPoints(Math.min(cap, t.getMasteryPoints() + points));
             return "maestria " + t.getMasteryPoints() + "/" + cap;
         }
@@ -573,7 +574,7 @@ public class CharacterTechniqueService {
     }
 
     /** Arte "Geral" (ex.: Combate Desarmado - Geral) tem custo de graduação maior. */
-    private static boolean general(MartialArt art) {
+    public static boolean general(MartialArt art) {
         return art != null && art.getMartialType() != null && art.getMartialType().contains("Geral");
     }
 
@@ -706,7 +707,8 @@ public class CharacterTechniqueService {
                         t.getName(), t.getGraduation(), t.getComplexity(), t.getTrainingPoints(),
                         t.getTrainingProgress(), t.getState(), t.getMastery(), t.getMasteryPoints(),
                         MasteryRules.nextLevelCost(t.getTrainingPoints(), t.getMastery()), t.getBonuses(), t.getBorrowedFrom(),
-                        t.getTechniqueAssembly() != null || t.getBaseAssembly() != null, t.getTaughtBy())).toList();
+                        t.getTechniqueAssembly() != null || t.getBaseAssembly() != null, t.getTaughtBy(),
+                        t.getKind() == MoveKind.BASE ? t.getBaseAssembly() : t.getTechniqueAssembly())).toList();
         return new SheetMartialResponse(arts, techniques);
     }
 }

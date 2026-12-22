@@ -54,7 +54,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 
 /** Treino e Repouso do TimeSkip (F4a, PLANO §17): processa os dias que passaram quando o Mestre avança o dia. */
@@ -296,7 +298,18 @@ public class TrainingService {
             int gain = traits.sheetEvent(TraitEvent.TRAINING_GAIN, sheet, day, "TECHNIQUE:" + b.getTechniqueId(),
                     MasteryRules.trainingGain(sheet.getTal()));
             String lessonNote = null;
-            boolean learning = t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING;
+            boolean idle = ts.getMode() == TimeSkipMode.IDLE_PERIOD;
+            long previous = previousOnTarget(sheet, ts, day, e -> TrainingRules.TECHNIQUE.equals(e.getTarget())
+                    && Objects.equals(e.getTechniqueId(), b.getTechniqueId()));
+            if (previous >= (idle ? 2 : 4)) { // Sobrecarga no ócio; no TimeSkip o Teto Semanal a substitui
+                addFatigue(sheet, false, 1);
+                entryRepository.save(entry.gain(0).full(false).status(TrainingEntryStatus.LOST)
+                        .note(idle ? OVERLOAD_NOTE : "Teto Semanal: 4 treinos por semana na técnica").build());
+                return;
+            }
+            int fatigue = idle ? overloadFatigue(sheet, previous) : 1;
+            boolean learning = t != null && (t.getState() == com.tatakai.manager.martial.entity.TechniqueState.IN_TRAINING
+                    || t.getState() == com.tatakai.manager.martial.entity.TechniqueState.REQUESTED);
             // Didática do instrutor vale ao aprender (livro); interação de uma arte vale também na maestria
             boolean artLesson = t != null && t.getState() != com.tatakai.manager.martial.entity.TechniqueState.REQUESTED && isArtLesson(b);
             if (isLesson(b) && (learning || artLesson)) {
@@ -306,19 +319,20 @@ public class TrainingService {
             }
             if (t != null && t.getState() == com.tatakai.manager.martial.entity.TechniqueState.REQUESTED) {
                 // Pedido de aprendizado ainda não liberado: o esforço (Desgaste) acontece, o ganho espera o Mestre
-                addFatigue(sheet, false, 1);
+                addFatigue(sheet, false, fatigue);
                 entryRepository.save(entry.gain(gain).full(true).status(TrainingEntryStatus.AWAITING)
                         .note(t.getName() + ": aguardando o Mestre liberar o aprendizado").build());
                 log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "technique", null, gain, t.getName());
                 return;
             }
             String result = t == null ? null : techniqueService.applyTraining(t, gain);
-            addFatigue(sheet, false, 1);
+            addFatigue(sheet, false, fatigue);
             entryRepository.save(entry.gain(result == null ? 0 : gain).full(true)
                     .status(result == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
-                    .note(result == null ? "Técnica indisponível para treino"
+                    .note(result == null ? (masteryFull(t) ? t.getName() + ": maestria cheia; suba o nível de maestria para voltar a acumular"
+                            : "Técnica indisponível para treino")
                             : (t.getName() + ": " + result + (lessonNote == null ? "" : lessonNote))).build());
-            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "technique", null, gain,
+            log(sheet, ActivityCategory.PROGRESSION, "TRAINING", "technique", null, result == null ? 0 : gain,
                     t == null ? null : t.getName());
             return;
         }
@@ -383,6 +397,18 @@ public class TrainingService {
             CharacterArt ca = b.getCharacterArtId() == null ? null
                     : characterArtRepository.findById(b.getCharacterArtId())
                     .filter(x -> x.getSheet().getId().equals(sheet.getId())).orElse(null);
+            entry.characterArtId(b.getCharacterArtId());
+            int fatigue = 1;
+            if (ts.getMode() == TimeSkipMode.IDLE_PERIOD) {
+                long previous = previousOnTarget(sheet, ts, day, e -> TrainingRules.GRADUATION.equals(e.getTarget())
+                        && Objects.equals(e.getCharacterArtId(), b.getCharacterArtId()));
+                if (previous >= 2) {
+                    addFatigue(sheet, false, 1);
+                    entryRepository.save(entry.gain(0).full(false).status(TrainingEntryStatus.LOST).note(OVERLOAD_NOTE).build());
+                    return;
+                }
+                fatigue = overloadFatigue(sheet, previous);
+            }
             String result;
             String senseiNote = null;
             int senseiPoints = 1;
@@ -400,7 +426,7 @@ public class TrainingService {
             } else {
                 result = ca == null ? null : techniqueService.applyGraduationTraining(ca);
             }
-            addFatigue(sheet, false, 1);
+            addFatigue(sheet, false, fatigue);
             entryRepository.save(entry.gain(result == null ? 0 : senseiPoints).full(true)
                     .status(result == null ? TrainingEntryStatus.LOST : TrainingEntryStatus.APPLIED)
                     .note(result == null ? (senseiNote != null ? senseiNote : "Arte indisponível para graduação")
@@ -412,6 +438,29 @@ public class TrainingService {
         }
 
         trainAttribute(entry, ts, sheet, day, b, target, true);
+    }
+
+    private static final String OVERLOAD_NOTE = "Sobrecarga: 3º treino do dia no alvo";
+
+    /** Treinos já registrados neste TimeSkip para o mesmo alvo: no dia (ócio) ou na semana (TimeSkip). */
+    private long previousOnTarget(CharacterSheet sheet, TimeSkip ts, short day, Predicate<TrainingEntry> sameTarget) {
+        boolean idle = ts.getMode() == TimeSkipMode.IDLE_PERIOD;
+        return entryRepository.findBySheetIdAndTimeSkipId(sheet.getId(), ts.getId()).stream()
+                .filter(sameTarget)
+                .filter(e -> idle ? e.getDayNumber() == day : (e.getDayNumber() - 1) / 7 == (day - 1) / 7)
+                .count();
+    }
+
+    /** O 2º treino do dia no alvo custa +1 Desgaste (menos com Tipo Corporal Perfeito). */
+    private int overloadFatigue(CharacterSheet sheet, long previous) {
+        return previous == 1 && !traits.mods(sheet).perfectBody() ? 2 : 1;
+    }
+
+    private static boolean masteryFull(CharacterTechnique t) {
+        if (t == null || t.getState() != com.tatakai.manager.martial.entity.TechniqueState.ACTIVE
+                && t.getState() != com.tatakai.manager.martial.entity.TechniqueState.STORED) return false;
+        Integer cap = MasteryRules.nextLevelCost(t.getTrainingPoints(), t.getMastery());
+        return cap != null && t.getMasteryPoints() >= cap;
     }
 
     /** Treino de atributo/recurso (também usado pelo estudo, que treina INT sem didática de instrutor). */

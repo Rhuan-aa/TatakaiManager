@@ -9,10 +9,12 @@ import com.tatakai.manager.catalog.dto.request.ReviewArtRequest;
 import com.tatakai.manager.catalog.entity.FightMilestone;
 import com.tatakai.manager.catalog.entity.Instinct;
 import com.tatakai.manager.catalog.entity.MilestoneCategory;
+import com.tatakai.manager.catalog.repository.MartialArtRepository;
 import com.tatakai.manager.catalog.service.CatalogService;
 import com.tatakai.manager.martial.entity.CharacterArt;
 import com.tatakai.manager.martial.entity.CharacterArtStatus;
 import com.tatakai.manager.martial.repository.CharacterArtRepository;
+import com.tatakai.manager.martial.service.CharacterTechniqueService;
 import com.tatakai.manager.progression.dto.request.FightRequest;
 import com.tatakai.manager.progression.dto.request.InstinctChoiceRequest;
 import com.tatakai.manager.progression.dto.request.OvercomeRequest;
@@ -78,6 +80,7 @@ public class ProgressionService {
     private final TimeSkipRepository timeSkipRepository;
     private final RivalRepository rivalRepository;
     private final CatalogService catalogService;
+    private final MartialArtRepository martialArtRepository;
     private final SheetActivityLogService activityLog;
     private final ApplicationEventPublisher events;
     private final com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository;
@@ -96,7 +99,9 @@ public class ProgressionService {
                               RivalRepository rivalRepository, CatalogService catalogService, SheetActivityLogService activityLog,
                               ApplicationEventPublisher events, TraitRegistry traits,
                               com.tatakai.manager.progression.repository.KnownNpcRepository knownNpcRepository,
-                              com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository) {
+                              com.tatakai.manager.npc.repository.CampaignNpcRepository campaignNpcRepository,
+                              MartialArtRepository martialArtRepository) {
+        this.martialArtRepository = martialArtRepository;
         this.knownNpcRepository = knownNpcRepository;
         this.campaignNpcRepository = campaignNpcRepository;
         this.traits = traits;
@@ -213,7 +218,13 @@ public class ProgressionService {
                 .filter(a -> a.getSheet().getId().equals(s.getId()) && a.getStatus() == CharacterArtStatus.ACTIVE)
                 .orElse(null);
         if (ca == null) throw new InvalidCharacterSheetException("Assinatura: escolha a arte da técnica decisiva");
-        ca.setGraduationPoints(ca.getGraduationPoints() + 1);
+        addGraduationPoints(ca, 1);
+    }
+
+    /** Pontos além do custo da próxima graduação não são guardados. */
+    private void addGraduationPoints(CharacterArt ca, int n) {
+        boolean general = CharacterTechniqueService.general(martialArtRepository.findById(ca.getArtId()).orElse(null));
+        ca.setGraduationPoints(ProgressionRules.addGraduationPoints(ca.getGraduationPoints(), n, ca.getGraduation(), general));
     }
 
     /** EL distribuído entre artes ativas da ficha, sem duplicar: o pedido é cortado no EL que a luta rendeu. */
@@ -230,7 +241,7 @@ public class ProgressionService {
                 throw new InvalidCharacterSheetException("A arte não está ativa nesta ficha");
             }
             left -= n;
-            ca.setGraduationPoints(ca.getGraduationPoints() + n);
+            addGraduationPoints(ca, n);
             out.put(ca.getId(), n);
         }
         return out;
