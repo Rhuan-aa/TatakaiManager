@@ -48,6 +48,23 @@ export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
   async function create(body) {
     try { await createLooseMove(campaignId, { ...body, visible: false }); setBuilding(false); load(); } catch (err) { fail(err); }
   }
+  // Arquivo JSON: lista de {kind, name, technique|base}; cada item passa pela mesma conferência do "Nova no catálogo".
+  async function importFile(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let list;
+    try { list = JSON.parse(await file.text()); } catch { toast('Arquivo não é um JSON válido', 'error'); return; }
+    if (!Array.isArray(list)) list = [list];
+    const errors = [];
+    let ok = 0;
+    for (const m of list) {
+      try { await createLooseMove(campaignId, { ...m, visible: false }); ok++; } catch (err) { errors.push(`${m?.name ?? '?'}: ${parseApiError(err).message}`); }
+    }
+    if (ok) toast(`${ok} importada(s) para o catálogo (ocultas aos jogadores)`, 'success');
+    if (errors.length) toast(errors.join(' | '), 'error');
+    load();
+  }
   if (building) return <MoveBuilder submitLabel="Salvar no catálogo" onSave={create} onCancel={() => setBuilding(false)} />;
   if (!items) return <div className="skeleton h-10 w-full" />;
   return (
@@ -72,7 +89,15 @@ export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
           </li>
         ))}
       </ul>
-      {isMaster && <button type="button" className="btn-secondary self-start" onClick={() => setBuilding(true)}>Nova no catálogo</button>}
+      {isMaster && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-secondary self-start" onClick={() => setBuilding(true)}>Nova no catálogo</button>
+          <label className="btn-secondary cursor-pointer self-start">
+            Importar JSON
+            <input type="file" accept=".json,application/json" className="hidden" onChange={importFile} />
+          </label>
+        </div>
+      )}
     </div>
   );
 }

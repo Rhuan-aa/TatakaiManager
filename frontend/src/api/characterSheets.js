@@ -122,14 +122,18 @@ export async function exportSheet(sheetId, fallbackName = 'ficha') {
 export async function importSheet(campaignId, file) {
   const form = new FormData();
   form.append('file', file);
-  const { data } = await client.post(`/campaigns/${campaignId}/character-sheets/import`, form);
+  const { data } = await client.post(`/campaigns/${campaignId}/character-sheets/import`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return data;
 }
 
 export async function importNpc(campaignId, file) {
   const form = new FormData();
   form.append('file', file);
-  const { data } = await client.post(`/campaigns/${campaignId}/npcs/import`, form);
+  const { data } = await client.post(`/campaigns/${campaignId}/npcs/import`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return data;
 }
 
