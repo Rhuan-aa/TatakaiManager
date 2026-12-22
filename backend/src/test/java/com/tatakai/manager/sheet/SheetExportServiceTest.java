@@ -16,6 +16,16 @@ import com.tatakai.manager.martial.entity.CharacterArt;
 import com.tatakai.manager.martial.entity.CharacterTechnique;
 import com.tatakai.manager.martial.repository.CharacterArtRepository;
 import com.tatakai.manager.martial.repository.CharacterTechniqueRepository;
+import com.tatakai.manager.npc.dto.request.CreateNpcRequest;
+import com.tatakai.manager.npc.dto.response.NpcResponse;
+import com.tatakai.manager.npc.entity.Didactics;
+import com.tatakai.manager.npc.entity.Npc;
+import com.tatakai.manager.npc.entity.NpcInteraction;
+import com.tatakai.manager.npc.repository.NpcRepository;
+import com.tatakai.manager.npc.service.NpcService;
+import com.tatakai.manager.sheet.dto.response.NpcImportResponse;
+import com.tatakai.manager.sheet.entity.CharacterKnowledge;
+import com.tatakai.manager.sheet.entity.CharacterTrait;
 import com.tatakai.manager.progression.entity.Rival;
 import com.tatakai.manager.progression.repository.CharacterInstinctRepository;
 import com.tatakai.manager.progression.repository.RivalRepository;
@@ -80,6 +90,8 @@ class SheetExportServiceTest {
     @Mock private InstinctRepository instinctCatalog;
     @Mock private SheetActivityLogService activityLog;
     @Mock private CharacterSheetService sheetService;
+    @Mock private NpcRepository npcRepository;
+    @Mock private NpcService npcService;
 
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
     private SheetExportService service;
@@ -93,7 +105,8 @@ class SheetExportServiceTest {
     void setUp() {
         service = new SheetExportService(sheetRepository, memberRepository, visibilityRepository, artRepository,
                 techniqueRepository, instinctRepository, rivalRepository, userRepository, traitCatalog, clanCatalog,
-                artCatalog, instinctCatalog, activityLog, sheetService, mapper);
+                artCatalog, instinctCatalog, activityLog, sheetService, mapper,
+                npcRepository, npcService, jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator());
         campaign = Campaign.builder().id(UUID.randomUUID()).name("Mesa").build();
         masterUser = user("Mestre");
         playerUser = user("Ana");
@@ -361,5 +374,135 @@ class SheetExportServiceTest {
         assertThat(c.getUnderworldFameAdjustment()).isEqualTo(-1);
         assertThat(c.getHeat()).isEqualTo(4);
         assertThat(c.getHeatAdjustment()).isEqualTo(2);
+    }
+
+    // ------------------------------------------------------------------ NPC
+
+    private CharacterSheet lightNpcSheet(UUID owner) {
+        CharacterSheet s = CharacterSheet.builder().id(UUID.randomUUID()).npcId(UUID.randomUUID()).npcOwnerId(owner)
+                .name("Rival").combatReady(false).build();
+        lenient().when(sheetRepository.findById(s.getId())).thenReturn(Optional.of(s));
+        return s;
+    }
+
+    @Test
+    @DisplayName("exportar: ficha leve de NPC sai com o bloco npc; ficha de jogador não tem bloco")
+    void exportLightNpcSheet() {
+        UUID owner = UUID.randomUUID();
+        CharacterSheet s = lightNpcSheet(owner);
+        lenient().when(npcRepository.findById(s.getNpcId())).thenReturn(Optional.of(Npc.builder().id(s.getNpcId())
+                .description("Velho mestre").didactics(Didactics.SAGE)
+                .interactions(new ArrayList<>(List.of(new NpcInteraction("Treino", "Aula", null, (short) 1))))
+                .build()));
+
+        SheetExportFile f = service.export(s.getId(), owner);
+
+        assertThat(f.npc().description()).isEqualTo("Velho mestre");
+        assertThat(f.npc().interactions()).singleElement().satisfies(i -> assertThat(i.name()).isEqualTo("Aula"));
+        assertThat(f.npc().didactics()).isEqualTo(Didactics.SAGE);
+        assertThat(f.npc().combatReady()).isFalse();
+        assertThat(service.export(sheet.getId(), playerUser.getId()).npc()).isNull();
+    }
+
+    @Test
+    @DisplayName("exportar: Conhecimentos saem, menos para o jogador com a seção oculta")
+    void exportKnowledge() {
+        sheet.getKnowledge().add(CharacterKnowledge.builder().sheet(sheet).knowledgeKey("MEDICINA").name("Medicina")
+                .level(2).points(3).build());
+        assertThat(service.export(sheet.getId(), playerUser.getId()).knowledge())
+                .singleElement().satisfies(k -> assertThat(k.level()).isEqualTo(2));
+
+        lenient().when(visibilityRepository.findByCampaignMemberId(playerMember.getId())).thenReturn(List.of(
+                CharacterSheetVisibility.builder().section(SheetSection.KNOWLEDGE).hiddenByMaster(true).build()));
+        assertThat(service.export(sheet.getId(), playerUser.getId()).knowledge()).isNull();
+        assertThat(service.export(sheet.getId(), masterUser.getId()).knowledge()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("ida e volta preserva Spec e Conhecimento; conhecimento inválido vira aviso")
+    void roundTripSpecAndKnowledge() throws Exception {
+        sheet.setTraits(new ArrayList<>(List.of(CharacterTrait.builder().sheet(sheet).name("Boxeador").kind("SPEC")
+                .build())));
+        sheet.getKnowledge().add(CharacterKnowledge.builder().sheet(sheet).knowledgeKey("MEDICINA").name("Medicina")
+                .restricted(true).level(2).points(3).build());
+        sheet.getKnowledge().add(CharacterKnowledge.builder().sheet(sheet).knowledgeKey("X").name("<b>").build());
+        byte[] bytes = mapper.writeValueAsBytes(service.export(sheet.getId(), playerUser.getId()));
+
+        SheetImportResponse r = service.importSheet(campaign.getId(), bytes, "k.json", otherUser.getId());
+
+        ArgumentCaptor<CharacterSheet> cap = ArgumentCaptor.forClass(CharacterSheet.class);
+        verify(sheetRepository).save(cap.capture());
+        assertThat(cap.getValue().getTraits()).singleElement()
+                .satisfies(t -> assertThat(t.getKind()).isEqualTo("SPEC"));
+        assertThat(cap.getValue().getKnowledge()).singleElement().satisfies(k -> {
+            assertThat(k.getKnowledgeKey()).isEqualTo("MEDICINA");
+            assertThat(k.isRestricted()).isTrue();
+            assertThat(k.getPoints()).isEqualTo(3);
+        });
+        assertThat(r.warnings()).singleElement().asString().contains("Conhecimento");
+    }
+
+    @Test
+    @DisplayName("importar ficha: arquivo de NPC é recusado")
+    void importSheetRejectsNpcFile() {
+        byte[] body = json("{\"schemaVersion\":1,\"sheet\":{\"name\":\"A\"},\"npc\":{}}");
+        assertThatThrownBy(() -> service.importSheet(campaign.getId(), body, "a.json", otherUser.getId()))
+                .isInstanceOf(InvalidCharacterSheetException.class).hasMessageContaining("NPC");
+        verify(sheetRepository, never()).save(any());
+    }
+
+    private static final String NPC_FILE = """
+            {"schemaVersion":1,
+             "sheet":{"name":"Zed","attributes":{"STR":12},"hpMax":20,"spMax":10,"kpMax":3},
+             "npc":{"description":"d","interactions":[{"type":"Treino","name":"Aula","idlePointCost":1}],
+                    "didactics":"SAGE","temperament":"calmo","combatReady":false}}
+            """;
+
+    @Test
+    @DisplayName("importar NPC: cria no acervo, preenche a ficha, associa oculto e registra")
+    void importNpcHappyPath() {
+        UUID master = masterUser.getId();
+        UUID npcId = UUID.randomUUID();
+        CharacterSheet created = lightNpcSheet(master);
+        lenient().when(npcService.create(eq(master), any(CreateNpcRequest.class))).thenReturn(new NpcResponse(npcId,
+                "Zed", "d", null, null, null, master, false, null, created.getId(), false, null, null));
+        lenient().when(sheetRepository.findByNpcId(npcId)).thenReturn(Optional.of(created));
+
+        NpcImportResponse r = service.importNpc(campaign.getId(), json(NPC_FILE), "z.json", master);
+
+        ArgumentCaptor<CreateNpcRequest> req = ArgumentCaptor.forClass(CreateNpcRequest.class);
+        verify(npcService).create(eq(master), req.capture());
+        assertThat(req.getValue().name()).isEqualTo("Zed");
+        assertThat(req.getValue().description()).isEqualTo("d");
+        assertThat(req.getValue().interactions()).hasSize(1);
+        assertThat(req.getValue().didactics()).isEqualTo(Didactics.SAGE);
+        assertThat(req.getValue().temperament()).isEqualTo("calmo");
+        assertThat(created.getStr()).isEqualTo(12);
+        assertThat(created.isCombatReady()).isFalse();
+        verify(npcService).associate(npcId, campaign.getId(), master);
+        verify(npcService).setVisibility(campaign.getId(), npcId, master, false);
+        verify(activityLog).record(eq(created), eq(master), eq(ActorRole.MASTER), eq(ActivityCategory.BUILD),
+                eq("IMPORT"), any(), any(), eq("z.json"), any(), any());
+        assertThat(r.npcId()).isEqualTo(npcId);
+        assertThat(r.sheetId()).isEqualTo(created.getId());
+    }
+
+    @Test
+    @DisplayName("importar NPC: 403 para jogador e não-membro; 400 sem bloco npc ou com dados inválidos")
+    void importNpcGuards() {
+        UUID master = masterUser.getId();
+        assertThatThrownBy(() -> service.importNpc(campaign.getId(), json(NPC_FILE), "z.json", playerUser.getId()))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.importNpc(campaign.getId(), json(NPC_FILE), "z.json", UUID.randomUUID()))
+                .isInstanceOf(AccessDeniedException.class);
+        for (String bad : List.of(
+                "{\"schemaVersion\":1,\"sheet\":{\"name\":\"A\"}}",
+                NPC_FILE.replace("\"Aula\"", "\"<script>\""),
+                NPC_FILE.replace("\"Aula\"", "\"" + "a".repeat(101) + "\""),
+                NPC_FILE.replace("\"description\":\"d\"", "\"specs\":[null]"))) {
+            assertThatThrownBy(() -> service.importNpc(campaign.getId(), json(bad), "z.json", master))
+                    .isInstanceOf(InvalidCharacterSheetException.class);
+        }
+        verify(npcService, never()).create(any(), any());
     }
 }

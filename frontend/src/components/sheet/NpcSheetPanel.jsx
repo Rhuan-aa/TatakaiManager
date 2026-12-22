@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
+import { exportSheet, getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
 import { listTraits } from '../../api/catalog';
 import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import NpcVisibilityButton from './NpcVisibilityButton';
@@ -132,7 +132,14 @@ export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) 
         <div className="panel p-4">
           <p className="caption">Ficha sem atributos e recursos</p>
           <p className="mt-2 text-sm">Este NPC ainda não pode entrar em combate nem rolar. Complete atributos e recursos para liberar.</p>
-          {isOwner && <button type="button" className="btn-primary mt-3" onClick={() => setCreating(true)}>Completar ficha</button>}
+          {isOwner && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className="btn-primary" onClick={() => setCreating(true)}>Completar ficha</button>
+              <button type="button" className="btn-secondary" onClick={async () => {
+                try { await exportSheet(sheet.id, sheet.name); } catch (err) { toast(parseApiError(err).message, 'error'); }
+              }}>Exportar JSON</button>
+            </div>
+          )}
         </div>
         <LightCatalogBlocks sheet={sheet} campaignId={campaignId} isOwner={isOwner} onChange={changed} />
         <MartialPanel sheetId={sheet.id} campaignId={campaignId} isMaster={isMaster} isOwner={isOwner} refreshKey={tick} />

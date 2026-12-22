@@ -27,7 +27,15 @@ import com.tatakai.manager.progression.entity.CharacterInstinct;
 import com.tatakai.manager.progression.entity.Rival;
 import com.tatakai.manager.progression.repository.CharacterInstinctRepository;
 import com.tatakai.manager.progression.repository.RivalRepository;
+import com.tatakai.manager.npc.dto.request.CreateNpcRequest;
+import com.tatakai.manager.npc.dto.request.NpcDetailDto;
+import com.tatakai.manager.npc.dto.request.NpcInteractionDto;
+import com.tatakai.manager.npc.entity.NpcDetail;
+import com.tatakai.manager.npc.repository.NpcRepository;
+import com.tatakai.manager.npc.service.NpcService;
 import com.tatakai.manager.shared.exception.AccessDeniedException;
+import com.tatakai.manager.sheet.dto.response.NpcImportResponse;
+import com.tatakai.manager.sheet.entity.CharacterKnowledge;
 import com.tatakai.manager.sheet.dto.response.SheetExportFile;
 import com.tatakai.manager.sheet.dto.response.SheetImportResponse;
 import com.tatakai.manager.sheet.entity.ActivityCategory;
@@ -49,6 +57,7 @@ import com.tatakai.manager.sheet.repository.CharacterSheetVisibilityRepository;
 import com.tatakai.manager.sheet.service.rules.SheetRules;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,6 +92,9 @@ public class SheetExportService {
     private final SheetActivityLogService activityLog;
     private final CharacterSheetService sheetService;
     private final ObjectMapper mapper;
+    private final NpcRepository npcRepository;
+    private final NpcService npcService;
+    private final Validator validator;
 
     public SheetExportService(CharacterSheetRepository sheetRepository,
                               CampaignMemberRepository memberRepository,
@@ -98,7 +110,10 @@ public class SheetExportService {
                               InstinctRepository instinctCatalog,
                               SheetActivityLogService activityLog,
                               CharacterSheetService sheetService,
-                              ObjectMapper mapper) {
+                              ObjectMapper mapper,
+                              NpcRepository npcRepository,
+                              NpcService npcService,
+                              Validator validator) {
         this.sheetRepository = sheetRepository;
         this.memberRepository = memberRepository;
         this.visibilityRepository = visibilityRepository;
@@ -114,6 +129,9 @@ public class SheetExportService {
         this.activityLog = activityLog;
         this.sheetService = sheetService;
         this.mapper = mapper;
+        this.npcRepository = npcRepository;
+        this.npcService = npcService;
+        this.validator = validator;
     }
 
     // ------------------------------------------------------------------ exportar
@@ -121,7 +139,6 @@ public class SheetExportService {
     @Transactional
     public SheetExportFile export(UUID sheetId, UUID requesterId) {
         CharacterSheet s = sheetRepository.findById(sheetId).orElseThrow(CharacterSheetNotFoundException::new);
-        com.tatakai.manager.sheet.service.rules.SheetRules.requireCombatReady(s);
         Set<SheetSection> hidden = EnumSet.noneOf(SheetSection.class);
         ActorRole role = ActorRole.MASTER;
         String requesterName;
@@ -198,7 +215,7 @@ public class SheetExportService {
                 data,
                 traits ? s.getTraits().stream().map(t -> new TraitData(t.getTraitId(), t.getTraitVersion(), t.getName(),
                         t.getRarity(), t.getCategory(), t.getDescription(), t.getBuildGains(), t.getAcquiredIn(),
-                        t.isGainsApplied(), t.getTraitKey())).toList() : null,
+                        t.isGainsApplied(), t.getTraitKey(), t.getKind())).toList() : null,
                 traits ? s.getClans().stream().map(c -> new ClanData(c.getClanId(), c.getClanVersion(), c.getName(),
                         c.getBuildGains())).toList() : null,
                 arts, loose,
@@ -206,7 +223,24 @@ public class SheetExportService {
                         .map(i -> new InstinctData(i.getInstinctId(), i.getName(), i.getRank(), i.getDescription())).toList(),
                 rivalRepository.findBySheetIdOrderByName(s.getId()).stream()
                         .map(r -> new RivalData(r.getName(), r.getArt(), r.getFights(), r.getReadBonus(),
-                                r.getKnownTechniques())).toList());
+                                r.getKnownTechniques())).toList(),
+                hidden.contains(SheetSection.KNOWLEDGE) ? null : s.getKnowledge().stream()
+                        .map(k -> new KnowledgeData(k.getKnowledgeKey(), k.getName(), k.isRestricted(), k.getLevel(),
+                                k.getPoints())).toList(),
+                s.isNpcSheet() ? npcData(s) : null);
+    }
+
+    private NpcData npcData(CharacterSheet s) {
+        return npcRepository.findById(s.getNpcId()).map(n -> new NpcData(n.getDescription(),
+                details(n.getKnowledge()), details(n.getSpecs()),
+                n.getInteractions().stream().map(i -> new NpcInteractionDto(i.getType(), i.getName(),
+                        i.getDescription(), i.getIdlePointCost(), i.getTrainingTarget(), i.getArtId(),
+                        i.getRefName())).toList(),
+                n.getDidactics(), n.getTemperament(), s.isCombatReady())).orElse(null);
+    }
+
+    private static List<NpcDetailDto> details(List<NpcDetail> list) {
+        return list.stream().map(d -> new NpcDetailDto(d.getName(), d.getDescription())).toList();
     }
 
     private TechniqueData techData(CharacterTechnique t) {
@@ -225,11 +259,63 @@ public class SheetExportService {
             throw new AccessDeniedException("Apenas jogadores têm ficha de personagem");
         }
         SheetExportFile f = parse(bytes, filename);
+        if (f.npc() != null) {
+            throw new InvalidCharacterSheetException("Este arquivo é de um NPC: use Importar NPC na aba NPCs");
+        }
         List<String> warnings = new ArrayList<>();
-        SheetData d = f.sheet();
 
         CharacterSheet s = CharacterSheet.builder().campaignMember(member)
                 .buildStatus(BuildStatus.PENDING_APPROVAL).build();
+        fill(s, f, warnings);
+        CharacterSheet saved = sheetRepository.save(s);
+        saveChildren(saved, f, warnings);
+        activityLog.record(saved, requesterId, ActorRole.PLAYER, ActivityCategory.BUILD, "IMPORT",
+                null, null, filename, null, null);
+        return new SheetImportResponse(sheetService.toResponseFor(saved, requesterId), warnings);
+    }
+
+    /** NPC novo no acervo do Mestre, associado à campanha e oculto. */
+    @Transactional
+    public NpcImportResponse importNpc(UUID campaignId, byte[] bytes, String filename, UUID requesterId) {
+        if (memberRepository.findByCampaignIdAndUserId(campaignId, requesterId)
+                .filter(m -> m.getRole() == Role.MASTER).isEmpty()) {
+            throw new AccessDeniedException("Apenas o Mestre importa NPCs");
+        }
+        SheetExportFile f = parse(bytes, filename);
+        NpcData npc = f.npc();
+        if (npc == null) {
+            throw new InvalidCharacterSheetException("Este arquivo é de ficha de jogador: use Importar ficha");
+        }
+        // o arquivo não é confiável: mesmas regras do cadastro, antes de gravar qualquer coisa
+        for (List<?> list : java.util.Arrays.asList(npc.knowledge(), npc.specs(), npc.interactions())) {
+            if (list != null && list.stream().anyMatch(java.util.Objects::isNull)) {
+                throw new InvalidCharacterSheetException("NPC inválido no arquivo: item vazio na lista");
+            }
+        }
+        CreateNpcRequest req = new CreateNpcRequest(f.sheet().name(), npc.description(), npc.knowledge(), npc.specs(),
+                npc.interactions(), npc.didactics(), npc.temperament());
+        var violations = validator.validate(req);
+        if (!violations.isEmpty()) {
+            var v = violations.iterator().next();
+            throw new InvalidCharacterSheetException("NPC inválido no arquivo: " + v.getPropertyPath() + " " + v.getMessage());
+        }
+
+        List<String> warnings = new ArrayList<>();
+        UUID npcId = npcService.create(requesterId, req).id();
+        CharacterSheet s = sheetRepository.findByNpcId(npcId).orElseThrow(CharacterSheetNotFoundException::new);
+        fill(s, f, warnings);
+        s.setCombatReady(npc.combatReady() == null || npc.combatReady());
+        CharacterSheet saved = sheetRepository.save(s);
+        saveChildren(saved, f, warnings);
+        npcService.associate(npcId, campaignId, requesterId);
+        npcService.setVisibility(campaignId, npcId, requesterId, false);
+        activityLog.record(saved, requesterId, ActorRole.MASTER, ActivityCategory.BUILD, "IMPORT",
+                null, null, filename, null, null);
+        return new NpcImportResponse(npcId, saved.getId(), warnings);
+    }
+
+    private void fill(CharacterSheet s, SheetExportFile f, List<String> warnings) {
+        SheetData d = f.sheet();
         s.setName(d.name());
         s.setBodyType(d.bodyType() != null ? d.bodyType() : BodyType.MESOMORPH);
         s.setDominance(d.dominance() != null ? d.dominance() : Dominance.RIGHT);
@@ -300,6 +386,12 @@ public class SheetExportService {
 
         if (f.traits() != null) {
             for (TraitData t : f.traits()) {
+                if ("SPEC".equals(t.kind())) { // Spec não é do catálogo de traços
+                    s.getTraits().add(CharacterTrait.builder().sheet(s).kind("SPEC").traitVersion(t.traitVersion())
+                            .name(t.name()).rarity(t.rarity()).category(t.category()).description(t.description())
+                            .buildGains(t.buildGains()).acquiredIn(t.acquiredIn()).gainsApplied(t.gainsApplied()).build());
+                    continue;
+                }
                 var found = byIdOrName(traitCatalog::findById, traitCatalog::findFirstByName, t.traitId(), t.name());
                 if (found.isEmpty()) {
                     warnings.add("Traço \"" + t.name() + "\" não existe no catálogo");
@@ -323,8 +415,25 @@ public class SheetExportService {
                         .name(c.name()).buildGains(c.buildGains()).build());
             }
         }
-        CharacterSheet saved = sheetRepository.save(s);
+        if (f.knowledge() != null) {
+            Set<String> keys = new java.util.HashSet<>();
+            for (KnowledgeData k : f.knowledge()) {
+                if (k == null || !validText(k.key(), 60) || !validText(k.name(), 100)) {
+                    warnings.add("Conhecimento \"" + (k == null ? "" : k.name()) + "\" ignorado (inválido)");
+                } else if (keys.add(k.key())) {
+                    s.getKnowledge().add(CharacterKnowledge.builder().sheet(s).knowledgeKey(k.key()).name(k.name())
+                            .restricted(k.restricted()).level(Math.max(0, Math.min(4, k.level())))
+                            .points(Math.max(k.points(), 0)).build());
+                }
+            }
+        }
+    }
 
+    private static boolean validText(String v, int max) {
+        return v != null && !v.isBlank() && v.length() <= max && !v.contains("<") && !v.contains(">");
+    }
+
+    private void saveChildren(CharacterSheet saved, SheetExportFile f, List<String> warnings) {
         if (f.arts() != null) {
             for (ArtData a : f.arts()) {
                 var found = byIdOrName(artCatalog::findById, artCatalog::findFirstByName, a.artId(), a.artName());
@@ -354,9 +463,6 @@ public class SheetExportService {
                         .build());
             }
         }
-        activityLog.record(saved, requesterId, ActorRole.PLAYER, ActivityCategory.BUILD, "IMPORT",
-                null, null, filename, null, null);
-        return new SheetImportResponse(sheetService.toResponseFor(saved, requesterId), warnings);
     }
 
     private void saveTechnique(CharacterSheet sheet, CharacterArt art, TechniqueData t) {

@@ -1,6 +1,7 @@
 package com.tatakai.manager.sheet.controller;
 
 import com.tatakai.manager.shared.security.AuthenticatedUser;
+import com.tatakai.manager.sheet.dto.response.NpcImportResponse;
 import com.tatakai.manager.sheet.dto.response.SheetExportFile;
 import com.tatakai.manager.sheet.dto.response.SheetImportResponse;
 import com.tatakai.manager.sheet.exception.InvalidCharacterSheetException;
@@ -41,6 +42,17 @@ public class SheetExportController {
                                                            @RequestParam("file") MultipartFile file) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(exportService.importSheet(
+                    campaignId, file.getBytes(), file.getOriginalFilename(), AuthenticatedUser.id()));
+        } catch (IOException e) {
+            throw new InvalidCharacterSheetException("Não foi possível ler o arquivo");
+        }
+    }
+
+    @PostMapping("/campaigns/{campaignId}/npcs/import")
+    public ResponseEntity<NpcImportResponse> importNpc(@PathVariable UUID campaignId,
+                                                       @RequestParam("file") MultipartFile file) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(exportService.importNpc(
                     campaignId, file.getBytes(), file.getOriginalFilename(), AuthenticatedUser.id()));
         } catch (IOException e) {
             throw new InvalidCharacterSheetException("Não foi possível ler o arquivo");

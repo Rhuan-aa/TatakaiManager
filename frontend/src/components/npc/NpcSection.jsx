@@ -8,7 +8,9 @@ import {
   associateNpc,
   removeNpcFromCampaign,
   fetchNpcImageUrl,
+  listCampaignNpcs,
 } from '../../api/npcs';
+import { importNpc } from '../../api/characterSheets';
 import { parseApiError } from '../../api/parseApiError';
 import { EmptyState } from '../../components/layout/AppShell';
 import { useToast } from '../../contexts/ToastContext';
@@ -227,6 +229,7 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   const [acervoLoading, setAcervoLoading] = useState(false);
   const [acervoError, setAcervoError] = useState('');
   const [associatingId, setAssociatingId] = useState(null);
+  const [warnings, setWarnings] = useState([]);
 
   const selected = npcs.find((n) => n.id === selectedId) ?? null;
   const selectedDetail = selectedId ? details[selectedId] : null;
@@ -356,6 +359,20 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
     }
   }
 
+  async function onImportNpc(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const res = await importNpc(campaignId, file);
+      setWarnings(res.warnings ?? []);
+      toast('NPC importado (oculto dos jogadores).');
+      setNpcs(await listCampaignNpcs(campaignId));
+    } catch (err) {
+      toast(parseApiError(err).message, 'error');
+    }
+  }
+
   function handleCreated(summary) {
     setNpcs((prev) => [...prev, summary]);
     setCreating(false);
@@ -377,6 +394,10 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
             >
               Associar do acervo
             </button>
+            <label className="btn-secondary text-sm cursor-pointer">
+              Importar NPC
+              <input type="file" accept=".json,application/json" className="sr-only" onChange={onImportNpc} />
+            </label>
             <button
               type="button"
               onClick={() => setCreating(true)}
@@ -387,6 +408,13 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
           </div>
         )}
       </div>
+      {warnings.length > 0 && (
+        <div className="panel mt-3 p-4" role="status">
+          <h2 className="panel-title mb-2">Avisos da importação</h2>
+          <ul className="list-disc pl-5 text-sm">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+          <button type="button" className="btn-ghost mt-2" onClick={() => setWarnings([])}>Dispensar</button>
+        </div>
+      )}
 
       {error && <p className="mt-2 text-sm text-[var(--accent)]">{error}</p>}
 

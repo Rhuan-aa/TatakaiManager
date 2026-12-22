@@ -126,6 +126,13 @@ export async function importSheet(campaignId, file) {
   return data;
 }
 
+export async function importNpc(campaignId, file) {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await client.post(`/campaigns/${campaignId}/npcs/import`, form);
+  return data;
+}
+
 // Visibilidade das seções da ficha de um jogador para os outros jogadores (Mestre e dono sempre veem).
 export async function getSheetVisibility(campaignId, userId) {
   const { data } = await client.get(`/campaigns/${campaignId}/members/${userId}/sheet/visibility`);

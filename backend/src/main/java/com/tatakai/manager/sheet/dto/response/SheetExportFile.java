@@ -38,7 +38,11 @@ public record SheetExportFile(
         List<ArtData> arts,
         List<TechniqueData> looseTechniques,
         List<InstinctData> instincts,
-        List<RivalData> rivals
+        List<RivalData> rivals,
+        /** Ausente em arquivos antigos (null = nada). */
+        List<KnowledgeData> knowledge,
+        /** Só em ficha de NPC: o que vive no cadastro (Mongo). */
+        NpcData npc
 ) {
     public static final int SCHEMA_VERSION = 1;
 
@@ -90,7 +94,16 @@ public record SheetExportFile(
 
     public record TraitData(UUID traitId, int traitVersion, String name, TraitRarity rarity, TraitCategory category,
                             String description, BuildGains buildGains, TraitAcquisition acquiredIn,
-                            boolean gainsApplied, String traitKey) {}
+                            boolean gainsApplied, String traitKey, String kind) {}
+
+    public record KnowledgeData(String key, String name, boolean restricted, int level, int points) {}
+
+    public record NpcData(String description,
+                          List<com.tatakai.manager.npc.dto.request.NpcDetailDto> knowledge,
+                          List<com.tatakai.manager.npc.dto.request.NpcDetailDto> specs,
+                          List<com.tatakai.manager.npc.dto.request.NpcInteractionDto> interactions,
+                          com.tatakai.manager.npc.entity.Didactics didactics, String temperament,
+                          Boolean combatReady) {}
 
     public record ClanData(UUID clanId, int clanVersion, String name, BuildGains buildGains) {}
 
