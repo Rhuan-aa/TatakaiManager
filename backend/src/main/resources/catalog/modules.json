@@ -1100,5 +1100,45 @@
     "maxQty": null,
     "appliesTo": "BASE",
     "note": "afim: Respiração. Pólvora ou Artesanais: +2 no acerto de disparos se não se moveu no turno"
+  },
+  {
+    "name": "Gume Natural",
+    "group": "Potência",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE",
+    "note": "o golpe desarmado causa dano cortante ou perfurante (escolher o tipo no rótulo)"
+  },
+  {
+    "name": "Golpe Ilegal",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE",
+    "note": "em lutas com árbitro ou regras combinadas, usar a técnica desclassifica o lutador"
+  },
+  {
+    "name": "Osso contra Osso",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE",
+    "note": "se o alvo Defender com sucesso, o lutador sofre dano no membro e perde dano nos golpes com ele"
+  },
+  {
+    "name": "Alvo Aberto",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE",
+    "note": "a penalidade de Ataque Localizado contra a parte indicada cai pela metade"
   }
 ]

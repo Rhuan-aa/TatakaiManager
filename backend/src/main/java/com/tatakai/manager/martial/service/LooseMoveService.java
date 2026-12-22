@@ -44,8 +44,8 @@ public class LooseMoveService {
         if (base ? req.base() == null : req.technique() == null) {
             throw new InvalidCharacterSheetException("Envie a montagem do tipo escolhido");
         }
-        var check = base ? AssemblyRules.checkBase(ArtCategory.CREATED, req.base())
-                : AssemblyRules.checkTechnique(ArtCategory.CREATED, req.technique());
+        ArtCategory cat = req.category() == ArtCategory.CLAN || req.category() == ArtCategory.LOST ? req.category() : ArtCategory.CREATED;
+        var check = base ? AssemblyRules.checkBase(cat, req.base()) : AssemblyRules.checkTechnique(cat, req.technique());
         if (!check.issues().isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", check.issues()));
         Graduation g = base ? req.base().getGraduation() : req.technique().getGraduation();
         String name = req.name().trim();
