@@ -464,6 +464,11 @@ public class SheetExportService {
             for (ArtData a : f.arts()) {
                 var found = byIdOrName(artCatalog::findById, artCatalog::findFirstByName, a.artId(), a.artName());
                 if (found.isEmpty()) warnings.add("Arte \"" + a.artName() + "\" não existe no catálogo");
+                if (found.isEmpty() && a.artId() == null) { // a ficha exige a arte do catálogo: as técnicas viram avulsas
+                    warnings.add("Técnicas da arte \"" + a.artName() + "\" importadas como avulsas");
+                    if (a.techniques() != null) for (TechniqueData t : a.techniques()) saveTechnique(saved, null, t);
+                    continue;
+                }
                 CharacterArt art = artRepository.save(CharacterArt.builder().sheet(saved)
                         .artId(found.map(MartialArt::getId).orElse(a.artId()))
                         .artName(a.artName()).category(a.category()).graduation(a.graduation()).status(a.status())

@@ -451,6 +451,30 @@ class SheetExportServiceTest {
         verify(sheetRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("importar NPC: arte fora do catálogo não cria CharacterArt; técnicas viram avulsas e vem aviso")
+    void importNpcArteForaDoCatalogo() {
+        UUID master = masterUser.getId();
+        UUID npcId = UUID.randomUUID();
+        CharacterSheet created = lightNpcSheet(master);
+        lenient().when(npcService.create(eq(master), any(CreateNpcRequest.class))).thenReturn(new NpcResponse(npcId,
+                "Zed", "d", null, null, null, master, false, null, created.getId(), false, null, null));
+        lenient().when(sheetRepository.findByNpcId(npcId)).thenReturn(Optional.of(created));
+        String file = """
+                {"schemaVersion":1,"sheet":{"name":"Zed","attributes":{"STR":12},"hpMax":20,"spMax":10,"kpMax":3},
+                 "arts":[{"artName":"Arte Nova","category":"CREATED","graduation":"MASTER","status":"ACTIVE","graduationPoints":0,
+                          "techniques":[{"kind":"TECHNIQUE","name":"Golpe","graduation":"BEGINNER","complexity":5,"trainingPoints":5,
+                                         "trainingProgress":5,"state":"ACTIVE","mastery":"STANDARD","masteryPoints":0,"bonuses":[]}]}],
+                 "npc":{"description":"d","interactions":[],"combatReady":true}}
+                """;
+
+        NpcImportResponse r = service.importNpc(campaign.getId(), json(file), "z.json", master);
+
+        verify(artRepository, never()).save(any(CharacterArt.class));
+        verify(techniqueRepository).save(org.mockito.ArgumentMatchers.argThat((CharacterTechnique t) -> t.getCharacterArt() == null && "Golpe".equals(t.getName())));
+        assertThat(r.warnings()).anyMatch(w -> w.contains("avulsas"));
+    }
+
     private static final String NPC_FILE = """
             {"schemaVersion":1,
              "sheet":{"name":"Zed","attributes":{"STR":12},"hpMax":20,"spMax":10,"kpMax":3},
