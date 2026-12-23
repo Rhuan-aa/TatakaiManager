@@ -166,12 +166,9 @@ class CharacterTechniqueServiceTest {
     }
 
     @Test
-    @DisplayName("técnica: pede com snapshot do livro; graduação acima da arte -> 400; Mestre aprova e treina até ativar")
+    @DisplayName("técnica: pede com snapshot do livro; Mestre aprova e treina até ativar")
     void learnAndTrain() {
         UUID caId = activeArt();
-        assertThatThrownBy(() -> service.learn(sheet.getId(), new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Shuto Uke"),
-                master.getId())).isInstanceOf(InvalidCharacterSheetException.class);
-
         CharacterTechniqueResponse t = only(service.learn(sheet.getId(),
                 new LearnMoveRequest(caId, MoveKind.TECHNIQUE, "Mae Geri"), player.getId()));
         assertThat(t.state()).isEqualTo(TechniqueState.REQUESTED);

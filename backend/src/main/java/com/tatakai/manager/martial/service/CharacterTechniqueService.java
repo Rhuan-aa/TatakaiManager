@@ -295,7 +295,7 @@ public class CharacterTechniqueService {
         // O jogador já pode pedir a próxima graduação para treiná-la no mesmo TimeSkip; a aprovação espera graduar
         Graduation next = ProgressionRules.nextGraduation(ca.getGraduation());
         Graduation limit = c.master() || next == null ? ca.getGraduation() : next;
-        if (move.graduation().ordinal() > limit.ordinal()) {
+        if (!c.master() && move.graduation().ordinal() > limit.ordinal()) { // o Mestre concede qualquer técnica da arte
             throw new InvalidCharacterSheetException("Graduação da arte insuficiente para " + move.name());
         }
         boolean already = techniqueRepository.findBySheetIdOrderByCreatedAt(sheetId).stream()
@@ -333,7 +333,8 @@ public class CharacterTechniqueService {
             }
             var check = base ? AssemblyRules.checkBase(ArtCategory.CREATED, req.base())
                     : AssemblyRules.checkTechnique(ArtCategory.CREATED, req.technique());
-            if (!check.issues().isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", check.issues()));
+            var issues = check.issues().stream().filter(i -> !i.contains("acima do teto")).toList();
+            if (!issues.isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", issues));
             Graduation g = base ? req.base().getGraduation() : req.technique().getGraduation();
             move = new Move(req.name().trim(), g == null ? grad(null) : g, check.finalComplexity(), check.trainingPoints());
             if (base) baseAsm = req.base(); else techAsm = req.technique();
