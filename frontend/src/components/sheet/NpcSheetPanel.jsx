@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { exportSheet, getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
+import { exportSheet, importIntoNpc, getNpcSheet, getCampaignNpcSheet, gmAdjust } from '../../api/characterSheets';
 import { listTraits } from '../../api/catalog';
 import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import NpcVisibilityButton from './NpcVisibilityButton';
@@ -138,6 +138,19 @@ export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) 
               <button type="button" className="btn-secondary" onClick={async () => {
                 try { await exportSheet(sheet.id, sheet.name); } catch (err) { toast(parseApiError(err).message, 'error'); }
               }}>Exportar JSON</button>
+              <label className="btn-secondary cursor-pointer">
+                Importar ficha
+                <input type="file" accept=".json,application/json" className="hidden" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file || !window.confirm('Isso substitui o conteúdo atual da ficha pelo do arquivo. Continuar?')) return;
+                  try {
+                    const res = await importIntoNpc(npc.id, file);
+                    toast(res.warnings?.length ? `Ficha importada com avisos: ${res.warnings.join('; ')}` : 'Ficha importada', 'success');
+                    setTick((t) => t + 1);
+                  } catch (err) { toast(parseApiError(err).message, 'error'); }
+                }} />
+              </label>
             </div>
           )}
         </div>

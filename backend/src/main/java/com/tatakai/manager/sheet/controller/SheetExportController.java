@@ -58,4 +58,13 @@ public class SheetExportController {
             throw new InvalidCharacterSheetException("Não foi possível ler o arquivo");
         }
     }
+
+    @PostMapping("/npcs/{npcId}/sheet/import")
+    public NpcImportResponse importIntoNpc(@PathVariable UUID npcId, @RequestParam("file") MultipartFile file) {
+        try {
+            return exportService.importIntoNpc(npcId, file.getBytes(), file.getOriginalFilename(), AuthenticatedUser.id());
+        } catch (IOException e) {
+            throw new InvalidCharacterSheetException("Não foi possível ler o arquivo");
+        }
+    }
 }

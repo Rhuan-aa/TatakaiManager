@@ -314,6 +314,32 @@ public class SheetExportService {
         return new NpcImportResponse(npcId, saved.getId(), warnings);
     }
 
+    /** Importa o arquivo para a ficha leve de um NPC já criado: troca o conteúdo da ficha, mantém nome e agenda do NPC. */
+    @Transactional
+    public NpcImportResponse importIntoNpc(UUID npcId, byte[] bytes, String filename, UUID requesterId) {
+        CharacterSheet s = sheetRepository.findByNpcId(npcId).orElseThrow(CharacterSheetNotFoundException::new);
+        if (!requesterId.equals(s.getNpcOwnerId())) throw new CharacterSheetNotFoundException();
+        if (s.isCombatReady()) throw new InvalidCharacterSheetException("A ficha deste NPC já está completa");
+        SheetExportFile f = parse(bytes, filename);
+        List<String> warnings = new ArrayList<>();
+        String name = s.getName();
+        s.getTraits().clear(); s.getClans().clear(); s.getKnowledge().clear();
+        s.getInventory().clear(); s.getInjuries().clear(); s.getWounds().clear();
+        techniqueRepository.deleteAll(techniqueRepository.findBySheetIdOrderByCreatedAt(s.getId()));
+        artRepository.deleteAll(artRepository.findBySheetIdOrderByCreatedAt(s.getId()));
+        instinctRepository.deleteAll(instinctRepository.findBySheetIdOrderByCreatedAt(s.getId()));
+        rivalRepository.deleteAll(rivalRepository.findBySheetIdOrderByName(s.getId()));
+        sheetRepository.flush();
+        fill(s, f, warnings);
+        s.setName(name);
+        s.setCombatReady(f.npc() == null || f.npc().combatReady() == null || f.npc().combatReady());
+        CharacterSheet saved = sheetRepository.save(s);
+        saveChildren(saved, f, warnings);
+        activityLog.record(saved, requesterId, ActorRole.MASTER, ActivityCategory.BUILD, "IMPORT",
+                null, null, filename, null, null);
+        return new NpcImportResponse(npcId, saved.getId(), warnings);
+    }
+
     private void fill(CharacterSheet s, SheetExportFile f, List<String> warnings) {
         SheetData d = f.sheet();
         s.setName(d.name());

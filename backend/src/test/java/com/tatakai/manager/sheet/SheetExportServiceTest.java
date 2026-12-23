@@ -459,6 +459,28 @@ class SheetExportServiceTest {
             """;
 
     @Test
+    @DisplayName("importar em NPC existente: substitui a ficha leve, mantém o nome e exige dono e ficha leve")
+    void importIntoExistingNpc() {
+        UUID master = masterUser.getId();
+        CharacterSheet light = lightNpcSheet(master);
+        light.setName("Zed antigo");
+        UUID npcId = light.getNpcId();
+        lenient().when(sheetRepository.findByNpcId(npcId)).thenReturn(Optional.of(light));
+
+        NpcImportResponse r = service.importIntoNpc(npcId, json(NPC_FILE.replace("\"combatReady\":false", "\"combatReady\":true")),
+                "z.json", master);
+
+        assertThat(light.getStr()).isEqualTo(12);
+        assertThat(light.getName()).isEqualTo("Zed antigo");
+        assertThat(light.isCombatReady()).isTrue();
+        assertThat(r.sheetId()).isEqualTo(light.getId());
+        assertThatThrownBy(() -> service.importIntoNpc(npcId, json(NPC_FILE), "z.json", master))
+                .isInstanceOf(InvalidCharacterSheetException.class);
+        assertThatThrownBy(() -> service.importIntoNpc(npcId, json(NPC_FILE), "z.json", UUID.randomUUID()))
+                .isInstanceOf(CharacterSheetNotFoundException.class);
+    }
+
+    @Test
     @DisplayName("importar NPC: cria no acervo, preenche a ficha, associa oculto e registra")
     void importNpcHappyPath() {
         UUID master = masterUser.getId();
