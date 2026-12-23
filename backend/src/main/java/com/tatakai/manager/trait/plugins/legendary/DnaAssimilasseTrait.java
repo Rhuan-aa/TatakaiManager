@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tatakai.manager.combat.service.rules.CombatRules;
 import com.tatakai.manager.roll.service.rules.RollRules;
 import com.tatakai.manager.trait.plugin.ActionCtx;
+import com.tatakai.manager.trait.plugin.CatalogTrait;
 import com.tatakai.manager.trait.plugin.Coverage;
 import com.tatakai.manager.trait.plugin.EventCtx;
 import com.tatakai.manager.trait.plugin.TraitAction;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -55,6 +57,26 @@ public class DnaAssimilasseTrait extends BaseTrait {
         }
     }
 
+    private static Gene gene(CatalogTrait t) {
+        if (!"PHYSICAL".equals(t.category())) return null;
+        return switch (t.rarity()) {
+            case "COMMON" -> new Gene(t.name(), 12, 2, 4, 2);
+            case "RARE" -> new Gene(t.name(), 15, 4, 3, 3);
+            case "EPIC" -> new Gene(t.name(), 18, 6, 2, 4);
+            default -> null;
+        };
+    }
+
+    /** Genes do livro mais os Traços Físicos Comuns a Épicos criados na campanha. */
+    private static Map<String, Gene> genes(Supplier<List<CatalogTrait>> campaign) {
+        Map<String, Gene> all = new LinkedHashMap<>(GENES);
+        for (CatalogTrait t : campaign.get()) {
+            Gene g = gene(t);
+            if (g != null) all.put(t.key(), g);
+        }
+        return all;
+    }
+
     private static final List<String> FRESH = List.of("QUENTE", "HORA", "DIA");
     private static final List<String> FRESH_LABEL = List.of("quente (vantagem)", "até 1 hora", "até 1 dia (desvantagem)");
 
@@ -62,17 +84,18 @@ public class DnaAssimilasseTrait extends BaseTrait {
         return view.keySet().stream().filter(k -> k.startsWith("GENE.")).map(k -> k.substring(5)).sorted().toList();
     }
 
-    private static String label(String key) {
-        Gene g = GENES.get(key);
+    private static String label(Map<String, Gene> genes, String key) {
+        Gene g = genes.get(key);
         return g == null ? key : g.name();
     }
 
     @Override
     public List<TraitAction> actions(ActionCtx c) {
+        Map<String, Gene> genes = genes(c.campaignTraits());
         List<String> mine = stored(c.sheet().view());
-        List<TraitAction.Option> owned = mine.stream().map(k -> new TraitAction.Option(k, label(k))).toList();
+        List<TraitAction.Option> owned = mine.stream().map(k -> new TraitAction.Option(k, label(genes, k))).toList();
         List<TraitAction.Option> prey = new ArrayList<>();
-        GENES.forEach((k, g) -> {
+        genes.forEach((k, g) -> {
             if (mine.contains(k)) return;
             for (int i = 0; i < FRESH.size(); i++) {
                 prey.add(new TraitAction.Option(k + "." + FRESH.get(i), g.name() + " — " + FRESH_LABEL.get(i)));
@@ -102,11 +125,12 @@ public class DnaAssimilasseTrait extends BaseTrait {
     }
 
     private void collect(UseCtx c) {
+        Map<String, Gene> genes = genes(c.campaignTraits());
         String[] parts = c.option() == null ? new String[0] : c.option().split("\\.");
-        if (parts.length != 2 || !GENES.containsKey(parts[0]) || !FRESH.contains(parts[1])) {
+        if (parts.length != 2 || !genes.containsKey(parts[0]) || !FRESH.contains(parts[1])) {
             throw new IllegalArgumentException("Opção inválida");
         }
-        Gene g = GENES.get(parts[0]);
+        Gene g = genes.get(parts[0]);
         var s = c.self().sheet();
         int die = c.port().roll("1d20", "Compatibilidade: " + g.name());
         if (!"HORA".equals(parts[1])) {
@@ -120,7 +144,7 @@ public class DnaAssimilasseTrait extends BaseTrait {
 
     private void express(UseCtx c) {
         String key = c.option();
-        Gene g = key == null ? null : GENES.get(key);
+        Gene g = key == null ? null : genes(c.campaignTraits()).get(key);
         int level = key == null ? 0 : c.sheet().get("GENE." + key); // maturação + 1
         if (g == null || level == 0) throw new IllegalArgumentException("Gene fora da Genoteca");
         var st = c.combat();
@@ -157,8 +181,9 @@ public class DnaAssimilasseTrait extends BaseTrait {
 
     @Override
     public List<TraitCounter> counters(ActionCtx c) {
+        Map<String, Gene> genes = genes(c.campaignTraits());
         return stored(c.sheet().view()).stream()
-                .map(k -> new TraitCounter(k, "Gene " + label(k) + " (maturação)", c.sheet().get("GENE." + k) - 1, 3))
+                .map(k -> new TraitCounter(k, "Gene " + label(genes, k) + " (maturação)", c.sheet().get("GENE." + k) - 1, 3))
                 .toList();
     }
 }

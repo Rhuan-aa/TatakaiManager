@@ -59,6 +59,18 @@ class OndaQuatroDnaTest {
     }
 
     @Test
+    void coletaTracoCriadoNaCampanha() {
+        var campaign = java.util.List.of(new CatalogTrait("c-1", "Garras de Gelo", "PHYSICAL", "RARE"),
+                new CatalogTrait("c-2", "Mente Afiada", "MENTAL", "RARE"));
+        var ctx = new ActionCtx(me, combat, sheet, false, false, 1, 0, () -> campaign);
+        assertThat(p.actions(ctx).stream().filter(a -> a.id().equals("COLETAR")).findFirst().orElseThrow().options())
+                .extracting(TraitAction.Option::id).contains("c-1.QUENTE").doesNotContain("c-2.QUENTE");
+        when(port.roll(eq("1d20"), anyString())).thenReturn(19, 19);
+        p.use("COLETAR", new UseCtx(me, null, "c-1.QUENTE", 0, combat, sheet, port, () -> campaign));
+        assertThat(sheet.get("GENE.c-1")).isEqualTo(1);
+    }
+
+    @Test
     void expressarConcedeTraco() {
         sheet.put("GENE.MAOS_RAPIDAS", 1);
         sheet.put("GENE.OSSAGEM", 4);

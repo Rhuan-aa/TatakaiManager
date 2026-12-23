@@ -24,7 +24,11 @@ import com.tatakai.manager.trait.plugin.UseCtx;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import com.tatakai.manager.catalog.repository.TraitDefinitionRepository;
+import com.tatakai.manager.trait.plugin.CatalogTrait;
+import java.util.function.Supplier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,6 +51,14 @@ public class TraitRegistry {
 
     /** Plugin da ficha + o traço que o trouxe (próprio ou quem o concede). */
     private record Owned(TraitPlugin plugin, CharacterTrait row) {}
+
+    private TraitDefinitionRepository traitDefinitions;
+
+    @Autowired
+    public TraitRegistry(List<TraitPlugin> all, TraitDefinitionRepository traitDefinitions) {
+        this(all);
+        this.traitDefinitions = traitDefinitions;
+    }
 
     public TraitRegistry(List<TraitPlugin> all) {
         for (TraitPlugin p : all) {
@@ -219,7 +231,18 @@ public class TraitRegistry {
 
     private ActionCtx scoped(ActionCtx c, Owned o) {
         return new ActionCtx(c.self(), combatState(c.self(), o), sheetState(o), c.inCombat(), c.master(), c.round(),
-                mods(c.self().sheet()).mutationsBonus());
+                mods(c.self().sheet()).mutationsBonus(), campaignTraits(c.self().sheet()));
+    }
+
+    /** Traços criados pela campanha da ficha (lido só se um plugin pedir). Chave "c-<id>". */
+    private Supplier<List<CatalogTrait>> campaignTraits(CharacterSheet s) {
+        return () -> {
+            if (traitDefinitions == null || s.getCampaignMember() == null) return List.of();
+            return traitDefinitions.findByCampaignId(s.getCampaignMember().getCampaign().getId()).stream()
+                    .filter(t -> t.getCategory() != null && t.getRarity() != null && !t.isRetired())
+                    .map(t -> new CatalogTrait("c-" + t.getId(), t.getName(), t.getCategory().name(), t.getRarity().name()))
+                    .toList();
+        };
     }
 
     /** Usos por combate/turno morrem com o encontro; por Repouso ou únicos ficam na ficha. */
@@ -345,7 +368,7 @@ public class TraitRegistry {
         Owned o = owned(c.self()).stream().filter(x -> x.plugin().key().equals(key)).findFirst().orElseThrow();
         if (a.maxUses() > 0) usesState(c, o, a.per()).add(usesKey(a.id(), a.per()), 1);
         o.plugin().use(actionId, new UseCtx(c.self(), target, option, quantity, combatState(c.self(), o),
-                sheetState(o), port));
+                sheetState(o), port, campaignTraits(c.self().sheet())));
         return a;
     }
 
