@@ -16,6 +16,10 @@ import SheetsSection from '../../components/sheet/SheetsSection';
 import ApprovalsPanel from '../../components/approvals/ApprovalsPanel';
 import { useApprovals } from '../../components/approvals/useApprovals';
 import { useCampaignTopic } from '../../hooks/useWebSocket';
+import NpcPins from '../../components/npc/NpcPins';
+import { MAX_PINS, useNpcPins } from '../../components/npc/useNpcPins';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function CampaignDetail() {
   const { id } = useParams();
@@ -63,6 +67,12 @@ export default function CampaignDetail() {
   }, [id]);
 
   const isMaster = campaign?.currentUserRole === 'MASTER';
+
+  const { user } = useAuth();
+  const toast = useToast();
+  const { pinned, toggle } = useNpcPins(user?.userId, id, npcs);
+  const togglePin = (npcId) => { if (!toggle(npcId)) toast(`Máximo de ${MAX_PINS} NPCs fixados.`, 'error'); };
+  const openNpc = (npcId) => { setFocus({ npcId }); setActiveTab('NPCs'); };
 
   const goTab = (t) => { setFocus(null); setActiveTab(t); };
   const approvals = useApprovals(id, isMaster);
@@ -158,7 +168,8 @@ export default function CampaignDetail() {
             )}
 
             {activeTab === 'NPCs' && (
-              <NpcSection campaignId={id} isMaster={isMaster} npcs={npcs} setNpcs={setNpcs} />
+              <NpcSection campaignId={id} isMaster={isMaster} npcs={npcs} setNpcs={setNpcs} focusNpcId={focus?.npcId}
+                pins={pinned} onTogglePin={togglePin} />
             )}
             {activeTab === 'Fichas' && <SheetsSection campaignId={id} isMaster={isMaster} fightSheetIds={fightSheetIds} focusSheetId={focus?.sheetId} focusSection={focus?.section} npcs={npcs} setNpcs={setNpcs} onSheetOpen={setSheetBack} />}
             {activeTab === 'Agenda' && (
@@ -178,6 +189,11 @@ export default function CampaignDetail() {
               <CampaignSettings campaignId={id} isMaster={isMaster} />
             )}
           </Surface>
+          {/* na aba NPCs a ficha já está na tela */}
+          {isMaster && (
+            <NpcPins campaignId={id} npcs={pinned} active={activeTab !== 'NPCs'} raised={activeTab === 'Combate'}
+              onOpen={openNpc} onUnpin={togglePin} />
+          )}
         </div>
       )}
     </AppShell>

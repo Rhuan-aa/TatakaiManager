@@ -22,7 +22,7 @@ import EditNpcForm from './EditNpcForm';
 import NpcSheetPanel from '../sheet/NpcSheetPanel';
 
 /** Retrato (retângulo vertical) do NPC, com placeholder quando não há imagem. */
-function NpcPortrait({ campaignId, npcId, hasImage, name, className = '' }) {
+export function NpcPortrait({ campaignId, npcId, hasImage, name, className = '' }) {
   const [imageUrl, setImageUrl] = useState(null);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ const plain = (t) => (t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 const DESKTOP = '(min-width: 1024px)';
 
 /** Linha da lista: miniatura, nome e se está oculto (Mestre). */
-function NpcRow({ npc, campaignId, isMaster, active, onSelect }) {
+function NpcRow({ npc, campaignId, isMaster, active, pinned, onSelect }) {
   const hidden = isMaster && !npc.visible;
   return (
     <button type="button" className={`npc-row ${hidden ? 'is-locked' : ''}`} aria-current={active ? 'true' : undefined} onClick={() => onSelect(npc.id)}>
@@ -84,6 +84,7 @@ function NpcRow({ npc, campaignId, isMaster, active, onSelect }) {
           {!hidden && (npc.combatReady ? 'Pronto p/ combate' : 'Ficha simples')}
         </span>
       </span>
+      {pinned && <Icon name="pin" size={16} />}
     </button>
   );
 }
@@ -123,11 +124,11 @@ function NpcRelation({ npc, campaignId, isMaster, userId }) {
   );
 }
 
-export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
+export default function NpcSection({ campaignId, isMaster, npcs, setNpcs, focusNpcId, pins = [], onTogglePin }) {
   const toast = useToast();
   const { user } = useAuth();
   const [creating, setCreating] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(focusNpcId ?? null); // vindo de um card fixado
   const [editing, setEditing] = useState(false);
   const [details, setDetails] = useState({});
   const [error, setError] = useState('');
@@ -311,6 +312,7 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   const shown = npcs.filter((n) => plain(n.name).includes(plain(query.trim())));
   const busy = creating || associating;
   const npc = selectedDetail;
+  const isPinned = (id) => pins.some((p) => p.id === id);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -342,7 +344,7 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
         <ul className="npc-list">
           {shown.map((n) => (
             <li key={n.id}>
-              <NpcRow npc={n} campaignId={campaignId} isMaster={isMaster} active={!busy && n.id === selected?.id} onSelect={select} />
+              <NpcRow npc={n} campaignId={campaignId} isMaster={isMaster} active={!busy && n.id === selected?.id} pinned={isMaster && isPinned(n.id)} onSelect={select} />
             </li>
           ))}
         </ul>
@@ -436,6 +438,10 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
                 <div className="no-print flex flex-wrap items-center gap-2">
                   <button type="button" className="btn-primary text-sm" disabled={!npc} onClick={() => setEditing(true)}>
                     <Icon name="pencil" size={16} /> Editar
+                  </button>
+                  <button type="button" className="btn-secondary text-sm" aria-pressed={isPinned(selected.id)} onClick={() => onTogglePin(selected.id)}
+                    title="Card na lateral direita nas outras abas, com atributos e recursos">
+                    <Icon name="pin" size={16} /> {isPinned(selected.id) ? 'Fixado' : 'Fixar'}
                   </button>
                   <button type="button" className="btn-secondary text-sm" aria-pressed={selected.visible} onClick={() => toggleVisibility(selected)}
                     title="Clique para alternar o que os jogadores veem">

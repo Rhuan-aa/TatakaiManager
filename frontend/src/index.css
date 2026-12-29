@@ -1229,6 +1229,47 @@ select.field {
 .npc-head { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; background: var(--panel-bg); border-bottom: 3px solid var(--line); }
 /* a ficha quebra pela largura da tela, mas aqui divide espaço com a lista */
 .npc-head ~ * { min-width: 0; }
+
+/* NPCs fixados: faixa à direita (abaixo da barra lateral e das telas de ação, acima do conteúdo) */
+.npc-pins { display: none; }
+@media screen and (min-width: 1024px) {
+  main:has(.npc-pins) { padding-right: 5.5rem; }
+  .npc-pins { display: block; position: fixed; z-index: 35; top: 1rem; bottom: 1rem; right: 0.75rem; width: 3.5rem; pointer-events: none; }
+  .npc-pins.is-raised { bottom: 10rem; } /* botões fixos do combate */
+}
+.npc-pins ul { display: flex; flex-direction: column; gap: 6px; }
+.npc-pin-card { display: block; width: 3.5rem; border: 3px solid var(--line); background: var(--panel-bg); box-shadow: 3px 3px 0 var(--line); cursor: pointer; pointer-events: auto; }
+.npc-pin-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.npc-pin-img { display: block; height: 3.1rem; overflow: hidden; }
+.npc-pin-hp { display: block; height: 6px; border-top: 2px solid var(--line); background: var(--bg); }
+.npc-pin-hp > span { display: block; height: 100%; background: var(--meter-hp); }
+.npc-pop { position: absolute; right: 100%; top: 0; width: 19rem; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem;
+  border: var(--border-w) solid var(--line); background: var(--panel-bg); box-shadow: var(--shadow-hard); pointer-events: auto;
+  visibility: hidden; opacity: 0; translate: 1.5rem 0; rotate: 1.5deg; transform-origin: right center; }
+/* o atraso só na abertura evita abrir sem querer a caminho da barra de rolagem */
+.npc-pin:hover .npc-pop, .npc-pin:focus-within .npc-pop { visibility: visible; opacity: 1; translate: 0 0; rotate: 0deg;
+  transition: opacity 0.14s 0.12s, translate 0.24s 0.12s cubic-bezier(0.2, 1.5, 0.4, 1), rotate 0.24s 0.12s cubic-bezier(0.2, 1.5, 0.4, 1), visibility 0s 0.12s; }
+/* saída mais curta que a entrada; a visibilidade só cai no fim dela */
+.npc-pop { transition: opacity 0.12s, translate 0.12s, rotate 0.12s, visibility 0s 0.12s; }
+/* cards entram da direita, um atrás do outro, e avançam quando apontados (o li não se move: o painel é posicionado pela faixa) */
+.npc-pin-card { transition: translate 0.18s cubic-bezier(0.2, 1.6, 0.4, 1), box-shadow 0.18s; animation: npc-pin-in 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+.npc-pin:nth-child(2) .npc-pin-card { animation-delay: 40ms; } .npc-pin:nth-child(3) .npc-pin-card { animation-delay: 80ms; }
+.npc-pin:nth-child(4) .npc-pin-card { animation-delay: 120ms; } .npc-pin:nth-child(5) .npc-pin-card { animation-delay: 160ms; }
+.npc-pin:nth-child(n+6) .npc-pin-card { animation-delay: 200ms; }
+.npc-pin:hover .npc-pin-card, .npc-pin:focus-within .npc-pin-card { translate: -8px 0; box-shadow: 6px 3px 0 var(--accent); }
+.npc-pin-hp > span, .npc-pop .meter-fill { transition: width 0.3s ease-out; }
+@keyframes npc-pin-in { from { translate: 5rem 0; opacity: 0; } }
+.npc-step { width: 1.75rem; height: 1.75rem; border: 2px solid var(--line); font-weight: 800; line-height: 1; cursor: pointer; }
+.npc-step:hover { background: var(--accent); color: #fff; }
+.npc-value { width: 2.75rem; height: 1.75rem; text-align: right; font-size: 1.25rem; padding: 0 3px; background: var(--bg); border: 2px solid var(--line); }
+.npc-step:focus-visible, .npc-value:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.npc-pop-attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
+.npc-pop-attrs > div { border: 2px solid var(--line); padding: 2px 0 4px; }
+.npc-pop-attrs dt { font-size: 0.65rem; font-weight: 800; background: var(--ink); color: var(--paper); margin-top: -2px; }
+.npc-pop-attrs dd { font-size: 1.5rem; line-height: 1.1; }
+.npc-pop-attrs dd.npc-pop-mod { font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .npc-pop, .npc-pin-card, .npc-pin-hp > span, .npc-pop .meter-fill { transition: none; animation: none; } }
+html[data-fx='reduced'] :is(.npc-pop, .npc-pin-card, .npc-pin-hp > span, .npc-pop .meter-fill) { transition: none; animation: none; }
 @media (min-width: 1280px) { .npc-detail .sheet-overview { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); } .npc-detail .sheet-overview > :nth-child(3) { grid-column: 1 / -1; } }
 @media (min-width: 1700px) { .npc-detail .sheet-overview { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(0, 1fr); } .npc-detail .sheet-overview > :nth-child(3) { grid-column: auto; } }
 .npc-detail .sheet-overview:has(> :nth-child(2):empty) { grid-template-columns: minmax(0, 1fr); }
