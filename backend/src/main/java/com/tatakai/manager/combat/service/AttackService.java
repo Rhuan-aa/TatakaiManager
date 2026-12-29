@@ -1084,9 +1084,6 @@ public class AttackService {
                         && ("Wrestling".equalsIgnoreCase(moveArt) || a.getBasicAttack() == BasicAttack.AGARRAO)) {
                     martial.addCounter(e, att, attSheet, "LUTA_EM_CADEIA", tp.getId(), 1);
                 }
-                if (fa.hasArtNamed("MMA") && "MMA".equalsIgnoreCase(moveArt)) {
-                    att.setFluidSwitchUsed(false);
-                }
             }
             if ((r.outcome() == AttackOutcome.MISS || r.outcome() == AttackOutcome.DODGED
                     || r.outcome() == AttackOutcome.COUNTERED)
@@ -1130,10 +1127,7 @@ public class AttackService {
             }
             switch (r.outcome()) {
                 case DEFENDED -> martial.fire(e, rp, rsh, "DEFEND_SUCCESS", att.getId(), null);
-                case DODGED -> {
-                    martial.fire(e, rp, rsh, "DODGE_SUCCESS", att.getId(), null);
-                    if (mu.defender().hasArtNamed("MMA")) rp.setFluidSwitchUsed(false);
-                }
+                case DODGED -> martial.fire(e, rp, rsh, "DODGE_SUCCESS", att.getId(), null);
                 case COUNTERED -> martial.fire(e, rp, rsh, "COUNTER_SUCCESS", att.getId(), null);
                 default -> { }
             }

@@ -10,7 +10,7 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRACOS = ROOT / "contexto/traço/TRAÇOS"
+TRACOS = ROOT / "contexto/traco/TRAÇOS"
 ARTES = ROOT / "contexto/artes marciais/ARTES MARCIAIS/Clássicas"
 OUT = ROOT / "backend/src/main/resources/catalog"
 
@@ -704,7 +704,7 @@ def structure_borrowed(arts):
 SPECS = ROOT / "contexto/specs/SPECS"
 CONHEC = ROOT / "contexto/conhecimentos/CONHECIMENTO"
 SPEC_RARITIES = [("Genérico", "GENERIC"), ("Comum", "COMMON"), ("Raro", "RARE"), ("Épico", "EPIC"),
-                 ("Lendário", "LEGENDARY"), ("Mítico", "MYTHIC"), ("Divino", "DIVINE")]
+                 ("Lendário", "LEGENDARY"), ("Mítico", "MYTHIC"), ("Hereditário", "MYTHIC"), ("Divino", "DIVINE")]
 ART_WEAPON = {"Morte Branca": "Facas", "Arte da Espada de Lâmina Cega": "Espadas"}  # classe de arma das técnicas
 RESTRICTED = {"arte da guerra", "submundo do crime", "conspiracoes verdadeiras", "mundo perdido"}  # (R) do capítulo
 LEVELS = {"basico": "BASIC", "intermediario": "INTERMEDIATE", "avancado": "ADVANCED", "especialista": "EXPERT"}
@@ -818,6 +818,18 @@ def dump(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def keep_missing(path, data):
+    """O export do Notion às vezes vem sem páginas que já existiam: mantém o item do seed anterior e avisa.
+    Para remover de verdade, apague-o do JSON depois de rodar."""
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    have = {x["name"] for x in data}
+    for i, x in enumerate(old):
+        if x["name"] not in have:
+            data.insert(min(i, len(data)), x)
+            print(f"AVISO: {path.name}: '{x['name']}' não veio no export; mantido")
+    return data
+
+
 def main():
     traits, tstats = build_traits()
     arts = [build_art(f) for f in sorted(ARTES.glob("*.md"), key=lambda p: noacc(p.name))]
@@ -833,9 +845,9 @@ def main():
     dump(OUT / "traits.json", traits)
     structure_arts(arts)
     structure_borrowed(arts)
-    dump(OUT / "arts.json", arts)
+    dump(OUT / "arts.json", keep_missing(OUT / "arts.json", arts))
     specs, knowledge = build_specs(), build_knowledge()
-    dump(OUT / "specs.json", specs)
+    dump(OUT / "specs.json", keep_missing(OUT / "specs.json", specs))
     dump(OUT / "knowledge.json", knowledge)
     print(f"specs.json: {len(specs)} specs | knowledge.json: {len(knowledge)} conhecimentos")
     print(f"traits.json: {len(traits)} traços")

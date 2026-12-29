@@ -160,7 +160,7 @@ export function GuardMenu({ ctx, color, onSubmit, onCancel }) {
 }
 
 const NO_BASE = '__none';
-/** Trocar base: entrar (1 PA), sair (1 PA) ou trocar de uma para outra (2 PA); 0 PA com Troca Fluida/MMA/Ginga (servidor decide). */
+/** Trocar base: entrar (1 PA), sair (1 PA) ou trocar de uma para outra (2 PA); 0 PA com Troca Fluida/Ginga (servidor decide). */
 export function BaseMenu({ ctx, color, onSubmit, onCancel }) {
   const { p, paReason } = ctx;
   const [base, setBase] = useState('');
@@ -171,7 +171,7 @@ export function BaseMenu({ ctx, color, onSubmit, onCancel }) {
       onConfirm={() => onSubmit({ action: 'CHANGE_BASE', baseId: base === NO_BASE ? null : base })}>
       <p className="text-xs">
         Base atual: <strong>{p.activeBaseName ?? 'nenhuma'}</strong>. Entrar ou sair: 1 PA · trocar de base: 2 PA
-        (Troca Fluida, MMA e Ginga podem reduzir o custo).
+        (Troca Fluida e Ginga podem reduzir o custo).
       </p>
       {p.activeBaseId && <OptionButton title="Sair da base" detail="Fica sem base ativa" selected={base === NO_BASE} onClick={() => setBase(NO_BASE)} />}
       {(p.bases ?? []).map((b) => (

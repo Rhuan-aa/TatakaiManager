@@ -604,10 +604,10 @@
         "range": "Curto",
         "side": null,
         "assembly": "Controle, Amarrar (único, 5), Precisão +1 (1)",
-        "complexity": 4,
-        "trainingPoints": 4,
-        "spCost": "8",
-        "spCostBase": 8,
+        "complexity": 6,
+        "trainingPoints": 6,
+        "spCost": "10",
+        "spCostBase": 10,
         "variations": [
           {
             "name": null,
@@ -2304,11 +2304,92 @@
         ],
         "effect": "Redução de Dano 2 contra todo dano físico e +2 para resistir a Empurrar, Derrubar e Quebrar Base. Manter a base custa 1 SP por turno.",
         "restrictions": "enquanto nela, o lutador não pode Esquivar e só usa técnicas de Entertainment Wrestling e ataques básicos. Se ele se afastar voluntariamente do oponente, a base se desfaz.",
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 14,
-        "items": []
+        "function": "Postura",
+        "assembly": "Hulk Up (única, 7), Persona (única, 3), Calejamento 2 contra todo dano físico (6), Enraizado +2 (não afim, 2), Reação Proibida: Esquiva (−4), Exclusiva de Arte (−3), Sem Recuo (−1), Exaustiva (−1)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "items": [
+          {
+            "module": null,
+            "label": "Hulk Up",
+            "qty": 1,
+            "cost": 7,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Persona",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Calejamento",
+            "label": "Calejamento 2 contra todo dano físico",
+            "qty": 3,
+            "cost": 6,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Enraizado",
+            "label": "Enraizado +2",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": true,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Reação Proibida",
+            "label": "Reação Proibida: Esquiva",
+            "qty": 1,
+            "cost": -4,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exclusiva de Arte",
+            "label": "Exclusiva de Arte",
+            "qty": 1,
+            "cost": -3,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Sem Recuo",
+            "label": "Sem Recuo",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exaustiva",
+            "label": "Exaustiva",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
       }
     ],
     "techniques": [
@@ -3027,182 +3108,1077 @@
   {
     "name": "Jiu-Jitsu Brasileiro",
     "category": "CLASSIC",
-    "rank": "Comum",
+    "rank": "Clássica",
     "martialType": "Raspagem",
     "attackSpecializations": [
-      "Agarrões (Constrições)"
+      "Agarrões",
+      "Projeções",
+      "Constrições"
     ],
     "reactionSpecializations": [
       "Defesa",
       "Contra-Ataque"
     ],
     "requirement": null,
-    "description": "Nascido da fusão entre tradição estrangeira e a malandragem típica do povo do Brasil, o Jiu-Jitsu Brasileiro é uma arte refinada e brutal. Sua origem remonta ao Reinado de Lotiris, onde mestres da arte marcial conhecida como Jiu-Jitsu — vinda de terras orientais e inspirada diretamente no Judô de Galadiel — ensinaram seus princípios a lutadores locais. No entanto, foi nas vielas, becos e academias improvisadas do Brasil que essa arte floresceu de maneira singular.\nAo contrário de seus predecessores que priorizavam o arremesso e a disciplina rígida, o Jiu-Jitsu Brasileiro mergulhou no combate de solo, em finalizações, alavancas e estrangulamentos, tornando o chão o campo de batalha perfeito para os fracos dominarem os fortes. Sua essência é a técnica sobre a força, a inteligência sobre a brutalidade.\nAqueles que dominam essa arte são como serpentes sorrateiras: quietos, mas letais. O Jiu-Jitsu Brasileiro tornou-se uma das artes mais temidas do continente de Zenturia, e seus mestres são tratados com o mesmo respeito que reis guerreiros. Dizem que um verdadeiro praticante nunca entra em combate — ele apenas espera o oponente cair por conta própria.",
-    "sections": [],
-    "passives": [
+    "description": "Nascido da fusão entre a tradição estrangeira e a malandragem do povo do Brasil, o Jiu-Jitsu Brasileiro é uma arte refinada e brutal. Sua origem remonta ao Reinado de Lotiris, onde mestres do Jiu-Jitsu vindo das terras orientais, inspirado diretamente no Judô de Galadiel, ensinaram seus princípios a lutadores locais. Mas foi nas vielas, nos becos e nas academias improvisadas do Brasil que a arte floresceu de um jeito que ninguém tinha previsto.\nAo contrário de seus antecessores, que priorizavam a projeção e a disciplina rígida, o Jiu-Jitsu Brasileiro mergulhou no chão. Os brasileiros perceberam que a maioria das lutas termina no solo, e que lá a força conta muito menos do que parece: um corpo deitado não tem base para empurrar, e quem sabe onde pôr o quadril controla quem sabe bater. Nasceu ali uma doutrina simples, repetida em todo tatame do país: posição antes da submissão. Primeiro se raspa, se passa, se monta, se pega as costas; só então, quando o oponente não tem mais para onde ir, vem a chave ou o estrangulamento.\nQuem domina essa arte é como uma serpente: quieto, paciente e letal. O Jiu-Jitsu Brasileiro se tornou uma das artes mais temidas do continente de Zenturia, e seus mestres são tratados com o respeito que se dá a reis guerreiros. Dizem que um verdadeiro praticante nunca entra em combate: ele apenas espera o oponente cair por conta própria.",
+    "sections": [
       {
-        "name": "Pegada pelas Costas",
-        "group": "Bases",
-        "description": "O usuário escala para as costas do oponente (esteja ele em pé ou no chão) e insere as duas pernas na parte interna das coxas do adversário (os \"ganchos\"), travando o tronco com uma pegada de \"cinto de segurança\" (um braço por cima do ombro, outro por baixo da axila).\n\n- Efeito: O oponente não consegue enxergar os ataques chegando. O alvo sofre Desvantagem em todas as rolagens de Reação (Bloqueio/Esquiva) contra o usuário. Além disso, o alvo não pode direcionar Ataques Básicos ou Técnicas físicas em linha reta contra o usuário (pois ele está fisicamente colado às suas costas).\n  - O Peso Morto: O alvo deve carregar o peso do usuário. Seu Deslocamento é reduzido à metade e ele perde a capacidade de Saltar ou realizar ações de movimento rápido (Dash).\n  - Finalização: Estrangulamentos aplicados a partir desta base recebem +2 de Acerto e a margem de Acerto Crítico da técnica é reduzida em 1 (ex: crítico no 19-20)."
+        "name": "Técnicas Emprestadas",
+        "text": "O Jiu-Jitsu Brasileiro nasceu do Judô de Galadiel e nunca esqueceu disso. Em cada graduação, uma técnica emprestada pode ocupar espaço ao mesmo tempo.\n\n| Graduação | Emprestadas (Judô) |\n|---|---|\n| Iniciante | O-Goshi |\n| Intermediário | Juji Gatame |\n| Mestre | Okuri-Eri-Jime |"
       },
       {
-        "name": "Arte Suave (Posição antes da Submissão)",
+        "name": "Critério de Vitória",
+        "text": "Finalização. O duelo de graduação é disputado de quimono e termina na finalização: o oponente bate no chão, desistindo, ou desmaia em uma Constrição. Se ninguém finalizar em 10 rodadas, vence quem somou mais pontos, marcados a cada melhora de posição: 2 pela raspagem, 3 pela passagem de guarda e 4 por montar ou pegar as costas. São proibidos no duelo os golpes de qualquer tipo, e a Chave de Calcanhar só é permitida entre lutadores de graduação Mestre.\n\nExemplo do Grão-Mestre: \"O rapaz é maior, mais forte, e passa os primeiros minutos tentando provar isso: empurra, levanta, bate o velho contra o chão. O velho não se importa. Só ajusta o quadril, de novo e de novo, e cada empurrão termina com o rapaz um pouco mais torto do que começou. No quarto minuto, o rapaz está por baixo e não sabe como chegou lá. No quinto, sente um braço deslizando por baixo do queixo. No sexto, bate no chão três vezes, sem ar, e o velho solta na hora, como quem devolve uma coisa emprestada\"."
+      }
+    ],
+    "passives": [
+      {
+        "name": "Posição antes da Submissão",
         "group": "Passivas",
-        "description": "O Jiu-Jitsu não tenta superar a força do oponente com mais força; ele utiliza a biomecânica e o centro de gravidade do inimigo contra ele mesmo. O praticante entende que o solo é o seu oceano, e o oponente não sabe nadar.\n\n- Transição Fluida: Diferente dos lutadores em pé que precisam plantar os pés no chão, o grappler flui como água. O usuário pode trocar de Base de Jiu-Jitsu (desde que cumpra os requisitos de estar no chão) como uma Ação Livre uma vez por turno.\n- Quebra de Estrutura: O domínio de membros destrói qualquer postura. Se o usuário utilizar uma técnica de Jiu-Jitsu que agarre, trave ou imobilize um braço ou perna que o oponente precisa para manter sua Base atual, a Base do oponente é Quebrada Imediatamente (ele perde todos os bônus da postura dele).\n- A Fraqueza (Restrição): Focado inteiramente na luta agarrada e em encurtar a distância, o usuário sofre uma penalidade permanente de 3 em qualquer rolagem de Trocação em Pé (Ataques e Defesas com socos e chutes em pé)."
+        "description": "O Jiu-Jitsu não tenta superar a força com mais força: ele tira do oponente, uma posição de cada vez, tudo o que a força precisaria para funcionar. Cada raspagem, cada passagem de guarda, cada montada é um degrau, e o praticante só procura a finalização quando já está no alto da escada.\n\n- Jogo de Guarda: de costas no chão, o lutador não sofre as penalidades de Derrubado em técnicas, ataques e reações de Jiu-Jitsu. Para ele, estar por baixo é uma posição de luta, e não de derrota.\n- Domínio: contra um oponente no chão, o lutador acumula Domínio, de 0 a 3. Ele recebe +1 Domínio sempre que melhora de posição contra esse oponente: ao entrar na Montada ou na Pegada pelas Costas, ou quando uma técnica de Jiu-Jitsu diz que ele raspa ou passa a guarda. Cada ponto de Domínio concede +1 no acerto das Constrições de Jiu-Jitsu contra esse oponente e impõe −1 nos testes dele para escapar delas. O Domínio zera quando o oponente se levanta, fica por cima do lutador ou se solta de todo agarre.\n- Fora do Chão: o lutador sofre −2 no acerto de técnicas e ataques de Trocação feitos em pé."
+      },
+      {
+        "name": "Controle Proporcional",
+        "group": "Passivas",
+        "description": "Em luta de verdade ninguém bate no chão: o braço quebra, o pescoço apaga, e o adversário não pede para parar. O que o Jiu-Jitsu oferece é a escolha. Quem domina a posição decide também o quanto vai ferir, e é por isso que a arte sobreviveu à rua, aos quartéis e às portas de casa noturna, onde deter sem destruir vale mais do que vencer.\n\nAo aplicar uma Constrição de Jiu-Jitsu, e no início de cada turno em que a mantém, o lutador declara se controla ou se finaliza, sem custo. Mudar de uma para a outra é Ação Livre.\n\n- Controlar: a Constrição causa apenas dano de SP, e nenhum efeito de lesão se aplica (braço, ombro ou perna inútil, Manco). Em estrangulamentos, o lutador decide o instante do desmaio, e o alvo desmaia sem sequelas nem risco de morte. O alvo continua Imobilizado pelo tempo em que o lutador mantiver a posição.\n- Finalizar: a Constrição segue todas as regras da técnica, com lesões, desmaio e as consequências do estrangulamento prolongado.\n\nSoltar um alvo que está sendo controlado é Ação Livre."
       }
     ],
     "bases": [
       {
-        "name": "Guarda Cadeado",
+        "name": "Guarda Cadeado (Guarda Fechada)",
         "graduation": "BEGINNER",
-        "description": "A posição mais icônica da defesa de chão. Estando de costas para o solo e com o oponente entre suas pernas, o lutador cruza os tornozelos nas costas do inimigo, prendendo-o na altura da cintura. Com os quadris conectados, o usuário controla a postura do adversário, quebrando seu equilíbrio constantemente para impedir que ele gere força para desferir socos pesados.\n\n- O Efeito: Enquanto o oponente estiver preso em sua Guarda Cadeado, ele não consegue gerar torque para golpear. Qualquer ataque físico que o oponente tente fazer contra você sofre Desvantagem e perde metade do bônus de dano fixo do ataque.\n  - A Alavanca: Por ter o controle do quadril do inimigo, o usuário ganha +2 nas rolagens para aplicar Estrangulamentos, Chaves de Braço ou técnicas de Raspagem (inverter a posição para ficar por cima).",
-        "rules": [],
-        "effect": null,
+        "description": "A posição mais icônica da defesa de chão. De costas para o solo, com o oponente entre as pernas, o lutador cruza os tornozelos nas costas dele e prende o quadril do outro ao seu. Daí em diante, cada vez que o oponente tenta se erguer para golpear, o lutador puxa com as pernas e ele cai para a frente; cada vez que tenta empurrar, o quadril escapa para o lado. Quem está dentro da guarda não consegue gerar força, e quem não gera força não bate forte.",
+        "rules": [
+          {
+            "name": "Quebrar Postura",
+            "text": "só pode ser usada de costas no chão. Com um oponente adjacente, o lutador pode fechar as pernas em torno dele com um Agarrão feito como Ação Menor. Se acertar, o oponente fica Agarrado pelas pernas. Um oponente preso na guarda ataca o lutador com desvantagem e não soma ao dano bônus vindos de bases."
+          }
+        ],
+        "effect": "+2 no acerto de técnicas e ataques de Raspagem.",
         "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
+        "function": "Postura",
+        "assembly": "Quebrar Postura (única, 4), Precisão +2 em Raspagem (2), Posição: só no chão (−1)",
+        "complexity": 5,
         "trainingPoints": 5,
-        "items": []
-      },
-      {
-        "name": "Montada",
-        "graduation": "BEGINNER",
-        "description": "O usuário está por cima, com os joelhos plantados no solo nas laterais do tronco do oponente, sentando-se sobre seu abdômen ou peito. Todo o peso do lutador esmaga o diafragma do inimigo, dificultando a respiração e anulando completamente a mobilidade de seus quadris.\n\n- Requisito: O usuário deve estar por cima de um oponente Caído/Derrubado.\n- O Efeito: O oponente sob a montada tem seu deslocamento reduzido a Zero e sofre -2 em qualquer Reação (Esquiva/Bloqueio). Ele não pode se levantar até que vença um Teste de Força ou Destreza Contestado contra o usuário para \"repor a guarda\" ou escapar.\n- Finalização: Quaisquer Técnicas de Constrição (Chaves e Estrangulamentos) utilizadas a partir desta base causam +1d2 de Dano Adicional.",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 8,
-        "items": []
+        "items": [
+          {
+            "module": null,
+            "label": "Quebrar Postura",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +2 em Raspagem",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição: só no chão",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
       },
       {
         "name": "Guarda Aranha",
         "graduation": "BEGINNER",
-        "description": "O usuário, de costas para o chão, domina as mangas (ou os pulsos) do oponente com as mãos, enquanto planta as solas dos pés nas dobras dos cotovelos (bíceps) do adversário. Ao esticar uma perna e flexionar a outra de forma alternada, o usuário manipula o oponente como uma marionete, destruindo sua base e o mantendo a uma distância segura, impossibilitando-o de usar os braços para atacar ou se defender.\n\n- O Efeito: O oponente preso na Guarda Aranha fica com os braços \"Impedidos\". Ele não pode usar os braços ou as mãos para atacar, utilizar técnicas físicas superiores ou manusear armas até que gaste uma Ação Menor e passe em um Teste de Força para estourar a pegada do usuário. Além disso, o usuário ganha Vantagem em testes de Raspagem e Derrubada contra este alvo.\n- Restrição: Ao usar as pernas como ganchos altos, a parte inferior do corpo do usuário fica exposta. O oponente recebe Vantagem e +2 de Dano em ataques que visem as pernas do usuário.",
-        "rules": [],
-        "effect": null,
+        "description": "De costas para o chão, o lutador segura as duas mangas do oponente e planta as solas dos pés nas dobras dos cotovelos dele. Esticando uma perna e dobrando a outra, ele manipula o oponente como uma marionete: os braços do outro estão presos às mangas, e cada vez que ele tenta usá-los, o pé empurra o cotovelo para fora. A distância é toda do lutador, que decide quando o oponente chega perto e quando é jogado para longe.",
+        "rules": [
+          {
+            "name": "Marionete",
+            "text": "só pode ser usada de costas no chão. Com um oponente no alcance Curto, o lutador pode segurar as mangas dele com um Agarrão feito como Ação Menor. Se acertar, o oponente fica Agarrado pelas mangas, com os braços presos: não pode usar técnicas e ataques de soco ou cotovelada contra o lutador até gastar uma Ação Menor e vencer uma competição de Força contra ele. As técnicas de Raspagem do lutador contra esse oponente têm vantagem no acerto."
+          }
+        ],
+        "effect": "+1 no acerto de técnicas e ataques de Raspagem.",
         "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 3,
-        "items": []
+        "function": "Deslocamento",
+        "assembly": "Marionete (única, 4), Precisão +1 em Raspagem (1, +1 fora da função), Posição: só no chão (−1)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": null,
+            "label": "Marionete",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +1 em Raspagem (+1 fora da função)",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição: só no chão",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Montada",
+        "graduation": "BEGINNER",
+        "description": "O lutador sobe por cima do oponente caído, com os joelhos plantados no chão dos dois lados do tronco dele, e senta sobre o abdômen. Daqui, os quadris do oponente não têm para onde ir, e os braços que ele levanta para se proteger são exatamente os que o praticante vai buscar. É o topo da escada: tudo o que o oponente consegue fazer é tentar descer dela.",
+        "rules": [
+          {
+            "name": "Montar",
+            "text": "só pode ser usada por cima de um oponente Derrubado. O oponente montado não pode se deslocar nem se levantar, sofre −2 nas reações contra o lutador e, para sair, precisa gastar uma Ação Maior e vencer uma competição de Força ou Destreza contra ele, com penalidade no teste igual ao Modificador de Peso do lutador (mínimo 0)."
+          }
+        ],
+        "effect": "+1 de dano em técnicas e ataques de Raspagem.",
+        "restrictions": null,
+        "function": "Transferência de Peso",
+        "assembly": "Marionete (única, 4), Precisão +1 em Raspagem (1, +1 fora da função), Posição: só no chão (−1)",
+        "complexity": 5,
+        "trainingPoints": 5,
+        "items": [
+          {
+            "module": null,
+            "label": "Marionete",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +1 em Raspagem (+1 fora da função)",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição: só no chão",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Pegada pelas Costas",
+        "graduation": "INTERMEDIATE",
+        "description": "O lutador escala para as costas do oponente, em pé ou no chão, passa as duas pernas por dentro das coxas dele, os ganchos, e trava o tronco com um braço por cima do ombro e outro por baixo da axila, o \"cinto de segurança\". O oponente não vê os ataques chegando, não consegue golpear o que está atrás dele, e carrega o peso do praticante para onde for. Dali, só há uma direção: o pescoço.",
+        "rules": [
+          {
+            "name": "Ganchos",
+            "text": "enquanto o lutador estiver nas costas de um oponente que mantém Agarrado, o oponente reage com desvantagem aos ataques do lutador, não pode usar técnicas e ataques de Trocação contra ele e tem a Movimentação reduzida à metade. As Constrições do lutador no pescoço desse oponente recebem +2 no acerto."
+          }
+        ],
+        "effect": "+2 no acerto de técnicas e ataques de Raspagem.",
+        "restrictions": null,
+        "function": "Postura",
+        "assembly": "Marionete (única, 4), Precisão +1 em Raspagem (1, +1 fora da função), Posição: só no chão (−1)",
+        "complexity": 7,
+        "trainingPoints": 7,
+        "items": [
+          {
+            "module": null,
+            "label": "Marionete",
+            "qty": 1,
+            "cost": 4,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +1 em Raspagem (+1 fora da função)",
+            "qty": 1,
+            "cost": 1,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Posição",
+            "label": "Posição: só no chão",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Guarda Infinita",
+        "graduation": "MASTER",
+        "description": "O mestre não tem uma posição preferida: tem todas. Do chão, ele não defende uma finalização de cada vez; ele encadeia. O braço que escapou da chave passa por dentro do triângulo, o pescoço que fugiu do triângulo cai na omoplata, e a omoplata defendida vira uma raspagem. Para o oponente, cada fuga bem-sucedida é a porta de uma sala ainda menor.",
+        "rules": [
+          {
+            "name": "Corrente de Finalizações",
+            "text": "quando um oponente escapa de uma Constrição de Jiu-Jitsu do lutador, ou resiste a uma raspagem dele, o lutador pode, como Ação Livre, usar contra esse oponente outra técnica de Jiu-Jitsu diferente, sem gastar PA, pagando o gasto dela, sendo possível no turno do oponente. Uma vez por rodada."
+          }
+        ],
+        "effect": "+2 no acerto de técnicas e ataques de Raspagem e +4 nas competições de Força ou Destreza em agarres.",
+        "restrictions": "enquanto nela, o lutador só usa técnicas e ataques de Raspagem.",
+        "function": "Postura",
+        "assembly": "Corrente de Finalizações (única, 6), Precisão +2 em Raspagem (2), Tração +4 (não afim, 3), Exclusiva de Tipo: Raspagem (−2)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "items": [
+          {
+            "module": null,
+            "label": "Corrente de Finalizações",
+            "qty": 1,
+            "cost": 6,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +2 em Raspagem",
+            "qty": 2,
+            "cost": 2,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Tração",
+            "label": "Tração +4",
+            "qty": 3,
+            "cost": 3,
+            "kind": "MODULE",
+            "nonAffine": true,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exclusiva de Tipo",
+            "label": "Exclusiva de Tipo: Raspagem",
+            "qty": 1,
+            "cost": -2,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
       }
     ],
     "techniques": [
       {
-        "name": "Chave de braço",
-        "graduation": "BEGINNER",
-        "group": "Técnicas",
-        "description": "A submissão mais clássica do arsenal. O lutador isola um dos braços do oponente entre suas coxas, prende o pulso contra o próprio peito e projeta o quadril para cima, criando uma alavanca perfeita contra a articulação do cotovelo. Não se trata de força, mas de física: o quadril e as pernas do usuário são infinitamente mais fortes que o braço isolado do adversário.\n\n- Requisito: O usuário deve estar em uma base do jiu-jitsu com o alvo no solo.\n- A Mecânica: O usuário realiza um Teste Contestado de Destreza ou Inteligência contra a Força do alvo.\n- A Alavanca: Em caso de sucesso, o braço é isolado e o alvo fica Agarrado. Ele sofre imediatamente 1d6 + Mod. de Força ou Destreza de Dano Físico. O alvo precisa gastar sua Ação Maior em seu turno para tentar escapar.\n- A Ruptura: O dano é aplicado automaticamente no início de cada turno do usuário em que o alvo permanecer preso, sem necessidade de gastar SP novamente. Se o alvo iniciar seu 3º turno consecutivo sem conseguir escapar, a articulação cede: o alvo recebe a condição Braço Fraturado (inutilizando o membro para ataques e soltando o que estiver segurando).",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "range": "Mínimo",
-        "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 8,
-        "spCost": "10",
-        "spCostBase": 10,
-        "variations": [],
-        "extras": []
-      },
-      {
         "name": "Arm Drag",
         "graduation": "BEGINNER",
         "group": "Técnicas",
-        "description": "O lutador domina o pulso ou tríceps do oponente com uma pegada cruzada e puxa o braço dele violentamente para frente e para baixo, usando a força do próprio adversário para desequilibrá-lo e abrir um corredor direto para suas costas. É a ponte perfeita entre a trocação e o domínio no chão.\n\n- Requisito: Ambos devem estar em pé (Nenhum pode estar Derrubado).\n- A Mecânica: O usuário realiza um Teste de Destreza contra Destreza do alvo.\n- O Ponto Cego: Em caso de sucesso, o usuário desliza instantaneamente para as costas do oponente (Flanco/Costas). A partir dessa posição de domínio, o usuário ganha uma Ação Livre imediata que pode ser usada de duas formas:\n1. Aplicar uma Derrubada/Queda imediata sem a necessidade de um novo teste (jogando o alvo no chão e já caindo por cima).\n2. Desferir um Ataque Básico ou Técnica Iniciante com Vantagem na rolagem de acerto.",
-        "rules": [],
-        "effect": null,
+        "description": "O lutador agarra o pulso do oponente com uma mão, o tríceps com a outra, e puxa o braço dele com força para a frente e para baixo, usando o próprio passo do outro para tirá-lo da frente. O oponente passa por ele como uma porta que se abre, e o praticante já está do outro lado: nas costas.",
+        "rules": [
+          {
+            "name": "Corredor das Costas",
+            "text": "ao acertar, o lutador passa às costas do alvo, que fica Agarrado pelas costas. Sem gastar PA, o lutador escolhe: derruba o alvo, que cai Derrubado sem teste de resistência, com o lutador por cima; ou entra na Pegada pelas Costas, se a conhecer."
+          }
+        ],
+        "effect": "o teste da técnica usa Destreza. Exige que o lutador e o alvo estejam em pé.",
         "restrictions": null,
         "range": "Curto",
         "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 3,
-        "spCost": "4",
-        "spCostBase": 4,
-        "variations": [],
+        "assembly": "Controle, Atributo Alternativo (1), Corredor das Costas (único, 4), Exige Posição (−1)",
+        "complexity": 4,
+        "trainingPoints": 4,
+        "spCost": "9",
+        "spCostBase": 9,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Corredor das Costas",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Chave de braço",
+        "graduation": "BEGINNER",
+        "group": "Técnicas",
+        "description": "A finalização mais clássica do arsenal. O lutador isola um braço do oponente entre as coxas, prende o pulso contra o próprio peito com o polegar para cima e projeta o quadril. As pernas e o quadril de um corpo inteiro trabalham contra um único cotovelo. O oponente tem alguns segundos para bater, e depois não tem mais nada a decidir.",
+        "rules": [
+          {
+            "name": "Hiperextensão",
+            "text": "enquanto o alvo estiver Imobilizado pela técnica, ele sofre o dano dela outra vez no início de cada turno do lutador. Se o alvo começar o seu terceiro turno seguido preso, o cotovelo cede: o braço fica Inutilizado até o próximo Repouso Tratado."
+          }
+        ],
+        "effect": "causa 1d6 + mod. de Destreza de dano, e o alvo fica Imobilizado (resistido por Força). Exige o alvo no chão, sob o lutador ou na guarda dele.",
+        "restrictions": null,
+        "range": "Mínimo",
+        "side": null,
+        "assembly": "Controle, Dado Maior ×2 (2), Atributo Alternativo (1), Prender (2), Hiperextensão (único, 3), Exige Posição (−1)",
+        "complexity": 7,
+        "trainingPoints": 7,
+        "spCost": "12",
+        "spCostBase": 12,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Hiperextensão",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
         "extras": []
       },
       {
         "name": "Triângulo",
         "graduation": "BEGINNER",
         "group": "Técnicas",
-        "description": "Aplicado geralmente por baixo, o usuário laça o pescoço e um dos braços do oponente com as próprias pernas, fechando um \"triângulo\" com os joelhos e tornozelos. A pressão não é na traqueia, mas nas artérias carótidas. Sem sangue no cérebro, a força do alvo é irrelevante; o desmaio é biológico e inevitável.\n\n- Requisito: O usuário deve estar deitado/no chão (Guarda Cadeado ou Aranha).\n- A Mecânica: O usuário realiza um Teste de Destreza. Como o golpe estrangula, o usuário escolhe onde o oponente sentirá o peso: forçando o alvo a resistir com Força (tentando levantar o usuário) ou Constituição (tentando suportar a asfixia).\n- O Apagão (Dano na Estamina): Se tiver sucesso, o alvo fica Imobilizado. A técnica ataca o fôlego e a consciência: ela causa 1d6 + Mod. de Inteligência ou Destreza de dano direto aos Pontos de Estamina (SP) do alvo. O inimigo precisa gastar uma Ação Inteira para tentar estourar o cadeado das pernas.\n- Areia na Ampulheta: O triângulo fica mais justo a cada segundo. O dano de SP é repetido a cada turno, e aumenta em +1d4 de dano de SP extra a cada turno que o oponente passa preso, o qual não é aumentado por escala de força. Se o SP do alvo chegar a 0 devido a esta técnica, ele cai Inconsciente imediatamente.",
-        "rules": [],
-        "effect": null,
+        "description": "De baixo, o lutador laça o pescoço e um braço do oponente com as pernas e fecha um triângulo com a dobra do joelho sobre o próprio tornozelo. O braço preso do oponente aperta a própria carótida de um lado, a coxa do praticante aperta do outro, e o sangue para de chegar. A força do oponente é irrelevante: o desmaio é biológico.",
+        "rules": [
+          {
+            "name": "Ampulheta",
+            "text": "o triângulo aperta a cada segundo. O dano de SP do estrangulamento aumenta +1d4 a cada turno seguido em que o alvo continua preso."
+          }
+        ],
+        "effect": "o teste da técnica usa Destreza. O alvo fica Imobilizado (resistido por Força) e é estrangulado de forma respiratória (resistido por Constituição), conforme as regras de Estrangulamento. Exige o lutador de costas no chão, com o alvo na guarda dele.",
         "restrictions": null,
-        "range": "Curto",
+        "range": "Mínimo",
         "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 8,
+        "assembly": "Controle, Atributo Alternativo (1), Prender (2), Sufocar (3), Ampulheta (único, 2), Exige Posição (−1)",
+        "complexity": 7,
+        "trainingPoints": 7,
         "spCost": "12",
         "spCostBase": 12,
-        "variations": [],
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Sufocar",
+                "label": "Sufocar",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ampulheta",
+                "qty": 1,
+                "cost": 2,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
         "extras": []
       },
       {
         "name": "Kimura",
         "graduation": "INTERMEDIATE",
         "group": "Padrão",
-        "description": "Uma chave de ombro brutal que utiliza a figura do \"quatro\" feita com os próprios braços do lutador para isolar o braço do inimigo. Diferente da Chave de Braço (que mira o cotovelo), a Kimura torce o braço do oponente para trás das próprias costas, forçando o manguito rotador (ombro) além do seu limite anatômico. É uma técnica que serve tanto para finalizar a luta quanto para raspar (inverter) um oponente pesado.\n\n- Requisito: O usuário deve estar engajado corpo-a-corpo (em pé ou no chão).\n- A Mecânica: Teste de Destreza ou Inteligência contra Força do alvo.\n- O Torção: Em caso de sucesso, o braço é dobrado para trás e o alvo fica Agarrado. Ele sofre 2d4 + Mod. de Força ou Destreza de Dano Físico. O alvo sofre 2 de penalidade em qualquer rolagem de Força enquanto estiver preso, pois a dor no ombro o impede de recrutar o peitoral.\n- A Ruptura: Assim como a chave de braço, o dano é automático no início de cada turno do usuário se a pegada for mantida. No 3º turno consecutivo, o ombro é deslocado: o alvo recebe a condição Ombro Luxado (Ataques com aquele braço falham automaticamente e o alvo perde 2 de PQ permanentemente até curar o osso).",
-        "rules": [],
-        "effect": null,
+        "description": "Uma chave de ombro brutal. O lutador agarra o pulso do oponente, passa o outro braço por trás do braço dele e segura o próprio pulso, formando um \"quatro\". Então gira o braço do oponente para trás das costas dele, forçando o ombro além do limite. É uma finalização, mas também uma alavanca: quem segura um braço em quatro decide para que lado o resto do corpo vai.",
+        "rules": [
+          {
+            "name": "Figura Quatro",
+            "text": "enquanto Imobilizado pela técnica, o alvo sofre −2 nos testes de Força, e, se começar o seu terceiro turno seguido preso, o ombro luxa: o braço fica Inutilizado até o próximo Repouso Tratado. Em vez de manter a chave, o lutador pode usá-la para raspar: solta o braço e inverte a posição, ficando por cima do alvo, que cai Derrubado."
+          }
+        ],
+        "effect": "causa 1d6 + mod. de Destreza de dano, e o alvo fica Imobilizado (resistido por Força).",
         "restrictions": null,
         "range": "Mínimo",
         "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 5,
-        "spCost": "7",
-        "spCostBase": 7,
-        "variations": [],
-        "extras": []
-      },
-      {
-        "name": "Chave de Calcanhar",
-        "graduation": "INTERMEDIATE",
-        "group": "Padrão",
-        "description": "O lutador ignora o tronco do adversário, mergulhando no chão para entrelaçar as próprias pernas ao redor do joelho do oponente, isolando a perna. Em seguida, ele prende o calcanhar do inimigo debaixo da axila e gira o próprio tronco violentamente. A rotação não ataca o tornozelo, mas sim os ligamentos cruzados do joelho. Quando a dor chega ao cérebro, os ligamentos já estouraram.\n\n- Requisito: O usuário pode iniciar o golpe em pé (caindo no chão propositalmente) ou já engajado no solo.\n- A Mecânica: Teste de Destreza contra Destreza.\n- O Estalo: Em caso de sucesso, o alvo sofre um dano de 1d8 + Mod. de Destreza.\n- Perda de Base: O impacto estrutural é imediato. O alvo perde 1 Ponto de Queda (PQ) automaticamente e seu Deslocamento cai para zero até o fim do seu próximo turno devido ao trauma no joelho. Se esta técnica causar um Acerto Crítico, o alvo ganha a condição Manco até ser curado (não pode correr e perde metade do deslocamento permanentemente).",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "range": "Mínimo",
-        "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 8,
-        "spCost": "12",
-        "spCostBase": 12,
-        "variations": [],
+        "assembly": "Controle, Dado Maior ×2 (2), Atributo Alternativo (1), Prender (2), Figura Quatro (único, 4)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "spCost": "13",
+        "spCostBase": 13,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Figura Quatro",
+                "qty": 1,
+                "cost": 4,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
         "extras": []
       },
       {
         "name": "Mata-Leão",
         "graduation": "INTERMEDIATE",
         "group": "Padrão",
-        "description": "Apenas aplicável a partir do domínio absoluto das costas do inimigo. O usuário desliza o antebraço pelo pescoço do alvo, alinhando o osso rádio exatamente sobre a traqueia ou as carótidas, travando a mão no próprio bíceps para selar o abraço. Não exige força descomunal, apenas a restrição perfeita de sangue ou ar. A luz nos olhos do inimigo simplesmente se apaga.\n\n- Requisito: O usuário precisa estar na Base \"Pegada pelas Costas\".\n- A Mecânica: Teste Contestado de Destreza ou Inteligência contra Constituição do alvo.\n- A Asfixia: Em caso de sucesso, o golpe ignora qualquer Redução de Dano (RD) de armaduras ou ossos duros. O alvo sofre 1d4 + Mod. de Força de Dano Direto no HP, mas 3d4 + Mod. de Inteligência é subtraído de seus Pontos de Estamina (SP).\n- O Apagão Definitivo: O alvo deve gastar sua ação apenas para tentar arrancar os braços do usuário do pescoço (Teste de Força com Desvantagem). A cada turno que o alvo passa preso, ele deve fazer um Teste de Constituição (ND 10 + Turnos presos). Se falhar no teste, ou se o seu SP chegar a 0, ele cai Inconsciente imediatamente.",
-        "rules": [],
-        "effect": null,
+        "description": "Só das costas. O lutador desliza o antebraço por baixo do queixo do oponente, alinha o osso exatamente sobre as duas carótidas e trava a mão no próprio bíceps, empurrando a cabeça do outro para a frente com a mão livre. Não exige força: exige apenas que o braço esteja no lugar certo. Quando está, a luz nos olhos do oponente simplesmente se apaga.",
+        "rules": [
+          {
+            "name": "Apagão",
+            "text": "o braço está tão bem posicionado que o cérebro apaga em metade do tempo. Além da perda de 1 PQ no início de cada turno do alvo, ele perde mais 1 PQ no início de cada turno do lutador em que o estrangulamento é mantido. Ao chegar a zero, o alvo desmaia pelas regras do Estrangulamento Sanguíneo."
+          }
+        ],
+        "effect": "o teste da técnica usa Destreza. O alvo fica Imobilizado (resistido por Força) e é estrangulado de forma sanguínea (resistido por Constituição), conforme as regras de Estrangulamento. A técnica ignora a Redução de Dano do alvo. Exige a base Pegada pelas Costas.",
         "restrictions": null,
         "range": "Mínimo",
         "side": null,
-        "assembly": null,
-        "complexity": null,
+        "assembly": "Controle, Atributo Alternativo (1), Prender (2), Sufocar (3), Atravessar (2), Apagão (único, 3), Exige Base (−1)",
+        "complexity": 10,
         "trainingPoints": 10,
-        "spCost": "16 + 4 de SP por turno.",
-        "spCostBase": 16,
-        "variations": [],
+        "spCost": "15",
+        "spCostBase": 15,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Sufocar",
+                "label": "Sufocar",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Apagão",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Base",
+                "label": "Exige Base",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Chave de Calcanhar",
+        "graduation": "INTERMEDIATE",
+        "group": "Padrão",
+        "description": "O lutador ignora o tronco do oponente e mergulha no chão, entrelaçando as pernas em volta do joelho dele. Prende o calcanhar do outro debaixo da axila e gira o próprio corpo de uma vez. A rotação não ataca o tornozelo: ataca os ligamentos do joelho, e quando a dor chega ao cérebro, os ligamentos já estouraram.",
+        "rules": [
+          {
+            "name": "Ligamentos",
+            "text": "o dano real do calcanhar é lento e silencioso. Enquanto o lutador mantém a chave (Ação Menor e 1 SP por turno) e o alvo não escapa, a lesão avança um estágio por turno: ao começar o segundo turno preso, o joelho estala e o alvo fica Manco; ao começar o terceiro, os ligamentos rompem e a perna fica Inutilizado até o próximo Repouso Tratado. Um acerto crítico adianta a lesão em um estágio. O alvo escapa como de um Agarrado, com Força ou Destreza."
+          }
+        ],
+        "effect": "o lutador pode usar a técnica estando em pé, caindo no chão de propósito. O teste da técnica usa Destreza. Causa 1d8 + mod. de Destreza de dano, e a Movimentação do alvo cai pela metade até o fim do seu próximo turno (resistido por Destreza). Ao errar, o lutador cai Derrubado.",
+        "restrictions": null,
+        "range": "Mínimo",
+        "side": null,
+        "assembly": "Controle, Dado Maior ×3 (3), Atributo Alternativo (1), Aleijar (2), Ligamentos (único, 3), Risco (−1)",
+        "complexity": 8,
+        "trainingPoints": 8,
+        "spCost": "13",
+        "spCostBase": 13,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×3",
+                "qty": 3,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Aleijar",
+                "label": "Aleijar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Ligamentos",
+                "qty": 1,
+                "cost": 3,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Risco",
+                "label": "Risco",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Raspagem de Gancho",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "Sentado, com os dois pés por dentro das coxas do oponente como ganchos, o praticante espera o peso do outro vir para a frente. Quando vem, ele cai de lado, levanta uma perna e vira o oponente por cima do próprio corpo, terminando montado em quem um segundo antes estava por cima dele. Para o oponente, o chão volta de repente, de costas e sem ar, e o homem que ele pensava estar passando já está de pé ao lado dele, ou sentado sobre o peito.",
+        "rules": [
+          {
+            "name": "Inverter",
+            "text": "quanto mais pesado quem passa, mais forte ele cai. O teste da técnica soma o Modificador de Peso do alvo (mínimo 0). No acerto, o lutador raspa: o alvo cai Derrubado, o lutador termina por cima dele e recebe +1 Domínio além do ganho da raspagem. Como Ação Livre, ele escolhe como terminar: entra na Montada, ou se levanta."
+          }
+        ],
+        "effect": "pode ser usada como Contra-Ataque quando o alvo tenta passar a guarda ou golpear o lutador de cima. Causa 1d6 + mod. de Destreza de dano, o alvo cai Derrubado (resistido por Força ou Destreza) e fica Vulnerável até o fim do seu próximo turno (resistido por Mental). Exige o lutador no chão, por baixo do alvo.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Controle, Dado Maior ×2 (2), Atributo Alternativo (1), Contragolpe (3), Derrubar (2), Expor (3), Inverter (único, 5), Exige Posição (−1)",
+        "complexity": 15,
+        "trainingPoints": 15,
+        "spCost": "20",
+        "spCostBase": 20,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Contragolpe",
+                "label": "Contragolpe",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Derrubar",
+                "label": "Derrubar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Expor",
+                "label": "Expor",
+                "qty": 1,
+                "cost": 3,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Inverter",
+                "qty": 1,
+                "cost": 5,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Omoplata",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "Da guarda, o lutador passa a perna por cima do ombro do oponente e gira o corpo, prendendo o braço dele entre as próprias pernas, com o cotovelo apontando para o teto. O oponente, de bruços e com o ombro torcido, tem duas saídas: rolar para frente, o que entrega as costas, ou ficar parado, o que entrega o ombro.",
+        "rules": [
+          {
+            "name": "Dilema do Ombro",
+            "text": "enquanto Imobilizado pela técnica, o alvo não pode usar o braço preso, e no início de cada turno dele precisa escolher:\n\n- Ficar: sofre o dano da técnica outra vez; ao começar o terceiro turno seguido preso, o ombro luxa e o braço fica Inutilizado até o próximo Repouso Tratado.\n- Rolar: escapa sem teste, mas cai Derrubado de bruços e entrega as costas: o lutador entra na Pegada pelas Costas como Ação Livre, com o alvo Agarrado, e recebe +1 Domínio.\n\nSe o alvo tentar escapar pelas regras normais e falhar, rola do mesmo jeito."
+          }
+        ],
+        "effect": "causa 1d8 + mod. de Destreza de dano, ignora a Redução de Dano do alvo, e o alvo fica Imobilizado (resistido por Força). Exige o lutador de costas no chão, com o alvo na guarda dele.",
+        "restrictions": null,
+        "range": "Mínimo",
+        "side": null,
+        "assembly": "Controle, Dado Maior ×3 (3), Atributo Alternativo (1), Precisão +2 (2), Prender (2), Atravessar (2), Dilema do Ombro (único, 6), Exige Posição (−1)",
+        "complexity": 15,
+        "trainingPoints": 15,
+        "spCost": "20",
+        "spCostBase": 20,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×3",
+                "qty": 3,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Precisão",
+                "label": "Precisão +2",
+                "qty": 2,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Prender",
+                "label": "Prender",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Atravessar",
+                "label": "Atravessar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Dilema do Ombro",
+                "qty": 1,
+                "cost": 6,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
+        "extras": []
+      },
+      {
+        "name": "Berimbolo",
+        "graduation": "MASTER",
+        "group": "Padrão",
+        "description": "A técnica que só os mestres executam sem quebrar o próprio pescoço. Da guarda, o praticante prende a perna do oponente, se joga de costas e gira por baixo dele, de cabeça para baixo, como o arco de um berimbau sendo tocado. Quando o giro termina, o oponente ainda está procurando o praticante na frente, e ele já está nas suas costas, com os ganchos postos e o braço deslizando por baixo do queixo.",
+        "rules": [
+          {
+            "name": "Berimbolo",
+            "text": "o lutador gira para as costas do alvo: o alvo cai Derrubado e fica Agarrado pelas costas, o lutador entra na Pegada pelas Costas como Ação Livre, se a conhecer, e recebe +2 Domínio. Em seguida, sem gastar PA, ele pode usar o Mata-Leão contra o alvo, pagando o gasto da técnica."
+          }
+        ],
+        "effect": "pode ser usada como Contra-Ataque quando o alvo tenta passar a guarda do lutador. O teste da técnica usa Destreza, com +3. O alvo cai Derrubado (resistido por Força ou Destreza); em um acerto crítico, sem teste de resistência. Exige o lutador de costas no chão, com o alvo na guarda dele.",
+        "restrictions": null,
+        "range": "Curto",
+        "side": null,
+        "assembly": "Controle, Atributo Alternativo (1), Precisão +3 (3), Contragolpe (3), Derrubar (2), Crítico Implacável (1), Berimbolo (único, 7), Exige Posição (−1)",
+        "complexity": 16,
+        "trainingPoints": 16,
+        "spCost": "21",
+        "spCostBase": 21,
+        "variations": [
+          {
+            "name": null,
+            "core": "CONTROL",
+            "items": [
+              {
+                "module": "Atributo Alternativo",
+                "label": "Atributo Alternativo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Precisão",
+                "label": "Precisão +3",
+                "qty": 3,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Contragolpe",
+                "label": "Contragolpe",
+                "qty": 1,
+                "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Derrubar",
+                "label": "Derrubar",
+                "qty": 1,
+                "cost": 2,
+                "kind": "EFFECT",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Crítico Implacável",
+                "label": "Crítico Implacável",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": null,
+                "label": "Berimbolo",
+                "qty": 1,
+                "cost": 7,
+                "kind": "UNIQUE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Exige Posição",
+                "label": "Exige Posição",
+                "qty": 1,
+                "cost": -1,
+                "kind": "LIMITATION",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              }
+            ]
+          }
+        ],
         "extras": []
       }
     ],
-    "borrowed": []
+    "borrowed": [
+      {
+        "art": "Judô",
+        "name": "O-Goshi (大腰) – Grande Projeção de Quadril",
+        "graduation": "BEGINNER"
+      },
+      {
+        "art": "Judô",
+        "name": "Juji Gatame (十字固) – Chave de Braço em Cruz",
+        "graduation": "INTERMEDIATE"
+      },
+      {
+        "art": "Judô",
+        "name": "Okuri-Eri-Jime (送襟絞) – Estrangulamento pela Gola",
+        "graduation": "MASTER"
+      }
+    ]
   },
   {
     "name": "Judô",
@@ -5096,7 +6072,7 @@
         "restrictions": null,
         "range": "Médio",
         "side": null,
-        "assembly": "Golpe, Dado Maior ×1 (1), Alcance Médio (1), Empurrar (1), Derrubar no dado (1)",
+        "assembly": "Preparação, Respiração da Terra (única, 6), Lenta (−2), Exposta (−2), Gatilho (−1)",
         "complexity": 3,
         "trainingPoints": 3,
         "spCost": "10",
@@ -5104,46 +6080,46 @@
         "variations": [
           {
             "name": null,
-            "core": "STRIKE",
+            "core": "PREPARATION",
             "items": [
               {
-                "module": "Dado Maior",
-                "label": "Dado Maior ×1",
+                "module": null,
+                "label": "Respiração da Terra",
                 "qty": 1,
-                "cost": 1,
-                "kind": "MODULE",
+                "cost": 6,
+                "kind": "UNIQUE",
                 "nonAffine": false,
                 "onDie": false,
                 "note": null
               },
               {
-                "module": "Alcance Médio",
-                "label": "Alcance Médio",
+                "module": "Lenta",
+                "label": "Lenta",
                 "qty": 1,
-                "cost": 1,
-                "kind": "MODULE",
+                "cost": -2,
+                "kind": "LIMITATION",
                 "nonAffine": false,
                 "onDie": false,
                 "note": null
               },
               {
-                "module": "Empurrar",
-                "label": "Empurrar",
+                "module": "Exposta",
+                "label": "Exposta",
                 "qty": 1,
-                "cost": 1,
-                "kind": "EFFECT",
+                "cost": -2,
+                "kind": "LIMITATION",
                 "nonAffine": false,
                 "onDie": false,
                 "note": null
               },
               {
-                "module": "Derrubar",
-                "label": "Derrubar no dado",
+                "module": "Gatilho",
+                "label": "Gatilho",
                 "qty": 1,
-                "cost": 1,
-                "kind": "EFFECT",
+                "cost": -1,
+                "kind": "LIMITATION",
                 "nonAffine": false,
-                "onDie": true,
+                "onDie": false,
                 "note": null
               }
             ]
@@ -5243,7 +6219,7 @@
           },
           {
             "name": "Ikken Hissatsu",
-            "text": "se o lutador gastar Foco no golpe, todos os dados de dano causam o valor máximo. Acertando ou errando, depois do golpe o lutador sofre 2d4 de dano no próprio braço, que não pode ser reduzido."
+            "text": "se o lutador gastar todo Foco no golpe, todos os dados de dano causam o valor máximo. Acertando ou errando, depois do golpe o lutador sofre 2d4 de dano no próprio braço, que não pode ser reduzido."
           }
         ],
         "effect": "exige a base Zenkutsu Dachi, Fudo Dachi ou Shinzen-no-Kamae, e ao menos 5 pontos de Adrenalina. Causa 2d12 + mod. de Força de dano, com +1 no acerto, e ignora a Redução de Dano do alvo. O alvo cai Derrubado (resistido por Força ou Destreza) e, no início do seu próximo turno, sofre metade do dano novamente, pela hemorragia interna.",
@@ -5353,118 +6329,6 @@
             ]
           }
         ],
-        "extras": []
-      }
-    ],
-    "borrowed": []
-  },
-  {
-    "name": "MMA",
-    "category": "CLASSIC",
-    "rank": "Comum",
-    "martialType": "Combate Desarmado - Geral",
-    "attackSpecializations": [
-      "Geral - Ataques Básicos"
-    ],
-    "reactionSpecializations": [
-      "Geral"
-    ],
-    "requirement": null,
-    "description": "O MMA (Mixed Martial Arts) é uma arte marcial completa e versátil, criada na capital das artes marciais, o Brasil, por um lutador lendário conhecido apenas pelo codinome Poatan. Desenvolvido como a fusão definitiva das mais eficientes técnicas de combate corpo a corpo, o MMA se destaca por sua adaptabilidade, permitindo que seus praticantes enfrentem qualquer tipo de oponente, independentemente do estilo de luta utilizado.\nDiferente de outras artes marciais tradicionais, o MMA não se restringe a um único conjunto de movimentos ou filosofias de combate. Em vez disso, ele combina os elementos do boxe, muay thai, jiu-jitsu, wrestling, judô e karate, permitindo transições fluidas entre trocação, quedas e luta no solo. Essa abordagem híbrida faz com que seus lutadores sejam altamente imprevisíveis e capazes de se adaptar a qualquer situação.\nO treinamento de MMA é focado em força, resistência e estratégia, exigindo que seus praticantes tenham não apenas habilidades físicas excepcionais, mas também um instinto afiado para ler os movimentos do adversário e encontrar a melhor maneira de neutralizá-lo. Cada lutador de MMA desenvolve um estilo único baseado em suas especialidades e preferências, tornando essa arte uma das mais dinâmicas e perigosas dentro do mundo de Tatakai.",
-    "sections": [
-      {
-        "name": "Iniciante (Padrão)",
-        "text": "Pode escolher uma técnica de qualquer estilo comum para acolher como seu, tendo 3 slots para tal, deve seguir os pontos de treino necessários para aprender a técnica escolhida."
-      },
-      {
-        "name": "Intermediário (Padrão)",
-        "text": "Já para a graduação intermediária, os usuários de MMA podem escolher uma “especialização”, isto é todas as técnicas de graduação intermediaria de arte comum a escolha, sendo que os pontos necessários para cada técnica é reduzido em -25% do seu normal, arredondando para baixo e mínimo de 1."
-      },
-      {
-        "name": "Mestre (Padrão)",
-        "text": "Já para a graduação mestre, os usuários de MMA podem escolher uma “especialização”, isto é todas as técnicas de graduação mestre uma arte comum a escolha, sendo que os pontos necessários para cada técnica é reduzido em -25% do seu normal, arredondando para baixo e mínimo de 1."
-      }
-    ],
-    "passives": [
-      {
-        "name": "Base Adaptável",
-        "group": "Passivas",
-        "description": "Ao desviar de um ataque ou acertar um golpe desta arte marcial o usuário pode alterar sua base sem o custo adicional de uma ação menor."
-      },
-      {
-        "name": "Slot 1",
-        "group": "Padrão",
-        "description": null
-      },
-      {
-        "name": "Slot 2",
-        "group": "Padrão",
-        "description": null
-      },
-      {
-        "name": "Slot 3",
-        "group": "Padrão",
-        "description": null
-      }
-    ],
-    "bases": [
-      {
-        "name": "Base de Derrubada",
-        "graduation": "BEGINNER",
-        "description": "O usuário da base, ainda em pé, inclina seu corpo para frente e abre suas pernas e braços, ficando numa altura próxima ao centro de gravidade dos seus alvos, as mãos se mantém abertas para facilitar o agarrão. Estando nessa base o usuário possui um ganho de +3 de acerto para técnicas de derrubada, -1 para outros tipos de técnica.\ncontra bases de Trocação: desvantagem para reação (dos ataques do alvo)\ncontra bases de Raspagem: vantagem para acerto de técnicas.",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 3,
-        "items": []
-      },
-      {
-        "name": "Base de Trocação",
-        "graduation": "BEGINNER",
-        "description": "O usuário da base se coloca com as mãos altas semelhante a uma base de kickboxing contudo podendo ter certas variações com quanto a perna para melhor ângulo de chute ou melhor base para desferir as técnicas. Não pode utilizar técnicas de raspagem, nem de derrubada, contudo ganha um aumento de +2 para acerto e +2 de dano.\ncontra bases de Derrubada: +1d3 de dano.\ncontra bases de Raspagem: desvantagem de quaisquer testes físicos (contra o alvo)",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 5,
-        "items": []
-      },
-      {
-        "name": "Base de Raspagem",
-        "graduation": "BEGINNER",
-        "description": "Essa base, diferente das outras, tem dois modelos, quando usada em pé o usuário fica ajoelhado apoiando um joelho no chão e o outro pé no solo podendo utilizar a aproximação do oponente para aplicar técnicas de constrição, contudo, ao aplicar uma técnica efetivamente o inimigo é derrubado sem teste, porém, sem dano de derrubada. O segundo modelo, é a utilização dessa no solo, onde o mesmo se deita contra o oponente, dessa forma, ganha vantagem no uso de todas técnicas de raspagem e +1 de acerto. Em ambos modelos só pode usar técnicas de raspagem.\ncontra bases de Trocação: +(3 + 1d2) de dano .\ncontra bases de Derrubada: -3 e desvantagem de quaisquer testes físicos (contra o alvo)",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 5,
-        "items": []
-      }
-    ],
-    "techniques": [
-      {
-        "name": "6-12 Elbows (Cotovelada Vertical)",
-        "graduation": "INTERMEDIATE",
-        "group": "Técnica Oculta",
-        "description": "Uma técnica brutal, frequentemente banida em regras esportivas por sua capacidade de afundar crânios. O usuário eleva o cotovelo e o desce verticalmente (do 12 para o 6 no relógio) como um picador de gelo, utilizando a gravidade para rasgar a guarda inimiga. O golpe causa 1d8 + mod. de Força de dano contundente. A técnica atinge seu ápice no Ground and Pound: caso utilizada quando o usuário estiver em vantagem no solo (Montada ou por cima), a gravidade amplifica o impacto, aumentando o dano a partir do peso do usuário, causando dano de Montinho e garantindo a condição Sangramento em caso de Acerto Crítico, abrindo cortes profundos na face do alvo.",
-        "rules": [],
-        "effect": null,
-        "restrictions": null,
-        "range": null,
-        "side": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 8,
-        "spCost": "8",
-        "spCostBase": 8,
-        "variations": [],
         "extras": []
       }
     ],
@@ -7276,7 +8140,7 @@
         "restrictions": null,
         "range": "Curto",
         "side": null,
-        "assembly": "Golpe, Dado Maior ×1 (1), Sequência (3), Empurrar (1)",
+        "assembly": "Golpe, Dado Maior ×1 (1), Sequência (3), Empurrar (1), Empurrão Contínuo (1)",
         "complexity": 6,
         "trainingPoints": 6,
         "spCost": "9",
@@ -7315,6 +8179,16 @@
                 "nonAffine": false,
                 "onDie": false,
                 "note": null
+              },
+              {
+                "module": "Empurrão Contínuo",
+                "label": "Empurrão Contínuo",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
               }
             ]
           }
@@ -7331,7 +8205,7 @@
         "restrictions": null,
         "range": "Curto",
         "side": null,
-        "assembly": "Golpe, Contragolpe (3), Derrubar (2), Gatilho (−1)",
+        "assembly": "Golpe, Contragolpe (3), Massa no acerto (2), Derrubar (2), Gatilho (−1)",
         "complexity": 6,
         "trainingPoints": 6,
         "spCost": "9",
@@ -7346,6 +8220,16 @@
                 "label": "Contragolpe",
                 "qty": 1,
                 "cost": 3,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
+              {
+                "module": "Massa",
+                "label": "Massa no acerto",
+                "qty": 1,
+                "cost": 2,
                 "kind": "MODULE",
                 "nonAffine": false,
                 "onDie": false,
@@ -7556,7 +8440,7 @@
         "restrictions": null,
         "range": "Mínimo",
         "side": null,
-        "assembly": "Controle, Dado Maior ×5 (5), Precisão +3 (3), Massa (2), Prender (3), Empurrar (1), Acompanhar (2), Pés no Ar (único, 4), Duas Etapas (−1), Lenta (−2)",
+        "assembly": "ontrole, Dado Maior ×5 (5), Precisão +3 (3), Massa (2), Prender (2), Empurrar (1), Acompanhar (2), Pés no Ar (único, 4), Duas Etapas (−1), Lenta (−2)",
         "complexity": 16,
         "trainingPoints": 16,
         "spCost": "23",
@@ -7564,7 +8448,7 @@
         "variations": [
           {
             "name": null,
-            "core": "CONTROL",
+            "core": null,
             "items": [
               {
                 "module": "Dado Maior",
@@ -7600,7 +8484,7 @@
                 "module": "Prender",
                 "label": "Prender",
                 "qty": 1,
-                "cost": 3,
+                "cost": 2,
                 "kind": "EFFECT",
                 "nonAffine": false,
                 "onDie": false,
@@ -8120,7 +9004,7 @@
         "restrictions": null,
         "range": "Médio",
         "side": "- Normal: a perna de trás chega com o quadril inteiro: o chute causa +1d4 de dano.\n- Invertida: a perna da frente muda de chute sem esforço: abortar o chute para usar outra técnica não custa os +25% de SP.",
-        "assembly": "Golpe, Alcance Médio (1), Contragolpe (3), Lado (único, 4: Interromper 3 / Empurrar e Movimentação 2)",
+        "assembly": "Golpe, Dado Maior ×1 (1), Alcance Médio (1), Encadear (2), Lado (único, 3: +1d4 de dano 2 / Encadear sem acréscimo 2)",
         "complexity": 7,
         "trainingPoints": 7,
         "spCost": "11",
@@ -8130,6 +9014,16 @@
             "name": null,
             "core": "STRIKE",
             "items": [
+              {
+                "module": "Dado Maior",
+                "label": "Dado Maior ×1",
+                "qty": 1,
+                "cost": 1,
+                "kind": "MODULE",
+                "nonAffine": false,
+                "onDie": false,
+                "note": null
+              },
               {
                 "module": "Alcance Médio",
                 "label": "Alcance Médio",
@@ -8141,10 +9035,10 @@
                 "note": null
               },
               {
-                "module": "Contragolpe",
-                "label": "Contragolpe",
+                "module": "Encadear",
+                "label": "Encadear",
                 "qty": 1,
-                "cost": 3,
+                "cost": 2,
                 "kind": "MODULE",
                 "nonAffine": false,
                 "onDie": false,
@@ -8154,7 +9048,7 @@
                 "module": null,
                 "label": "Lado",
                 "qty": 1,
-                "cost": 4,
+                "cost": 3,
                 "kind": "UNIQUE",
                 "nonAffine": false,
                 "onDie": false,
@@ -8450,9 +9344,9 @@
         "restrictions": null,
         "range": "Médio",
         "side": "- Normal: o calcanhar de trás atravessa a guarda: o alvo fica Vulnerável até o fim do seu próximo turno.\n- Invertida: o giro curto acerta o quadril: o alvo perde a base em que está.",
-        "assembly": "Golpe, Dado Maior ×3 (3), Alcance Médio (1), Contragolpe (3), Pistão Cego (único, 2), Lado (único, 3: Expor 3 / Quebrar Base 2), Gatilho (−1)",
-        "complexity": 12,
-        "trainingPoints": 12,
+        "assembly": "Golpe, Dado Maior ×3 (3), Alcance Médio (1), Contragolpe (3), Pistão Cego (único, 2), Lado (único, 3: Expor 2 / Quebrar Base 2), Tardia: 2 rodadas (−1)",
+        "complexity": 11,
+        "trainingPoints": 11,
         "spCost": "17",
         "spCostBase": 17,
         "variations": [
@@ -8511,8 +9405,8 @@
                 "note": null
               },
               {
-                "module": "Gatilho",
-                "label": "Gatilho",
+                "module": "Tardia",
+                "label": "Tardia: 2 rodadas",
                 "qty": 1,
                 "cost": -1,
                 "kind": "LIMITATION",
@@ -9014,11 +9908,102 @@
         ],
         "effect": "Redução de Dano 2 contra todo dano físico e +4 para resistir a ser empurrado, a cair Derrubado e a sofrer Quebra de Base. A distância de cada Movimentação do lutador cai 1,5 m.",
         "restrictions": "enquanto nela, o lutador não pode Esquivar e só usa técnicas de Wrestling, agarrões e ataques básicos de Derrubada. Se ele se afastar voluntariamente do oponente, a base se desfaz.",
-        "function": null,
-        "assembly": null,
-        "complexity": null,
-        "trainingPoints": 14,
-        "items": []
+        "function": "Respiração",
+        "assembly": "Abraço do Inverno (única, 6), Pressão Atmosférica (única, 3), Calejamento 2 contra todo dano físico (6), Precisão +2 em Derrubada (não afim, 3), Reação Proibida: Esquiva (−4), Exclusiva de Tipo: Derrubada (−2), Sem Recuo (−1), Pesada −1,5 m (−1), Exaustiva (−1)",
+        "complexity": 9,
+        "trainingPoints": 9,
+        "items": [
+          {
+            "module": null,
+            "label": "Abraço do Inverno",
+            "qty": 1,
+            "cost": 6,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": null,
+            "label": "Pressão Atmosférica",
+            "qty": 1,
+            "cost": 3,
+            "kind": "UNIQUE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Calejamento",
+            "label": "Calejamento 2 contra todo dano físico",
+            "qty": 3,
+            "cost": 6,
+            "kind": "MODULE",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Precisão",
+            "label": "Precisão +2 em Derrubada",
+            "qty": 3,
+            "cost": 3,
+            "kind": "MODULE",
+            "nonAffine": true,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Reação Proibida",
+            "label": "Reação Proibida: Esquiva",
+            "qty": 1,
+            "cost": -4,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exclusiva de Tipo",
+            "label": "Exclusiva de Tipo: Derrubada",
+            "qty": 1,
+            "cost": -2,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Sem Recuo",
+            "label": "Sem Recuo",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Pesada",
+            "label": "Pesada −1,5 m",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          },
+          {
+            "module": "Exaustiva",
+            "label": "Exaustiva",
+            "qty": 1,
+            "cost": -1,
+            "kind": "LIMITATION",
+            "nonAffine": false,
+            "onDie": false,
+            "note": null
+          }
+        ]
       }
     ],
     "techniques": [

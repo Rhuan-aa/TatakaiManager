@@ -270,6 +270,51 @@
     "appliesTo": "TECHNIQUE"
   },
   {
+    "name": "Trajetória Dupla",
+    "group": "Execução",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Finta Embutida",
+    "group": "Execução",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Combinação",
+    "group": "Execução",
+    "kind": "MODULE",
+    "cost": 1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Fuga Técnica",
+    "group": "Execução",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Sair no Ângulo",
+    "group": "Execução",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
     "name": "Reforço",
     "group": "Defesa/Prep.",
     "kind": "MODULE",
@@ -345,7 +390,7 @@
     "name": "Abertura",
     "group": "Defesa/Prep.",
     "kind": "MODULE",
-    "cost": 2,
+    "cost": 3,
     "perUnit": false,
     "maxQty": null,
     "appliesTo": "TECHNIQUE"
@@ -368,6 +413,60 @@
     "maxQty": null,
     "appliesTo": "TECHNIQUE",
     "note": "1 por +2"
+  },
+  {
+    "name": "Sprawl",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Afundar o Quadril",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 1,
+    "perUnit": true,
+    "maxQty": 3,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Gancho por Baixo",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Mãos de Defesa",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Ukemi",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Prender a Perna",
+    "group": "Defesa/Prep.",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
   },
   {
     "name": "Empurrar",
@@ -645,6 +744,69 @@
     "group": "Armado",
     "kind": "MODULE",
     "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Golpe de Empunhadura",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Haste Encurtada",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Ligar a Lâmina",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Firmar a Haste",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Par de Armas",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Tiro Curvo",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Disparo Duplo",
+    "group": "Armado",
+    "kind": "MODULE",
+    "cost": 3,
     "perUnit": false,
     "maxQty": null,
     "appliesTo": "TECHNIQUE"
@@ -953,6 +1115,33 @@
     "appliesTo": "BASE"
   },
   {
+    "name": "Punho Frouxo",
+    "group": "Módulo de base",
+    "kind": "MODULE",
+    "cost": 4,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Guarda de Chão",
+    "group": "Módulo de base",
+    "kind": "MODULE",
+    "cost": 3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Corte de Ringue",
+    "group": "Módulo de base",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
     "name": "Exclusiva de Tipo",
     "group": "Redução",
     "kind": "LIMITATION",
@@ -1102,6 +1291,33 @@
     "note": "afim: Respiração. Pólvora ou Artesanais: +2 no acerto de disparos se não se moveu no turno"
   },
   {
+    "name": "Medida",
+    "group": "Módulo de base armada",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Volante",
+    "group": "Módulo de base armada",
+    "kind": "MODULE",
+    "cost": 3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Par Treinado",
+    "group": "Módulo de base armada",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
     "name": "Gume Natural",
     "group": "Potência",
     "kind": "MODULE",
@@ -1125,11 +1341,83 @@
     "name": "Osso contra Osso",
     "group": "Limitação",
     "kind": "LIMITATION",
-    "cost": -1,
+    "cost": -2,
     "perUnit": false,
     "maxQty": null,
     "appliesTo": "TECHNIQUE",
     "note": "se o alvo Defender com sucesso, o lutador sofre dano no membro e perde dano nos golpes com ele"
+  },
+  {
+    "name": "Perna Pega",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Braço Pesado",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Distância Certa",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Exige Pegada",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Arma Comprometida",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Desgaste da Arma",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Arma Presa",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Mira Demorada",
+    "group": "Limitação",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
   },
   {
     "name": "Alvo Aberto",
@@ -1142,6 +1430,78 @@
     "note": "a penalidade de Ataque Localizado contra a parte indicada cai pela metade"
   },
   {
+    "name": "Mãos Baixas",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Quadris Quadrados",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Colada",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Pés Nus",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Duas Mãos Obrigatórias",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Por Dentro da Ponta",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Pegada Solta",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
+    "name": "Fincada",
+    "group": "Redução",
+    "kind": "LIMITATION",
+    "cost": -1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "BASE"
+  },
+  {
     "name": "Contusão",
     "group": "Potência",
     "kind": "MODULE",
@@ -1152,6 +1512,24 @@
     "note": "cada acerto que cause dano deixa 1 Contusão na parte indicada (rótulo)"
   },
   {
+    "name": "Mão Solta",
+    "group": "Potência",
+    "kind": "MODULE",
+    "cost": 3,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
+    "name": "Pressão por Cima",
+    "group": "Potência",
+    "kind": "MODULE",
+    "cost": 2,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
+  },
+  {
     "name": "Adormecer",
     "group": "Efeito",
     "kind": "EFFECT",
@@ -1160,5 +1538,14 @@
     "maxQty": null,
     "appliesTo": "TECHNIQUE",
     "note": "teste de Constituição do alvo: na falha, a parte indicada (rótulo) fica adormecida"
+  },
+  {
+    "name": "Desequilibrar",
+    "group": "Efeito",
+    "kind": "EFFECT",
+    "cost": 1,
+    "perUnit": false,
+    "maxQty": null,
+    "appliesTo": "TECHNIQUE"
   }
 ]

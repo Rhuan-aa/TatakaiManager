@@ -619,10 +619,10 @@ public class CombatService {
                     && target.name().toLowerCase(java.util.Locale.ROOT).startsWith("ginga") && fighter.hasArtNamed("Capoeira");
             if (ginga) {
                 pa = 0; // Roda (Capoeira): entrar na Ginga é sempre Ação Livre
-            } else if ((target != null && target.fluidSwitch() || fighter.hasArtNamed("MMA")
+            } else if ((target != null && target.fluidSwitch()
                     || (fighter.hasArtNamed("Jiu-Jitsu Brasileiro") && keys.contains(KNOCKED_DOWN)))
                     && !p.isFluidSwitchUsed()) {
-                pa = 0; // Troca Fluida / Base Adaptável (MMA) / Arte Suave no solo (Jiu-Jitsu): 1× por turno grátis
+                pa = 0; // Troca Fluida / Arte Suave no solo (Jiu-Jitsu): 1× por turno grátis
                 p.setFluidSwitchUsed(true);
             }
         }

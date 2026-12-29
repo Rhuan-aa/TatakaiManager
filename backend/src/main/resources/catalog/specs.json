@@ -713,15 +713,11 @@
     "effects": [
       {
         "name": "Improvisar Adaptação",
-        "text": "Um numero de vezes igual mod. de Inteligência ou Talento, com uma Ação Menor, o portador faz um teste de Inteligência ou Talento com ND 15 e ajusta uma técnica ou base que possui, até o fim do combate. Ele escolhe uma das adaptações:\n\n- Refinar: a técnica ou base sobe um nível de maestria (dois, no crítico), sem passar do máximo.\n- Remontar: a técnica ou base ganha um módulo da Criação Marcial com custo até 2 (até 3, no crítico), cumprindo as exigências do módulo e sem passar do teto de Complexidade da sua graduação."
+        "text": "Um numero de vezes igual mod. de Inteligência ou Talento, com uma Ação Menor, o portador faz um teste de Inteligência ou Talento com ND 15 e ajusta uma técnica ou base que possui, até o fim do combate. Ele escolhe uma das adaptações:\n\n- Refinar: a técnica ou base sobe um nível de maestria (dois, no crítico), sem passar do máximo.\n- Remontar: a técnica ou base ganha um módulo da Criação Marcial com custo até 2 (até 3, no crítico), cumprindo as exigências do módulo e sem passar do teto de Complexidade da sua graduação. Remontar um golpe no meio da troca cansa a mente: cada adaptação gera 1 Desgaste Mental ao fim do combate, como uma Desconstrução."
       },
       {
         "name": "Caderno Cheio",
         "text": "O Caderno Marcial do portador comporta quatro rascunhos, em vez de três. Uma adaptação Remontar que tenha acertado ou se mantido até o fim do combate pode ser anotada como rascunho sem aprovação prévia do narrador: a luta já provou que ela funciona."
-      },
-      {
-        "name": "Cabeça Quente (limitação)",
-        "text": "Remontar um golpe no meio da troca cansa a mente: cada adaptação gera 1 Desgaste Mental ao fim do combate, como uma Desconstrução."
       }
     ],
     "evolvesTo": [],
@@ -1703,32 +1699,6 @@
     "requirements": "Pegada de Ferro e Destreza 35"
   },
   {
-    "key": "ACCELERATIO",
-    "name": "Acceleratio",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "BOTH",
-    "type": "Passivo / Ativo",
-    "description": "A spec Aceleração é a marca dos Blitzschneller, uma capacidade que permite ao portador armazenar uma quantidade sobre-humana de energia potencial nos músculos das pernas a cada movimento. É como se suas pernas fossem molas biológicas, comprimindo e liberando força com uma eficiência que, em teoria, não parece ter limites. Essa fisiologia única transforma a corrida em uma fonte de poder acumulativo, onde a velocidade gera não apenas deslocamento, mas uma potência explosiva transferível para seus golpes.\nContudo, essa aptidão prodigiosa não vem sem seus perigos. Na prática, a força gerada pode facilmente sobrecarregar o corpo, levando a ligamentos rompidos, músculos dilacerados ou câimbras extremas nas pernas. A cada surto de velocidade, o custo é visível: a exaustão se instala rapidamente, drenando a vitalidade do lutador.\nA Aceleração é uma dança perigosa entre o domínio da velocidade e a iminência do colapso, exigindo um controle instintivo para evitar que o corpo se torne a sua própria fraqueza.",
-    "effects": [
-      {
-        "name": "Vis Velocitatis",
-        "text": "Todos os ataques físicos do portador (socos, chutes, etc.) podem utilizar a Destreza como modificador de dano, em vez de Força. Além disso, a escala de dano para esses ataques também se baseia no atributo Destreza."
-      },
-      {
-        "name": "Certamen",
-        "text": "Se o portador utilizar toda a sua movimentação em um turno, ele ganha +1,5m de movimentação para a próxima ação de movimentação que realizar. Este bônus se acumula a cada turno consecutivo em que o lutador usa sua movimentação máxima, e só se encerra caso a cena de luta termine ou ele não se mova em sua movimentação máxima no turno. No entanto, a partir dos 6 metros extras acumulados, o lutador gasta +2 SP para cada +1,5m de movimento adicional utilizado nesse turno. Caso receba algum dano físico zera o bônus de movimentação."
-      },
-      {
-        "name": "Auctus Missa Plaga",
-        "text": "O usuário pode desferir sua movimentação em um ataque, aumentando +3 de dano a cada 1,5m de movimentação utilizados no turno anterior ao ataque, caso tenha algum bônus de movimentação pelo Certamen este é zerado."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
     "key": "ALQUIMIA_HERBALISTA",
     "name": "Alquimia Herbalista",
     "rarity": "EPIC",
@@ -1765,7 +1735,7 @@
     "effects": [
       {
         "name": "Quimera Marcial",
-        "text": "O portador herda a Resolução do Enigma e a Vacina Marcial da Soberania do Espelho. Ele funde duas cópias que guarda (duas técnicas, ou duas bases) numa criação nova, como uma Forja instantânea: escolhe o núcleo de uma delas e combina os módulos das duas, inclusive os efeitos únicos delas, cada um com o seu custo. A Complexidade Final da quimera não passa da metade da Complexidade Final de uma peça somada à metade da outra (arredondada para baixo), e a graduação dela segue essa Complexidade. A Origem Clássica das peças não passa para a quimera.\n\nFora de combate, a fusão leva 1 Ponto de Ócio. Em combate, uma vez por combate, ela custa uma Ação Maior (4 PA), e pode usar uma cópia feita naquele mesmo combate. A quimera custa pontos de treino iguais à sua Complexidade Final, sem o multiplicador da Forja, pagos até o fim do dia; sem o pagamento, ela se desfaz, e as duas cópias voltam, somente se considerando para fusões em combate. Ela nasce na Maestria Padrão, sem Esboço e não corrigida, e as duas cópias fundidas deixam a ficha.\n\nA quimera é uma criação do portador: entra numa Arte Criada sem custo de adaptação e sem o limite de uma técnica por arte de origem. E ela tem o tipo marcial das duas peças: para todas as regras de tipo, conta como de qualquer um deles, à escolha dele a cada uso."
+        "text": "O portador herda a Resolução do Enigma e a Vacina Marcial da Soberania do Espelho. Ele funde duas cópias que guarda (duas técnicas, ou duas bases) numa criação nova, como uma Forja instantânea: escolhe o núcleo de uma delas e combina os módulos das duas, inclusive os efeitos únicos delas, cada um com o seu custo, com no máximo dois Efeitos. A Complexidade Final da quimera não passa da metade da Complexidade Final de uma peça somada à metade da outra (arredondada para baixo), e a graduação dela segue essa Complexidade. A Origem Clássica das peças não passa para a quimera.\n\nFora de combate, a fusão leva 1 Ponto de Ócio. Em combate, uma vez por combate, ela consome o turno inteiro do portador (todos os PA, sem Movimentação nem ataques), pode usar uma cópia feita naquele mesmo combate, e a quimera criada assim tem a Complexidade máxima reduzida em 2. A quimera custa pontos de treino iguais à sua Complexidade Final, sem o multiplicador da Forja, pagos até o fim do dia; sem o pagamento, ela se desfaz, e as duas cópias voltam. Ela nasce na Maestria Padrão, sem Esboço e não corrigida, e as duas cópias fundidas deixam a ficha.\n\nA quimera é uma criação do portador: entra numa Arte Criada sem custo de adaptação e sem o limite de uma técnica por arte de origem. E ela tem o tipo marcial das duas peças: para todas as regras de tipo, conta como de qualquer um deles, à escolha dele a cada uso."
       },
       {
         "name": "Galeria Roubada",
@@ -1783,28 +1753,6 @@
     "requirements": "Soberania do Espelho e Conhecimento em Arte Marciais Avançado"
   },
   {
-    "key": "ANJO_GUARDIAO",
-    "name": "Anjo Guardião",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "BOTH",
-    "type": "Passivo / Ativo",
-    "description": "O Anjo Guardião não é uma entidade externa, mas uma manifestação espiritual das capacidades místicas da marca estrela, um selo distintivo do lendário clã Stars. Ele é a personificação da poderosa conexão espiritual do seu portador, uma sombra etérea que se materializa para proteger e combater ao seu lado.\nSua forma é enigmática e fluida, assumindo a aparência de um ser humanoide cinza para aqueles que conseguem visualizá-lo — ao menos em suas formas não despertas, pois seu verdadeiro potencial permanece oculto. Intrinsecamente ligado à alma do usuário, o Anjo Guardião age como um reflexo de sua vontade e habilidade, expandindo a presença do lutador no campo de batalha.\nSua existência é um mistério para os não-sensitivos, uma força invisível que opera entre os planos, capaz de desferir golpes que parecem surgir do nada ou de absorver ataques que deveriam ser fatais. Essa entidade é a prova viva do poder espiritual do clã Stars, um companheiro silencioso cuja evolução acompanha a jornada de seu portador, prometendo ascender a patamares de poder cada vez mais divinos.",
-    "effects": [
-      {
-        "name": "Guardião Invisível",
-        "text": "O Anjo Guardião se manifesta como um humanoide invisível para seres que não possuam um despertar místico ou capacidades para observar o paranormal. Ele tem as mesmas capacidades e atributos de seu portador, mas seus modificadores para todas as ações são 50% dos modificadores do portador (arredondado para baixo, mínimo de +0). O Guardião tem seu próprio turno separado, seguindo imediatamente o turno de seu usuário, e tem um limite de movimentação de 5m de distância do usuário.\n\n- Ataques da Sombra: Ao atacar criaturas que não possuam capacidades místicas de observar o paranormal, todas essas devem rolar uma reação com desvantagem a partir do atributo Mental, como se tivessem uma premonição de que algo as atingiria.\n- Visão e Corpo Compartilhados: O Guardião tem uma visão e um corpo compartilhado com seu portador. O usuário recebe dano físico ou mágico que causarem no Guardião Espiritual, mas não recebe danos elementais, sangramento, venenos, ou outras condições que não sejam puramente de golpes físicos ou efeitos mágicos.\n- Imaterialidade: O Guardião Invisível pode gastar um turno completo (Não podendo se mover nem mesmo fazer qualquer Ação, seja menor ou maior) para se tornar imaterial, não podendo ser atingido por ataques físicos, mas também não podendo interagir fisicamente com o mundo (incluindo atacar ou ser alvo de agarrões)."
-      },
-      {
-        "name": "Ascenção",
-        "text": "Os Guardiões Espirituais podem ascender a um próximo nível de sua força mística. Esta ascensão pode ser alcançada através de meditação profunda e rituais específicos com itens místicos ou catalisadores, ou através de grandes feitos e desafios superados pelo jogador e seu Guardião. A evolução depende das ações e da narrativa do jogador, permitindo que o Guardião adquira raridades Lendárias e além."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
     "key": "ATAQUES_DE_VENTO",
     "name": "Ataques de Vento",
     "rarity": "EPIC",
@@ -1815,7 +1763,7 @@
     "effects": [
       {
         "name": "Golpe Tufão",
-        "text": "Como Ação Menor, o portador transforma o próximo golpe desarmado do turno em uma rajada de ar, que alcança até a escala Longa e causa o dano e o tipo de dano do golpe original. O golpe transformado custa o dobro de SP (mínimo 3)."
+        "text": "Como Ação Menor, o portador transforma o próximo golpe do turno em uma rajada de ar, que alcança até a escala Longa e causa o dano e o tipo de dano do golpe original. O golpe transformado custa o dobro de SP (mínimo 3)."
       },
       {
         "name": "Peso do Ar",
@@ -1884,41 +1832,7 @@
     ],
     "evolvesTo": [],
     "requirementOf": [],
-    "requirements": "Combo 2x e Decisivo"
-  },
-  {
-    "key": "COMPLEXIDADE_EXPANDIDA",
-    "name": "Complexidade Expandida",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativa",
-    "description": "A complexidade expandida é uma capacidade totalmente incomum de médiuns, o qual estes por um breve período podem forçar sua complexidade espiritual para fora de seu corpo espiritual, cobrindo como uma membrana materiais adjacentes ao usuário, além disso, utiliza de sua energia mental para imbuir o campo com ela.\nPode-se utilizar essa complexidade para efetuar rituais mesmo a distância, bem como diminuir o custo desses a partir da energia contida no corpo. Em adição, pode transportar materiais os quais foram envoltos pela membrana (que não possuem corpo espiritual próprio), além do portador em si.",
-    "effects": [
-      {
-        "name": "Expandir a Alma",
-        "text": "O usuário pode expandir sua membrana de complexidade espiritual pelos materiais sólidos e líquidos (os quais não possuem corpo espiritual), em uma área circular de raio igual a movimentação do portador, forçando sua energia pura pelas ramificações da complexidade que se mantém no cenário. Porém, para efetuar a expansão deve-se estar em uma situação desfavorável, o usuário necessita de 50% do HP total ou menos."
-      },
-      {
-        "name": "Duração",
-        "text": "3 rodadas"
-      },
-      {
-        "name": "Gasto",
-        "text": "20 de Sanidade"
-      },
-      {
-        "name": "Ritual da Alma: O usuário pode conjurar dentro da área rituais com os custos de sanidade reduzidos ou zerados, dependendo do nível do ritual (com base na tabela), além disso, os símbolos dos rituais são formados diretamente na membrana com o desejo do usuário, não tendo que gastar ação diretamente para desenhar o ritual.",
-        "text": "Nível I Zerado\nNível II 25% do Custo\nNível III 50% do Custo\nNível IV 75% do Custo"
-      },
-      {
-        "name": "Transição Material: Dentro da área o usuário pode trocar dois materiais ou ele mesmo de local, a partir da canalização de sua sanidade entre os objetos e a expansão, porém, sendo um grande gasto para efetuar essa propriedade.",
-        "text": "Gasto: 6 de Sanidade"
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
+    "requirements": "(Combo 2x ou Compasso Interno) e Decisivo"
   },
   {
     "key": "CONTRATO_MARCADO",
@@ -1944,73 +1858,7 @@
     ],
     "evolvesTo": [],
     "requirementOf": [],
-    "requirements": "Boticário e o Conhecimento de Biologia Avançado"
-  },
-  {
-    "key": "CORPO_DAITONIANO",
-    "name": "Corpo Daitoniano",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "Os Daitonianos não nascem, mas são forjados de uma singular subdivisão do Homo sapiens sapiens, gerada a partir do consumo de um corpo extraterrestre — nomeado de Daito na língua ancestral do clã — que despencou nas florestas de Amanzo, berço dessa enigmática sub-raça. Graças à biologia única do ser Daito, aqueles que o assimilaram manifestam características que transcendem o humano, como caudas preênseis e uma densidade capilar incomum, que os distingue visualmente e biologicamente.\nAlém dessas marcas físicas, os Daitonianos adquiriram capacidades de combate extraordinárias. Quanto mais seu corpo é danificado em batalha, maior se torna sua capacidade evolutiva, adaptando-se e aprimorando-se em um ritmo que desafia a lógica biológica convencional. No entanto, essa evolução não ocorre no calor do confronto, mas apenas após a batalha é finalizada.\nCada membro dessa sub-raça carrega, em seu âmago, um sentimento persistente de que algo fundamental lhes falta, uma \"parte perdida\" que os impulsiona a buscar a completude em um universo que ainda não compreendem totalmente.",
-    "effects": [
-      {
-        "name": "Shinka (進化 - Evolução)",
-        "text": "De forma proporcional aos ganhos por luta do sistema, os danos que o lutador sofre e termina em batalha, transformam seu corpo, causando algo como uma mutação, concedendo um aumento em seu potencial de forma proporcional, ganhando 1 ponto de talento a cada 10% de HP perdido a partir de 50% do HP total, começando com o primeiro ponto nessa mesma porcentagem."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "CORPORIS_REMOVE",
-    "name": "Corporis Remove",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "A Corporis Remove é uma condição especial que se manifesta como um dom de nascença entre os membros do clã Caedes, mas que é intensamente cultivada através de seus métodos de treino rigorosos. Seus corpos possuem uma capacidade extraordinária de crescimento e enrijecimento muscular, permitindo-lhes aumentar o número de fibras musculares de forma diferente dos humanos normais, que apenas regeneram as existentes.\nCom o tempo, o corpo do usuário adapta-se aos constantes treinos extremos dos membros do clã, o que aumenta drasticamente a taxa de produção de adrenalina. Essa combinação de fibras musculares ampliadas e um fluxo elevado de adrenalina permite um uso muito maior e mais eficiente dos músculos, transformando o lutador numa verdadeira fortaleza viva, onde a dor e a exaustão são meros detalhes frente ao poder que pode ser invocado.\nÉ a personificação da \"carne feita para o combate\", onde cada treino leva a uma nova fronteira da capacidade física, inata e aprimorada.",
-    "effects": [
-      {
-        "name": "Amovenda Musculorum (Remoção Muscular)",
-        "text": "O portador desta Spec possui a capacidade de treinar sua Concentração Muscular (CM) máxima. Cada treino específico de status (focado em CM) confere um acréscimo de 3 + modificador de Talento em porcentagens de CM Máxima.\nEste ganho se inicia a partir de sua CM máxima padrão (sem uso de adrenalina), criando fibras musculares adicionais no corpo. Cada treino deste status, causa 1 ponto de desgaste físico e contando como um treino de status para o sistema de Tempo Ocioso. O valor máximo de CM que pode ser atingido por este método é 300%."
-      },
-      {
-        "name": "Impulsus Adrenalini (Aumento de Adrenalina)",
-        "text": "O corpo do portador desta Spec desenvolve um limite de produção de adrenalina duas vezes maior que um ser humano normal, atingindo um limite de 200% de Adrenalina. Esta capacidade aumenta o uso de Concentração Muscular (CM) em +20% do máximo do usuário, enquanto em 200% de Adrenalina, e, além disso, reduz o custo de SP (Pontos de Estamina) de qualquer tipo de gasto em 2 (com um mínimo de zero SP)."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "EXCALIBUR_TALOS",
-    "name": "Excalibur & Talos",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "A Spec Braços Gêmeos é uma condição biológica distintiva entre os membros do lendário Clã Celta, uma anomalia forjada no berço da sua linhagem. Cada um de seus braços desenvolve uma capacidade singular e oposta: um é o \"Excalibur\", com tecido muscular estriado esquelético aprimorado para um potencial de movimento explosivo e impacto devastador, uma homenagem viva à lâmina mítica.\nO outro é o \"Talos\", dotado de uma capacidade anormal de condensação, contração e enrijecimento muscular, tornando-o uma fortaleza impenetrável em referência ao escudo forjado pelo melhor artífice do mundo. Essa dualidade não é apenas física; ela é a essência do combate celta, onde a dança entre a ofensa explosiva e a defesa inabalável se manifesta em cada golpe e bloqueio.\nO lutador que possui os Braços Gêmeos encarna o ataque e a defesa perfeitos, com um membro capaz de desferir a força de uma tempestade e o outro de resistir à fúria de um furacão. No entanto, o verdadeiro domínio reside em harmonizar essas potências opostas, utilizando cada braço em sua plenitude para dominar o campo de batalha.",
-    "effects": [
-      {
-        "name": "Sōbi Suru (装備する - Equipar)",
-        "text": "Ao adquirir esta Spec, o jogador deve designar qual braço será o Excalibur e qual será o Talos.\n\n- O braço dominante do personagem será o Excalibur.\n- O braço não-dominante será o Talos.\n- Em caso de ambidestria, o jogador pode escolher livremente qual braço será cada um, não podendo ser alterado além de aplicar o modificador completo no Benefício de Designação.\n- Benefício de Designação: O braço Excalibur soma metade do modificador de Constituição ao dano de seus ataques. O braço Talos soma metade do modificador de Força à sua rolagem de defesa."
-      },
-      {
-        "name": "Excalibur",
-        "text": "Quando o portador atinge 100% de Adrenalina, o braço Excalibur consegue alcançar 200% de Concentração Muscular (CM). Este aumento de CM possui um gasto que segue o 100% de CM, sendo muito menos custoso do que deveria, contudo, afeta somente os atributos de Força e Destreza para fins de cálculo de dano e acerto em ataques originados por este braço. Essa característica só pode ser utilizada em ataques."
-      },
-      {
-        "name": "Talos",
-        "text": "Quando o portador atinge 100% de Adrenalina, o braço Talos consegue alcançar 200% de Concentração Muscular (CM). Este aumento de CM possui um gasto que segue o 90% de CM, sendo muito menos custoso do que deveria, contudo, afeta somente o atributo de Constituição para fins de cálculo de defesa e resistência. Essa característica só pode ser utilizada em defesas."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
+    "requirements": "Matança e Paciência do Caçador."
   },
   {
     "key": "FOCO_ABSOLUTO",
@@ -2032,29 +1880,7 @@
     ],
     "evolvesTo": [],
     "requirementOf": [],
-    "requirements": "Executor e Intuição de Fraquezas"
-  },
-  {
-    "key": "FORCA_DEMONIACA",
-    "name": "Força Demoníaca",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "BOTH",
-    "type": "Passivo / Ativo",
-    "description": "Os Goyakus, uma linhagem envolta em mistério, possuem uma habilidade peculiar em seus corpos: a capacidade de despertar um potencial oculto em situações de queda extrema. Nesses momentos críticos, quando seus pontos de vida atingem valores negativos correspondentes à metade de sua vitalidade total, uma força primordial ressurge. Eles são capazes de recuperar parte de sua saúde de forma quase sobrenatural, impulsionados por um pacto inconsciente com a própria essência vital.\nNo entanto, essa ressurreição no campo de batalha tem um custo terrível: para alcançar essa recuperação e obter a força brutal necessária para continuar na luta, os Goyakus precisam abrir mão de parte de seu potencial futuro.\nÉ um sacrifício da própria essência, um consumo da capacidade de aprimoramento em troca de um último e furioso sopro de vida e poder, tornando cada retorno da beira da morte uma vitória piririca, mas eletrizante.",
-    "effects": [
-      {
-        "name": "Queimar Potencial (إمكانية الحرق)",
-        "text": "Ao cair com zero pontos de HP, o portador pode gastar 10 pontos de seu limitador de todos os atributos físicos. Ao fazer isso, ele ganha +10 em todos os valores de atributos físicos (Força, Destreza, Constituição) temporariamente até o fim do combate.\nEssa capacidade não pode ser usada após os atributos físicos do usuário alcançarem ou ultrapassarem o limitador mesmo com o traço. O limite máximo de pontos de limitador que podem ser gastos por vez com esta habilidade é de 30 pontos."
-      },
-      {
-        "name": "Despertar do Demônio (صحوة الشيطان)",
-        "text": "Após cair com zero pontos de HP, o lutador se levanta instantaneamente com 50% do HP atual (baseado em seu HP total) e 100% do SP atual. Além disso, a passiva do Corpo do Combatente é ativada imediatamente sem a necessidade de turnagem inicial. Esta capacidade pode ser usada novamente após um Tempo Ocioso de Repouso completo."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
+    "requirements": "Executor e Mental 45"
   },
   {
     "key": "HIPERFOCO_MARCIAL",
@@ -2119,64 +1945,6 @@
     "requirements": "Domínio Simples e Sensibilidade Combinada"
   },
   {
-    "key": "INFERNO_ESPIRITUAL",
-    "name": "Inferno Espiritual",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passiva",
-    "description": "Você morreu, mas por que está aqui de novo? Bem simples… Sua alma, com quantos ela teve contato?… você sabe muito bem, o karma chega para todos, com você ele não seria diferente, a quantidade de espíritos rancorosos que amaldiçoaram sua alma foram demasiados, eles não vão permitir que sua morte seja rápida e indolor.\nTodo momento que a morte tentar te levar, estes te trarão de volta, contudo tudo isso tem um custo, seu corpo e alma serão drenados a cada vez que isso acontecer.\nMors animae tuae inevitabilis est, qui circa te mori potest propter te, et nihil potes.",
-    "effects": [
-      {
-        "name": "“Mortui vocant te”",
-        "text": "Toda vez que o usuário morre, este pode retornar recuperando todo seu HP e SP contudo o HP e SP total é reduzido em 20%, contudo a redução continua constante com base na primeira, sendo no máximo 5 mortes que podem ocorrer, bem como perde, parte de suas capacidades físicas, sendo -10 de cada atributo físico. Em adição, a alma do usuário começa a ser corrompida causando -2 para rolagens de mental, de qualquer fonte, isso se aplica para cada morte."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "Após ser amaldiçoado por 5 espíritos e ser alvo de um ritual de ressureição."
-  },
-  {
-    "key": "KASOKU",
-    "name": "Kasoku",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativo",
-    "description": "O Kasoku (Coração Acelerado, 加速する心臓) é o limiar entre o milagre e a autodestruição. Cultuada originalmente como uma bênção divina concedida na fundação do clã Shukketsu, esta Spec biomecânica extrema é, na realidade, o controle letal e voluntário sobre o próprio miocárdio. O usuário converte seu coração em um motor de altíssima pressão, manipulando o fluxo cardiovascular para hiperoxigenar a musculatura em frações de segundo. O resultado é uma explosão de velocidade e força motora incomparáveis, cobrando, contudo, um preço físico devastador: o sangue acelerado atua como uma lâmina interna, esgarçando artérias e dilacerando as próprias veias a cada batimento.\nO uso padrão desta técnica já flerta com a morte, mas a história do clã registra rituais brutais de calejamento e sacrifício capazes de expandir o Kasoku exponencialmente, elevando sua raridade à categoria Lendária. Nestes estágios avançados, o instinto de sobrevivência é completamente anulado. O portador transcende a biologia humana para se tornar uma arma de destruição em massa viva, literalmente incinerando seus anos de vida restantes na fornalha do próprio corpo em troca de uma supremacia absoluta e incontestável no campo de batalha.\nVisualmente, a ativação da técnica é um espetáculo aterrorizante que anuncia a iminência do abate. À medida que a pressão atinge o pico, a temperatura corporal do usuário dispara, fazendo com que o suor e a umidade ambiente evaporem instantaneamente em uma aura densa de vapor escaldante. A pele adquire um tom escarlate febril sob o estresse das veias saltadas, e o som do batimento cardíaco torna-se tão violento que reverbera pelo ar como um tambor de guerra abafado. Para o portador, a metamorfose é sensorial: o mundo ao redor parece mergulhar em letargia. O tempo desacelera enquanto mente e músculos operam em uma frequência inalcançável, transformando cada segundo de combate em uma eternidade dividida entre a agonia orgânica e a glória absoluta.",
-    "effects": [
-      {
-        "name": "Kasoku suru shinzō",
-        "text": "Ao forçar o limite cardiovascular e canalizar toda a oxigenação para a explosão motora, o usuário sacrifica sua própria vitalidade por um pico de poder, gastando uma Ação Menor para ativar. Durante o estado de Kasoku, ele recebe um aumento de 50% em seus Modificadores base de Força e Destreza, sendo este cálculo realizado estritamente antes da aplicação de qualquer outro bônus ou efeito temporário. Essa pressão interna, contudo, cobra um preço imediato: ao final de cada rodada ativa, o lutador sofre 3 pontos de Dano direto em seu HP, ignorando reduções.\nCaso a spec seja mantida pela quarta rodada de uso, as válvulas entram em colapso biológico, a penalidade salta para 5 pontos de Dano por rodada, e o usuário recebe um acúmulo da condição Sangramento a cada novo turno ativo. Esse sangramento interno empilha-se e continua a reduzir HP do lutador mesmo após a Spec ser desativada, exigindo tratamento médico urgente para fechar as rupturas."
-      },
-      {
-        "name": "Taion (体温)",
-        "text": "O corpo do usuário atinge temperaturas assustadoras, evaporando o suor e a umidade ao redor em uma espessa nuvem de vapor. O sangue flui tão rápido que o corpo se recusa a congelar ou parar. Ao ativar o Kasoku, o usuário instantaneamente derrete gelo ao seu redor e anula qualquer condição de Congelamento, Lentidão ou Paralisia que estivesse sofrendo. Enquanto a habilidade estiver ativa, o vapor ao seu redor impõe Desvantagem em ataques à distância realizados contra ele (devido à distorção visual do calor) e qualquer inimigo que iniciar o turno agarrado ou corpo-a-corpo com ele sofre 1d4 de Dano de Fogo por estar perto demais."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "KE_OJI",
-    "name": "Ke’oji",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "A Ke'ōji, ou a lendária Marca dos Kenoji, é uma capacidade intrínseca aos membros do clã, permitindo-lhes despertar um potencial físico latente através de um desgaste controlado do próprio corpo. Ao ativar essa habilidade, a taxa metabólica do lutador dispara, consumindo suas reservas energéticas e fôlego em um ritmo alarmante. Essa descarga de energia bruta causa um aumento drástico na pressão arterial e na capacidade muscular, elevando o físico a patamares extraordinários.\nVisualmente, a ativação da Ke'ōji é inconfundível: uma marca de nascença, presente em todos os membros do clã, começa a crescer e se expandir de forma considerável pela pele do usuário. Dizem as lendas da família que, ao cobrir todo o corpo do lutador, essa marca revela o auge absoluto da capacidade física, uma transformação que transcende o humano.\nAlém dessa amplificação geral, as ramificações do clã Kenoji possuem uma habilidade especializada vinculada à marca:\n\n- Ao nascer na Casa Senjutsu-teki, a capacidade mental de combate do usuário é drasticamente aprimorada na ativação da marca, permitindo que ele enxergue as brechas na movimentação do inimigo com uma clareza sobrenatural.\n- Já os filhos da Casa Kaze vivenciam capacidades corporais extremas, possibilitando que eles manipulem e desloquem o vento com seus movimentos para potencializar seus ataques, transformando-se em rajadas de força.",
-    "effects": [
-      {
-        "name": "Gênio Iluminado",
-        "text": "Ao utilizar a capacidade dos Kenoji, o usuário ganha um aumento temporário de 1.25x em todos os atributos físicos (Força, Destreza, Constituição) por turno. Além disso, a marca do integrante do clã cresce e se manifesta de forma mais proeminente. O custo do uso dessa habilidade é de 10 SP por turno.\n\n- Senjutsu-teki Ke'ōji: Se o jogador selecionar a Casa Senjutsu-teki, a marca cresce com desenhos tribais, assemelhando-se a tatuagens místicas. Com a marca ativa, o usuário adquire a capacidade de utilizar Linhas de Abertura, mesmo sem a necessidade de atingir o limiar de Adrenalina normalmente exigido. Mesmo após desativar a marca, os turnos de recarga das habilidades de Linhas de Abertura (se houverem) ainda se mantêm.\n- Kaze Ke'ōji: Se o jogador selecionar a Casa Kaze, a marca cresce com desenhos em espirais. Com a marca ativa, o usuário pode utilizar os Ataques de Vento sem o gasto de SP que normalmente seria exigido por aquela Spec."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
     "key": "LINHAS_DE_ABERTURA",
     "name": "Linhas de Abertura",
     "rarity": "EPIC",
@@ -2197,76 +1965,6 @@
     "evolvesTo": [],
     "requirementOf": [],
     "requirements": "Anatomia Letal e Intuição de Fraquezas"
-  },
-  {
-    "key": "LUTADOR_PERFEITO",
-    "name": "Lutador Perfeito",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "A Lutador Perfeito não é uma habilidade adquirida, mas um dom de nascença intrínseco aos membros do clã Silva. É a manifestação de uma aptidão inata para a maestria marcial, um talento que permite ao portador aprender, aprimorar e inovar dentro de qualquer arte marcial com uma facilidade que beira o sobrenatural. Segundo as lendas, essa capacidade singular provém diretamente da descendência do primeiro ganhador do torneio Tatakai, o progenitor do clã Silva, cuja perícia foi tão vasta que se gravou no próprio DNA de sua linhagem.\nOs Lutadores Perfeitos possuem uma conexão intuitiva com o combate, onde cada músculo parece ser uma extensão direta de seu intelecto.\nEles percebem as nuances das técnicas, as brechas nas defesas e o potencial oculto em cada movimento, não como aprendizado árduo, mas como uma revelação. Essa Spec transforma o portador em um prodígio das artes marciais, capaz de transcender os limites convencionais do treinamento e da maestria, forjando um caminho único para a perfeição no ringue.",
-    "effects": [
-      {
-        "name": "Aprendizado Melhorado",
-        "text": "O portador consegue diminuir em 3 o número de treinos necessários para aprender novas técnicas ou bases de quaisquer artes marciais."
-      },
-      {
-        "name": "Extensão Corporal",
-        "text": "Para o Lutador Perfeito, cada músculo funciona como uma extensão direta de sua vontade para aplicar as técnicas marciais. Isso permite que ele perceba as \"impurezas\" e ineficiências em qualquer técnica ou posição, reduzindo para 1/2 (50%) os pontos de treino necessários para elevar o grau de maestria de qualquer técnica ou base. Além disso, o mesmo já inicia com as técnicas e bases em nível melhorado quando aprendidas."
-      },
-      {
-        "name": "Gênio Marcial",
-        "text": "O lutador não necessita passar pelas preparações de graduação para se graduar em sua arte marcial. Além disso, ele necessita de apenas 50% das técnicas da Graduação em que se encontra para ter a possibilidade de se graduar para o próximo nível."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "MAMON",
-    "name": "Mamon",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativo",
-    "description": "Mamon, o demônio primordial da ganância e do dinheiro, é uma entidade sobrenatural que se nutre do consumismo e da ambição humana desde os primórdios. Há muito tempo, no mundo de Tatakai, Mamon forjou um contrato de exclusividade com uma família humana, os Papone. Este pacto sombrio concede à linhagem aumentos de poder inigualáveis, acessíveis a nenhum outro \"cliente\" do demônio.\nEm contrapartida, cada criança Papone, desde tenra idade, é inexoravelmente forçada a vender sua própria alma a essa entidade milenar, selando um destino de servidão em troca de um poder avassalador. A presença de Mamon se manifesta como uma influência sutil, mas constante, na vida do portador da Spec.\nOs Papone são indivíduos que compreendem o verdadeiro valor do custo e do ganho, manipulando fortunas e vontades com uma facilidade perturbadora. Sua existência é um paradoxo: abençoados com riquezas e poder além do comum, mas eternamente acorrentados a uma entidade insaciável, que vê cada uma de suas ações como uma moeda a mais em sua infinita balança de dívidas.",
-    "effects": [
-      {
-        "name": "Pagar Contratante",
-        "text": "O usuário desta Spec pode gastar $500 para invocar um fragmento do poder de Mamon, ganhando +15 no valor de um atributo à escolha (Força, Destreza, Constituição, Inteligência, Mental, Talento ou Carisma). Este bônus dura por duas rodadas. O usuário pode \"comprar\" este serviço até 3 vezes simultaneamente, aplicando os bônus em atributos diferentes ou no mesmo atributo, acumulando os efeitos."
-      },
-      {
-        "name": "Empréstimo de Sorte",
-        "text": "O pagador pode \"comprar\" sorte a partir dos poderes do demônio. O usuário pode rolar novamente uma rolagem que tenha feito no momento (após ver o resultado da primeira rolagem). Esta capacidade tem um custo de $200 e pode ser usada até duas vezes no mesmo turno, mas não na mesma rolagem (ou seja, não para rerrolar uma rerrolagem).\n\n- Cobrar Impostos\nO demônio Mamon tende a cobrar um valor maior de seus serviços dependendo do montante de riqueza que o usuário possui. O custo de todos os contratos (serviços de Mamon) aumenta em $500 para cada $10.000 de montante (dinheiro ou bens líquidos) que o usuário possuir."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "MENTE_ILUMINADA",
-    "name": "Mente Iluminada",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passivo",
-    "description": "Os membros do clã Tesla não são apenas inteligentes; eles possuem uma condição cerebral única. Seus cérebros são notavelmente maiores que o normal, e a rede de seus neurônios se conecta de forma otimizada, resultando em uma capacidade cognitiva que os torna gênios na maior parte das áreas. Mas, além dessa superioridade inata, eles têm a capacidade de se desprender dos limites que o cérebro humano comum impõe a si mesmo.\nEssa habilidade de \"desbloqueio\" mental se amplifica ainda mais quando a adrenalina é liberada em seu corpo, transformando a pressão em um catalisador para a iluminação mental.\nO portador da Inteligência Iluminada opera em um patamar de processamento de informações e raciocínio que poucos podem sequer conceber. Eles acessam e utilizam capacidades cerebrais que permanecem latentes na maioria dos seres humanos, transformando o intelecto em uma arma tão poderosa quanto a força bruta ou a agilidade.",
-    "effects": [
-      {
-        "name": "Gênio Iluminado",
-        "text": "A mente dos Teslas possui uma capacidade mental que se difere de todos os outros seres humanos. Estes podem ativar todas as capacidades de seu cérebro a partir de seu desejo. Diferente dos 60% que são normalmente usados pelos seres humanos, eles possuem a Concentração Mental (CMe) como um status ativo, o qual possui seus limites baseados no CM do mesmo.\n\n- A CMe segue as mesmas regras da Concentração Muscular (CM), mas os atributos aumentados são Mental, Inteligência e Carisma.\n- O gasto para ativar e manter a CMe. O custo para ativar e manter o CMe é +50% de SP do que para o CM. Para cada 10% acima de 80%, até 100%, o custo de SP dobra com base no custo base. Caso o usuário possa transpassar o 100% de CM o custo vai aumentando +1 ponto de trauma a cada 20%."
-      },
-      {
-        "name": "Adrenalina Neural",
-        "text": "Ao ser afetado por qualquer fonte de adrenalina, a mente do usuário começa a funcionar de maneira mais rápida e eficiente em todas as suas capacidades. Dessa forma, cada ponto de aumento na adrenalina se aplica como um bônus para todos os atributos físicos e mentais do usuário, com exceção do Talento."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
   },
   {
     "key": "MERGULHO_DE_RAPINA",
@@ -2321,148 +2019,6 @@
     "requirements": "Armadilhas Perfeitas e Conhecimento em Arte da Guerra Avançado"
   },
   {
-    "key": "O_REI_PRATEADO",
-    "name": "O Rei Prateado",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passiva",
-    "description": "O Rei Prateado é uma condição exclusiva que uma baixa porcentagem dos integrantes do clã Silverstrong possuem, condicionamento que garante uma conexão divina com uma divindade menor que os protege. Na lenda da antiga tribo, essa benção é dada aos que nascem com os olhos cor de prata, sendo esses que poderiam suceder o comando da tribo, cultura essa que foi passada até os dias atuais no governo da capital de Winterfall, o qual possui um sistema de governo Neomonarquico. A habilidade em si torna o usuário, ao despertar, no próprio aspecto do poder máximo de um rei, possuindo poderes sobre-humanos dados pela divindade menor, os quais compõe a habilidade de comando e inspiração, além de uma aura prateada que subjuga outros seres que não resistirem a essa pressão.",
-    "effects": [
-      {
-        "name": "Despertar do Rei",
-        "text": "Os Silverstrong ao alcançarem zero pontos de HP ganham a possibilidade de rodar um D100 com ND50 para despertar o poder divino latente em seu ser. Ao passar no teste o usuário muda sua personalidade ficando mais séria juntamente com um brilho prateado sendo emanado de seus olhos, retornando com 50% da vida, além disso, todo o espirito e mente do ser se fortifica aumentando em 20 pontos nos atributos: Mental, Inteligência e Carisma, causando assim também um despertar místico no usuário (Após passar no teste já não dá para utilizar essa passiva novamente)."
-      },
-      {
-        "name": "Aura Prateada",
-        "text": "Ao despertar o usuário começa emanar uma aura pesada para aqueles que não conseguem visualizar o mundo espiritual, e para aqueles com conexão com o sobrenatural, ela tem um tom prateado com a mesma pressão antes descrita, tendo que se efetuar um teste de carisma ND12+Mod. de Carisma para poder acionar, dentro de 5 metros de raio do usuário, ao passar no teste todos afetados pela aura se movem pela metade de seu movimento. (Afeta todos que o usuário deseje)."
-      },
-      {
-        "name": null,
-        "text": "Alem disso, o usuário passa certa autoridade em suas palavras, tendo vantagem em todos testes de carisma com pessoas, e ao gastar uma ação extra para encorajar seus aliados, estes ganham +2 em uma rolagem a escolha durante seu próximo turno."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
-  },
-  {
-    "key": "OPTIMUS_AMICUS",
-    "name": "Optimus Amicus",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "BOTH",
-    "type": "Passivo / Ativo",
-    "description": "Optimus Amicus não é meramente uma habilidade, mas a manifestação de um pacto ancestral forjado no cerne do Clã Kuroishi. Uma entidade demoníaca, ligada intrinsecamente à alma do portador desde o nascimento, é o lado oposto da essência dos Stars. Sua presença é visível como uma marca negra em formato de estrela impressa no corpo do indivíduo, um selo do vínculo profano. Essa entidade, um demônio em sua essência, tem sua alma liberada em um corpo espiritual no plano terreno, construído a partir dos fragmentos de alma coletados pelo usuário.\nOs demônios, ao transitar entre os planos de existência, perdem parte de sua memória, que é gradualmente recuperada à medida que se assimilam a novos fragmentos de alma coletados. Essa dinâmica torna o demônio um companheiro em constante evolução, cujo poder e intelecto crescem junto com a jornada do portador.\nOs fragmentos de alma podem ser encontrados dispersos pelo mundo ou gerados artificialmente através de missões específicas designadas pelo próprio demônio, que sempre afetam outros ou o próprio lutador, criando uma simbiose complexa e perigosa.",
-    "effects": [
-      {
-        "name": "Melhor “Amigo”",
-        "text": "A entidade demoníaca é a escolha do jogador a partir da [lista de demônios], e cada um possui suas características e habilidades únicas. Porém, todos os demônios partilham as seguintes regras:\n\n- Ficha Própria: O demônio possui uma ficha própria onde seus atributos são definidos através de 1/4 dos valores de atributo do lutador, somados e distribuídos livremente pelo jogador no momento da criação, não possuindo Talento (nem tendo acesso desconstrução).\n- Recursos Compartilhados: O HP total segue o HP total do lutador, não possui pontos de queda ou SP.\n- Treino Conjunto: Ao receber pontos no atributo Mental pode distribuir a mesma quantidade nos atributos do demônio\n- Turno e Invisibilidade: Na iniciativa, o demônio tem seu turno imediatamente após o lutador ao qual está ligado. Ele é invisível para criaturas que não possuam capacidades místicas para observar o mundo espiritual. Ao atacar criaturas não-místicas, estas devem rolar suas reações com desvantagem, aplicando o atributo Mental, como se uma premonição as alertasse de um perigo invisível.\n- Habilidades Iniciais: O demônio inicia com a primeira habilidade listada em sua ficha e, a cada Ascensão, ele recupera mais uma de suas habilidades listadas, o custo das habilidades devem ser cedidos pelo portador seja SP ou pontos de trauma."
-      },
-      {
-        "name": "Fragmentos de Alma",
-        "text": "- Os fragmentos de alma normalmente se espalham pelo campo de batalha ou locais de grandes traumas.\n- É possível gerar artificialmente esses fragmentos cumprindo missões de alma que o demônio possui, as quais sempre afetarão outros seres ou o próprio lutador (determinadas pelo Mestre). Esses fragmentos servem para aprimorar o demônio e, possivelmente, desbloquear mais de suas memórias e habilidades, essa sendo a Ascenção."
-      },
-      {
-        "name": "Morte do Demônio",
-        "text": "- Para que o demônio seja permanentemente destruído, ele deve ter seu HP zerado por um golpe espiritual. Onde esse perde a parte que existia no portador para sempre.\n- Se for atingido por um golpe físico, ele se inativo por uma semana, retornando com 100% de HP.\n- Na morte definitiva, o demônio causa um Trauma Profundo no usuário."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "PARANORMAL",
-    "name": "Paranormal",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "BOTH",
-    "type": "Passivo / Ativo",
-    "description": "Existem aqueles que percebem o sobrenatural, que tocam o véu entre os mundos. Mas há os Cozen, a linhagem dos maiores estudiosos desse ramo, reverenciados como os \"Paranormais\". Desde o nascimento, eles são agraciados com o despertar místico, uma sensibilidade que se aprofunda com a Visão Ômega.\nEssa visão, inata, permite-lhes não apenas perceber o invisível, mas estudá-lo empiricamente, como se a própria tapeçaria espiritual se desdobrasse diante de seus olhos. Essa combinação única de dom inato e observação rigorosa forjou uma linhagem de conhecimento que transpassa gerações, tornando-os especialistas na detecção e análise do que reside além da matéria. Além de sua percepção aguçada, os Cozen possuem a capacidade natural de imbuir alvos com energia pura.\nNão se trata de uma manipulação complexa ou de uma transmutação elemental, mas de uma canalização da essência primordial que flui através de todas as coisas. Essa energia, em sua forma mais básica e bruta, pode ser concentrada e aplicada através do toque, transformando o corpo do Paranormal em um condutor de poder. No entanto, sua natureza ainda lhes impõe limites: eles não podem, por vias naturais, converter essa energia em outras formas ou manipulá-la com a flexibilidade de um ritual complexo, focando-se na essência bruta da energia mística.",
-    "effects": [
-      {
-        "name": "Despertar dos Chakras",
-        "text": "Os Cozen já nascem com certo desenvolvimento em sua complexidade espiritual, possuindo uma Complexidade Nível 1, sendo um ser já desperto em sua nascença, portando também os olhos para enxergar o sobrenatural, a qual se chama Omega Vision."
-      },
-      {
-        "name": "Energia Pura",
-        "text": "Os membros do clã Cozen, já conectados naturalmente ao sobrenatural, podem manipular a energia em sua forma mais pura através de seu toque. Para ativar, o usuário deve gastar 15 de SP por turno. Enquanto ativo, qualquer ataque físico que o Paranormal desferir contra um alvo (seja um ser ou objeto) causa 1d6 + modificador de Mental de dano energético adicional.\nEssa energia não pode ser convertida em outros tipos de dano ou manipulada de outras formas, focando no dano energético direto e puro, não podendo ser reduzido por quaisquer forma."
-      },
-      {
-        "name": "Interferência Mística",
-        "text": "O usuário pode emanar a energia de forma caótica a sua volta, se ligando com a complexidade espiritual de outros seres bem como desestruturando qualquer habilidade mística (habilidades que utilizam de capacidades vindas de energia mental, excluindo-se Energia Pura), efeito de runas ou de rituais.\nA área afeta todos no local, até mesmo o próprio usuário, tal espaço é definido pela injeção do conhecimento e força mental do usuário para ativação da capacidade, sendo +5m de raio de alcance a cada 1 ponto de trauma, durando 2 rodadas a cada ativação."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": "—-"
-  },
-  {
-    "key": "SAISEI",
-    "name": "Saisei",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passiva",
-    "description": "Se trata da habilidade especifica que os membros do clã tem para a area da medicina, estes possuem a habilidade através da anatomia do alvo, podendo ver perfeitamente sua estrutura muscular, esquelética e nervosa, além disso o corpo destes possuem um sangue milagroso, que possui uma capacidade de alterar sua composição quando entra em contato com outro sangue para se assemelhar ao que tocou.\nAlém disso, o sangue desses permite cura imediata de alguns ferimentos, ou uma pequena cicatrização de outros, devido ao grande numero de plaquetas.",
-    "effects": [
-      {
-        "name": "Cura Rápida",
-        "text": "Ao gastar uma ação menor para se cortar ou furar, o que o faz perder 3 de HP, o lutador pode colocar seu sangue diretamente conectado com o sangue com um ser para cura-lo em 2d4+mod. de con (não pode ser usado em si próprio)."
-      },
-      {
-        "name": "Visão Anatômica",
-        "text": "Pode visualizar através dos tecidos órgãos e etc. do alvo, capacidade que permite rolagem de conhecimento de medicina com vantagem e pleno conhecimento do ferimento."
-      },
-      {
-        "name": "Regeneração Menor",
-        "text": "Pode recuperar durante o combate 2 de HP por turno, porem isso desgasta o corpo do usuário, gastando 1 de SP por turno de forma passiva, além disso tem a capacidade do traço de Recuperação Rápida."
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
-  },
-  {
-    "key": "TITANUS_TRANSFORMATIO",
-    "name": "Titanus Transformatio",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativa",
-    "description": "Os músculos do usuário tem uma condição especial, podendo alterar minimamente a forma e espessura dos mesmos, podendo alternar suas principais funções de cada músculos, bem como seu potencial explosivo, e capacidade de exercício de força. As fibras musculares são controladas via estímulos causados no corpo a partir da vontade mental do usuário, porem os únicos grupos musculares passiveis desse controle são os músculos estriados-esqueléticos.\nContudo, o corpo do ser se desgasta de forma rápida ao utilizar da capacidade, sendo uma expansão ou contração quase que instantânea, o que causa uma irritação no local, sendo como uma coceira ou uma queimação.",
-    "effects": [
-      {
-        "name": "Impetum",
-        "text": "Os músculos do membro escolhido pelo usuário, podem ser expandidos, aumentando a potência explosiva do golpe do usuário, duplicando a Escala de Força do Usuário (Por exemplo, o usuário tem 20 de força, porem sua escala de força é considerado 40 do atributo) ou duplica o modificador de força do ataque."
-      },
-      {
-        "name": "Gasto",
-        "text": "5 de SP"
-      },
-      {
-        "name": "Armatis",
-        "text": "As Fibras musculares se entrelaçam se tornando quase que imóveis porem mais rígidas que alguns metais, sendo como um corpo blindado, ao defender com os músculos nesse estado qualquer defesa bem-sucedida é considerada como 100% de redução de dano."
-      },
-      {
-        "name": "Gasto",
-        "text": "5 de SP"
-      },
-      {
-        "name": "Celer",
-        "text": "Os músculos do usuário na área que serão usado para se extender ganham mais volume, o que aumenta a velocidade do movimento que este faria, isso causa aumento para acerto de ataques físicos, e dano em caso de armas de arremesso, sendo um aumento de +50% no atributo de destreza (usado para o acerto ou para o dano), além disso também permite dobrar a movimentação em um turno, cada uso tem um custo separado, logo tendo que ativar isso duas vezes para utilizar ambos os efeitos."
-      },
-      {
-        "name": "Gasto",
-        "text": "5 de SP"
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
-  },
-  {
     "key": "VONTADE_DO_DEMONIO",
     "name": "Vontade do Demônio",
     "rarity": "EPIC",
@@ -2487,36 +2043,6 @@
     "evolvesTo": [],
     "requirementOf": [],
     "requirements": "Fúria Liberta e Carnificina"
-  },
-  {
-    "key": "ZANKYO",
-    "name": "Zankyō",
-    "rarity": "EPIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativa",
-    "description": "Se trata da capacidade sobre-humana do integrantes do clã Tebranish, esses tem capacidades mínimas sobre a vibração do que tocam, a partir de um treinamento secreto da família que é dado para as gravidas, o qual tem o efeito de modificar a capacidade de reconhecimento vibracional de um ser humano, e após o inicio da vida se torna natural a manipulação das direcional dessas ondas para os portadores da condição.\nAlem disso, tem a capacidade natural de produzir pequenas ondas de choque com o mover de seus membros, as quais não são letais, porem podem aumentar o dano dos ataques dos portadores da condição",
-    "effects": [
-      {
-        "name": "Kyoshin shindo (共振振動)",
-        "text": "O usuário pode vibrar seus membros com uma baixa frequência (as quais podem ser passadas para objetos, porem, armas a longa distância não aplicam essa ativa), que ao acertar o oponente, essas vibrações, aumentam o dano do ataque, causando 1+1/4 do modificador de força de dano de concussão, além de permanecer no local do acerto, sendo considerado um ponto de ressonância (que dura somente durante a cena da luta)."
-      },
-      {
-        "name": "Gasto",
-        "text": "2 de SP"
-      },
-      {
-        "name": "Hibiku (響く)",
-        "text": "O usuário pode vibrar seu corpo inteiro, com o gasto de uma ação, na mesma frequência dos pontos de ressonância, causando o aumento vibração destes fazendo que cada um dos pontos causem 1d4+1/2 do modificador de força (o modificador só se aplica em um dos pontos) e logo após se dissipem, tendo um limite de pontos que podem ser ativados simultaneamente, o qual se limita em 4 + 1/2 do modificador de força"
-      },
-      {
-        "name": "Gasto",
-        "text": "5 de SP por ponto ativado"
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
   },
   {
     "key": "BERSERK_OVERDRIVE",
@@ -2573,81 +2099,5 @@
     "evolvesTo": [],
     "requirementOf": [],
     "requirements": "Contrato Marcado e Força 65"
-  },
-  {
-    "key": "HAMON",
-    "name": "Hamon",
-    "rarity": "MYTHIC",
-    "category": null,
-    "activation": "ACTIVE",
-    "type": "Ativa",
-    "description": "Se trata da canalização divina da luz das estrelas, utilizada de forma a auxiliar seu portador. Seu fluxo de energia é aberto quando se tem a respiração do usuário, canalizando seu fluxo com base na concentração mental e corporal, tal energia se manifesta em uma energia invisível para aqueles que não possuem [Despertar Místico].",
-    "effects": [
-      {
-        "name": null,
-        "text": "+10 de Mental"
-      },
-      {
-        "name": null,
-        "text": "+10 SP"
-      },
-      {
-        "name": null,
-        "text": "Raiz"
-      },
-      {
-        "name": null,
-        "text": "Caule"
-      },
-      {
-        "name": null,
-        "text": "Topo"
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
-  },
-  {
-    "key": "ADAM",
-    "name": "Adam",
-    "rarity": "DIVINE",
-    "category": null,
-    "activation": "PASSIVE",
-    "type": "Passiva",
-    "description": "❝Deus criou o homem à sua própria imagem❞\n⠀⠀⠀⠀⠀⠀⠀Se trata da reestruturação divina do ser primordial que gerou os humanos, Adão, em sua forma mais dotada de potência, e de forma perfeita, cedido a seres da família Joestar, sendo premeditado a Joe Joestar desde seu nascimento.",
-    "effects": [
-      {
-        "name": null,
-        "text": "+15 SA"
-      },
-      {
-        "name": null,
-        "text": "+15 Men"
-      },
-      {
-        "name": null,
-        "text": "+15 Tal"
-      },
-      {
-        "name": null,
-        "text": "Hamon (Raiz)"
-      },
-      {
-        "name": null,
-        "text": "Adam - Evolution"
-      },
-      {
-        "name": null,
-        "text": "Sem Despertar"
-      },
-      {
-        "name": null,
-        "text": "Despertar"
-      }
-    ],
-    "evolvesTo": [],
-    "requirementOf": [],
-    "requirements": null
   }
 ]

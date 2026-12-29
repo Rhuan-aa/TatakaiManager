@@ -15,11 +15,11 @@ class SpecKnowledgeCatalogTest {
     private final KnowledgeCatalog knowledge = new KnowledgeCatalog();
 
     @Test
-    @DisplayName("Specs: 110 do livro, chaves únicas, todas com nome, raridade e efeito")
+    @DisplayName("Specs: 89 do livro, chaves únicas, todas com nome, raridade e efeito")
     void specsConsistentes() {
         var all = specs.all();
-        assertThat(all).hasSize(110);
-        assertThat(new HashSet<>(all.stream().map(SpecCatalog.Def::key).toList())).hasSize(110);
+        assertThat(all).hasSize(89);
+        assertThat(new HashSet<>(all.stream().map(SpecCatalog.Def::key).toList())).hasSize(89);
         assertThat(all).allSatisfy(s -> {
             assertThat(s.name()).isNotBlank();
             assertThat(s.rarity()).isNotBlank();

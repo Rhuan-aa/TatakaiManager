@@ -31,7 +31,8 @@ class TraitCoverageTest {
             "OLFATO_MELHORADO", "OLHAR_FRIO",
             "PERNAS_LONGAS", "PESCOCO_GROSSO",
             "SEDUTOR", 
-            "TALENTOSO", "VISAO_MELHORADA");
+            "TALENTOSO", "VISAO_MELHORADA",
+            "ARRASTA_CONTINENTES", "FILHO_DO_SOL", "FLUXO_DE_FORCA_REVERSA", "MESTRE_DA_GUERRA");
 
     private static List<JsonNode> traits() throws Exception {
         try (InputStream in = TraitCoverageTest.class.getResourceAsStream("/catalog/traits.json")) {
@@ -58,9 +59,9 @@ class TraitCoverageTest {
     }
 
     @Test
-    void noventaESeisComChavesUnicas() throws Exception {
-        assertThat(traits()).hasSize(96);
-        assertThat(keys()).hasSize(96);
+    void cemComChavesUnicas() throws Exception {
+        assertThat(traits()).hasSize(100);
+        assertThat(keys()).hasSize(100);
     }
 
     @Test
