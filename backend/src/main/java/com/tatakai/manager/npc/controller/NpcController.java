@@ -1,5 +1,6 @@
 package com.tatakai.manager.npc.controller;
 
+import com.tatakai.manager.shared.config.CachedImage;
 import com.tatakai.manager.npc.dto.request.CreateNpcRequest;
 import com.tatakai.manager.npc.dto.request.SetVisibilityRequest;
 import com.tatakai.manager.npc.dto.request.UpdateNpcRequest;
@@ -14,7 +15,6 @@ import com.tatakai.manager.timeskip.dto.request.SetBookableRequest;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -78,9 +78,7 @@ public class NpcController {
     public ResponseEntity<byte[]> getImage(@PathVariable UUID campaignId,
                                            @PathVariable UUID npcId) {
         NpcImage image = npcService.getImage(campaignId, npcId, AuthenticatedUser.id());
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(image.getContentType()))
-                .body(image.getData());
+        return CachedImage.of(image.getContentType(), image.getData());
     }
 
     // ---- Associação e visibilidade por campanha (US-08, US-20) ----

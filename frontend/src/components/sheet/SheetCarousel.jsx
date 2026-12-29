@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { getSheetImageUrl } from '../../api/characterSheets';
+import { useEffect, useRef, useState } from 'react';
+import { getSheetImageUrl, peekSheetImage } from '../../api/characterSheets';
 import FighterPlaceholder from './FighterPlaceholder';
 
 const STATUS = { DRAFT: 'Rascunho', PENDING_APPROVAL: 'Aguardando aprovação', COMPLETED: 'Aprovada', IN_BUILD: 'Em construção' };
@@ -20,33 +20,21 @@ const pad = (n) => String(n).padStart(2, '0');
 export default function SheetCarousel({ sheets, userId, isMaster, onOpen }) {
   const [sel, setSel] = useState(() => Math.max(0, sheets.findIndex((s) => s.ownerUserId === userId)));
   const [urls, setUrls] = useState({});
-  const cache = useRef(new Map());
   const rail = useRef(null);
   const idx = Math.min(sel, sheets.length - 1);
   const cur = sheets[idx];
   const locked = (s) => !isMaster && s.ownerUserId !== userId;
 
-  // carrega só quem tem corpo inteiro, uma vez por ficha
-  const keys = useMemo(() => sheets.filter((s) => s.hasFullBody).map((s) => s.id).join(','), [sheets]);
+  // mostra o que já está guardado e revalida (imagem trocada aparece) a cada lista nova
   useEffect(() => {
     let active = true;
-    keys.split(',').filter(Boolean).forEach((id) => {
-      if (cache.current.has(id)) return;
-      cache.current.set(id, null);
-      getSheetImageUrl(id, 'FULL_BODY')
-        .then((u) => {
-          if (!active) { URL.revokeObjectURL(u); cache.current.delete(id); return; }
-          cache.current.set(id, u);
-          setUrls((p) => ({ ...p, [id]: u }));
-        })
-        .catch(() => cache.current.delete(id));
+    sheets.filter((s) => s.hasFullBody).forEach((s) => {
+      getSheetImageUrl(s.id, 'FULL_BODY')
+        .then((u) => active && setUrls((p) => (p[s.id] === u ? p : { ...p, [s.id]: u })))
+        .catch(() => {});
     });
     return () => { active = false; };
-  }, [keys]);
-  useEffect(() => {
-    const c = cache.current;
-    return () => { c.forEach((u) => u && URL.revokeObjectURL(u)); c.clear(); };
-  }, []);
+  }, [sheets]);
 
   // centraliza o recorte no trilho sem rolar a página
   function center(n, behavior) {
@@ -69,7 +57,7 @@ export default function SheetCarousel({ sheets, userId, isMaster, onOpen }) {
   }
   if (!cur) return null;
   const lk = locked(cur);
-  const img = (s) => urls[s.id];
+  const img = (s) => (s.hasFullBody ? urls[s.id] ?? peekSheetImage(s.id, 'FULL_BODY') : null);
   const next = sheets[idx + 1];
   // o nome encolhe pela maior palavra para caber na coluna
   const chars = Math.max(4, ...cur.name.split(/\s+/).map((w) => w.length));

@@ -24,7 +24,8 @@ export function AuthProvider({ children }) {
   function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    setUser(null);
+    // recarrega a página: os caches em memória (fichas, imagens, catálogo) não passam para outra conta
+    window.location.href = '/login';
   }
 
   return (

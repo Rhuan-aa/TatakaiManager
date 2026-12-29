@@ -5,13 +5,27 @@ export async function createSheet(campaignId, body) {
   return data;
 }
 
+// O que já foi visto aparece na hora e é revalidado em seguida. Só em memória; o logout recarrega a página.
+const lists = new Map();
+const sheetsById = new Map();
+const images = new Map(); // "sheetId|kind" -> { tag, url }
+
+export const peekSheets = (campaignId) => lists.get(campaignId);
+export const peekSheet = (sheetId) => sheetsById.get(sheetId);
+export const dropSheet = (sheetId) => sheetsById.delete(sheetId);
+export const peekSheetImage = (sheetId, kind) => images.get(`${sheetId}|${kind}`)?.url ?? null;
+
 export async function listSheets(campaignId) {
   const { data } = await client.get(`/campaigns/${campaignId}/character-sheets`);
+  lists.set(campaignId, data);
   return data;
 }
 
 export async function getSheet(sheetId) {
   const { data } = await client.get(`/character-sheets/${sheetId}`);
+  // ficha em construção não vai para o cache: velha, ela reabriria o assistente
+  if (data.buildStatus === 'IN_BUILD') sheetsById.delete(sheetId);
+  else sheetsById.set(sheetId, data);
   return data;
 }
 
@@ -157,10 +171,20 @@ export async function setSheetVisibility(campaignId, userId, section, hidden) {
   return data;
 }
 
-/** kind: 'PORTRAIT' | 'FULL_BODY'. Baixa o blob autenticado e devolve um object URL. */
+/**
+ * kind: 'PORTRAIT' | 'FULL_BODY'. Object URL compartilhado entre as telas: quem usa não revoga.
+ * O navegador guarda os bytes e revalida por ETag, então imagem igual não é baixada de novo.
+ */
 export async function getSheetImageUrl(sheetId, kind) {
   const res = await client.get(`/character-sheets/${sheetId}/images/${kind}`, { responseType: 'blob' });
-  return URL.createObjectURL(res.data);
+  const key = `${sheetId}|${kind}`;
+  const tag = res.headers.etag;
+  const hit = images.get(key);
+  if (hit && tag && hit.tag === tag) return hit.url;
+  // ponytail: a URL antiga não é revogada (outra tela pode estar usando); vaza só quando a imagem muda
+  const url = URL.createObjectURL(res.data);
+  images.set(key, { tag, url });
+  return url;
 }
 
 export async function uploadSheetImage(sheetId, kind, file) {
@@ -173,6 +197,7 @@ export async function uploadSheetImage(sheetId, kind, file) {
 
 export async function deleteSheetImage(sheetId, kind) {
   await client.delete(`/character-sheets/${sheetId}/images/${kind}`);
+  images.delete(`${sheetId}|${kind}`);
 }
 
 /** Liga/desliga Cansaço e PS na ficha de NPC (só o dono do NPC). */

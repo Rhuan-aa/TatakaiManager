@@ -1,5 +1,6 @@
 package com.tatakai.manager.catalog.controller;
 
+import com.tatakai.manager.shared.config.CachedImage;
 import com.tatakai.manager.catalog.dto.response.CatalogItemImageResponse;
 import com.tatakai.manager.catalog.entity.CatalogItemImage;
 import com.tatakai.manager.catalog.entity.CatalogItemKind;
@@ -8,7 +9,6 @@ import com.tatakai.manager.catalog.service.CatalogItemImageService;
 import com.tatakai.manager.npc.exception.InvalidImageException;
 import com.tatakai.manager.shared.security.AuthenticatedUser;
 
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -48,12 +48,12 @@ public class CatalogItemImageController {
 
     private ResponseEntity<byte[]> full(String kind, String key, UUID cid) {
         CatalogItemImage i = service.get(kind(kind), key, cid, AuthenticatedUser.id());
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(i.getContentType())).body(i.getData());
+        return CachedImage.of(i.getContentType(), i.getData());
     }
 
     private ResponseEntity<byte[]> thumb(String kind, String key, UUID cid) {
         CatalogItemImage i = service.get(kind(kind), key, cid, AuthenticatedUser.id());
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(i.getThumbContentType())).body(i.getThumb());
+        return CachedImage.of(i.getThumbContentType(), i.getThumb());
     }
 
     // ---------- global ----------

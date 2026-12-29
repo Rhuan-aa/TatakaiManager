@@ -1,12 +1,12 @@
 package com.tatakai.manager.sheet.controller;
 
+import com.tatakai.manager.shared.config.CachedImage;
 import com.tatakai.manager.npc.exception.InvalidImageException;
 import com.tatakai.manager.shared.security.AuthenticatedUser;
 import com.tatakai.manager.sheet.entity.SheetImage;
 import com.tatakai.manager.sheet.entity.SheetImageKind;
 import com.tatakai.manager.sheet.service.SheetImageService;
 
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,7 +46,6 @@ public class SheetImageController {
     @GetMapping
     public ResponseEntity<byte[]> get(@PathVariable UUID sheetId, @PathVariable SheetImageKind kind) {
         SheetImage image = imageService.get(sheetId, kind, AuthenticatedUser.id());
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(image.getContentType()))
-                .body(image.getData());
+        return CachedImage.of(image.getContentType(), image.getData());
     }
 }

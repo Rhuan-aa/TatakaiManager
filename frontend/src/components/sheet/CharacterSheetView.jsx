@@ -6,7 +6,7 @@ import InjuryBoard from './InjuryBoard';
 import FighterPlaceholder from './FighterPlaceholder';
 import SheetVisibilityPanel from './SheetVisibilityPanel';
 import NpcVisibilityButton from './NpcVisibilityButton';
-import { exportSheet, getSheet, getSheetImageUrl, getNpcSheetMartial, listChangeRequests, runTraitAction, setNpcTracking } from '../../api/characterSheets';
+import { exportSheet, getSheet, getSheetImageUrl, peekSheetImage, getNpcSheetMartial, listChangeRequests, runTraitAction, setNpcTracking } from '../../api/characterSheets';
 import { getProgression } from '../../api/progression';
 import { GRADS, lab } from '../catalog/artLabels';
 import { listTraits } from '../../api/catalog';
@@ -350,17 +350,15 @@ function TraitItem({ t, campaignId, isNpc, sheetId, canUse, isMaster, onChange }
 
 /** Imagem autenticada da ficha como blob; revoga o object URL ao trocar/desmontar. */
 function useSheetImage(sheet, kind, has) {
-  const [url, setUrl] = useState(null);
+  const [, loaded] = useState(null);
   useEffect(() => {
     if (!has) return undefined;
     let active = true;
-    let u = null;
-    getSheetImageUrl(sheet.id, kind).then((x) => {
-      if (active) { u = x; setUrl(x); } else URL.revokeObjectURL(x);
-    }).catch(() => {});
-    return () => { active = false; if (u) URL.revokeObjectURL(u); setUrl(null); };
+    getSheetImageUrl(sheet.id, kind).then((x) => active && loaded(x)).catch(() => {});
+    return () => { active = false; };
   }, [sheet.id, sheet.version, kind, has]);
-  return url;
+  // lido do cache na renderização: nunca mostra a imagem da ficha anterior
+  return has ? peekSheetImage(sheet.id, kind) : null;
 }
 
 /** Artes/bases/técnicas do NPC liberadas ao jogador (o servidor já filtra por ARTS/BASES/TECHNIQUES). */

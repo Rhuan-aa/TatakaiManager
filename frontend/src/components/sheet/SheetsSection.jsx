@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { listSheets, getSheet, importSheet } from '../../api/characterSheets';
+import { listSheets, getSheet, importSheet, peekSheets, peekSheet, dropSheet } from '../../api/characterSheets';
 import { listRules } from '../../api/campaignRules';
 import { startBuild } from '../../api/characterBuild';
 import BuildWizard from '../build/BuildWizard';
@@ -19,8 +19,8 @@ export default function SheetsSection({ campaignId, isMaster, fightSheetIds, npc
   const toast = useToast();
   const { user } = useAuth();
   const [warnings, setWarnings] = useState([]);
-  const [sheets, setSheets] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [sheets, setSheets] = useState(() => peekSheets(campaignId) ?? []);
+  const [loading, setLoading] = useState(() => !peekSheets(campaignId));
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(focusSheetId ?? null);
   useEffect(() => { if (focusSheetId) setOpenId(focusSheetId); }, [focusSheetId]);
@@ -89,9 +89,15 @@ export default function SheetsSection({ campaignId, isMaster, fightSheetIds, npc
   useEffect(() => {
     if (!openId) { setOpen(null); return undefined; }
     let active = true;
+    setOpen(peekSheet(openId) ?? null);
     getSheet(openId)
       .then((d) => active && setOpen(d))
-      .catch((e) => active && setError(parseApiError(e).message));
+      .catch((e) => {
+        if (!active) return;
+        setError(parseApiError(e).message);
+        // sem acesso ou apagada: não mostra a cópia velha (falha de rede mantém o que está na tela)
+        if ([403, 404].includes(e.response?.status)) { dropSheet(openId); setOpenId(null); }
+      });
     return () => {
       active = false;
     };
@@ -156,15 +162,19 @@ export default function SheetsSection({ campaignId, isMaster, fightSheetIds, npc
     );
   }
 
-  if (openId && open?.buildStatus === 'IN_BUILD') {
+  // ao trocar de ficha, `open` ainda é a anterior por um render
+  const current = open?.id === openId ? open : null;
+
+  if (openId && current?.buildStatus === 'IN_BUILD') {
     return <BuildWizard campaignId={campaignId} sheetId={openId} isMaster={isMaster} onDone={() => { reload(); }}
       onDeleted={() => { setOpenId(null); setOpen(null); reload(); }} />;
   }
 
   if (openId) {
-    return open ? (
+    return current ? (
       <CharacterSheetView
-        sheet={open}
+        key={current.id}
+        sheet={current}
         isMaster={isMaster}
         campaignId={campaignId}
         refreshKey={tick}
