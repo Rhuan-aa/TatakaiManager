@@ -209,7 +209,6 @@ public class CharacterSheetService {
     /** Criação livre: o jogador escolhe os traços de nascença do catálogo (sem aplicar ganhos, os atributos são digitados). */
     private void addBirthTraits(CharacterSheet sheet, UUID campaignId, List<UUID> ids) {
         if (ids == null || ids.isEmpty()) return;
-        if (ids.size() > 30) throw new InvalidCharacterSheetException("Traços demais para a criação");
         for (UUID id : new java.util.LinkedHashSet<>(ids)) {
             TraitDefinition t = catalogService.findTrait(id).orElseThrow(SheetEntryNotFoundException::new);
             if (t.getCampaignId() != null && !t.getCampaignId().equals(campaignId)) throw new SheetEntryNotFoundException();
