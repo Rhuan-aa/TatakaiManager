@@ -948,6 +948,20 @@ class CharacterSheetServiceTest {
     }
 
     @Test
+    @DisplayName("Identidade por ajuste: nome vai em text, aparado; vazio é recusado")
+    void gm_rename() {
+        String before = sheet.getName();
+        var rename = new GmAdjustmentRequest(GmAction.SET_IDENTITY, "NAME", null, "motivo", null, null, null, null, null,
+                null, "  Novo Nome ");
+        assertThat(com.tatakai.manager.sheet.service.rules.ChangeSummary.describe(sheet, rename))
+                .startsWith("Nome: " + before + " → ");
+        service.applyGmAdjustment(sheet.getId(), rename, masterUser.getId());
+        assertThat(sheet.getName()).isEqualTo("Novo Nome");
+        assertThatThrownBy(() -> service.applyGmAdjustment(sheet.getId(), gm(GmAction.SET_IDENTITY, "NAME", 1), masterUser.getId()))
+                .isInstanceOf(com.tatakai.manager.sheet.exception.InvalidCharacterSheetException.class);
+    }
+
+    @Test
     @DisplayName("Tipo corporal Perfeito: só com Físico Perfeito, e sai junto com o traço")
     void gm_setPerfectBody() {
         var perfect = gm(GmAction.SET_IDENTITY, "BODY_TYPE", 3);

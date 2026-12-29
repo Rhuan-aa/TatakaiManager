@@ -30,13 +30,14 @@ import NotebookPanel from './NotebookPanel';
 import { ATTRS, ALL_BODY_TYPES, DOMINANCES, BAND_LABELS, FATIGUE_LABELS, KEIKEN, KEIKEN_MIN, label } from './sheetRules';
 import { RARITY, rarityTagStyle } from '../ui/rarity';
 import RichText from '../ui/RichText';
+import DetailCard from '../ui/DetailCard';
 import InventoryGrid from './InventoryGrid';
 
 const DOSE_LABELS = { ANALGESICO: 'Analgésico', CALMANTE: 'Calmante', POMADA: 'Pomada', TERMOGENICO: 'Termogênico', ENERGETICO: 'Energético',
   PRE_TREINO: 'Pré-Treino', ANFETAMINA: 'Anfetamina', ESTIMULANTE: 'Estimulante de Combate', ADRENALINA_SINTETICA: 'Adrenalina Sintética' };
 import Icon from '../ui/Icon';
 import PressurePanel from './PressurePanel';
-import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
+import { KnowledgeAdder, KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import { gmAdjust } from '../../api/characterSheets';
 import BleedEdge from '../ui/BleedEdge';
 import AuraLayers from '../ui/AuraLayers';
@@ -282,26 +283,30 @@ function TraitItem({ t, campaignId, isNpc, sheetId, canUse, isMaster, onChange }
   }
   const ed = useContext(EditCtx);
   const [full, setFull] = useState();
-  async function load(e) {
-    if (!e.currentTarget.open || full !== undefined) return;
+  async function load() {
+    if (full !== undefined) return;
     try {
       setFull((await listTraits(campaignId)).find((c) => c.id === t.traitId) ?? null);
     } catch {
       setFull(null);
     }
   }
+  // a impressão leva o texto completo, mesmo sem o pop-up ter sido aberto
+  useEffect(() => {
+    window.addEventListener('beforeprint', load);
+    return () => window.removeEventListener('beforeprint', load);
+  });
   const removed = ed?.draft.remove.includes(t.id);
   return (
-    <li className={`${ed ? 'flex items-start gap-2' : ''}${removed ? ' edit-changed' : ''}`}>
-      <details className={`bubble min-w-0 flex-1 p-2 text-sm${removed ? ' edit-removed' : ''}`} onToggle={load}>
-        <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-          <strong className="panel-title">{t.name}</strong>
+    <li className={`flex items-stretch gap-2${removed ? ' edit-changed' : ''}`}>
+      <DetailCard title={t.name} color={RARITY[t.rarity]?.color} preview={t.description} onOpen={load} className={removed ? 'edit-removed' : ''}
+        tags={<>
           <span className="tag" style={rarityTagStyle(t.rarity)}>{RARITY[t.rarity]?.label ?? t.rarity}</span>
           {/* origem na ficha (não no catálogo); NPC não passa pela Construção, então a etiqueta não diz nada */}
           {!isNpc && <span className="tag">{t.acquiredIn === 'CAMPAIGN' ? 'Ganho em jogo' : 'Construção'}</span>}
           <span className="tag">{COVERAGE[t.coverage] ?? COVERAGE.TEXT}</span>
           {full === null && <span className="tag">Fora do catálogo</span>}
-        </summary>
+        </>}>
         <div className="mt-2 flex flex-col gap-2">
           {t.note && <p className="hint">{t.note}</p>}
           {t.counters?.map((k) => (
@@ -332,13 +337,13 @@ function TraitItem({ t, campaignId, isNpc, sheetId, canUse, isMaster, onChange }
           {full && <Effects effects={full.effects} />}
           {full && <Variations variations={full.variations} />}
         </div>
-      </details>
+      </DetailCard>
       {ed && !ed.readOnly && (
         <button type="button" className="btn-ghost shrink-0" onClick={() => ed.toggleRemove(t.id)}>
           {removed ? 'Manter' : 'Remover'}
         </button>
       )}
-      {removed && ed.readOnly && <span className="tag-accent tag shrink-0 m-1">será removido</span>}
+      {removed && ed.readOnly && <span className="tag-accent tag shrink-0 self-start m-1">será removido</span>}
     </li>
   );
 }
@@ -403,6 +408,32 @@ function NpcMartialView({ campaignId, npcId }) {
   );
 }
 
+/** Nome no topo da ficha; o Mestre renomeia ali mesmo (o jogador pede pelo Modo edição). */
+function SheetTitle({ name, onRename }) {
+  const [draft, setDraft] = useState(null);
+  if (draft == null) {
+    return (
+      <div className="flex flex-1 flex-wrap items-center gap-2">
+        <h2 className="panel-title text-2xl">{name}</h2>
+        {onRename && <button type="button" className="btn-ghost no-print text-sm" onClick={() => setDraft(name)}>Renomear</button>}
+      </div>
+    );
+  }
+  return (
+    <form className="flex flex-1 flex-wrap items-center gap-2" onSubmit={async (e) => {
+      e.preventDefault();
+      const next = draft.trim();
+      if (next && next !== name) await onRename(next);
+      setDraft(null);
+    }}>
+      <input autoFocus required maxLength={100} pattern="[^<>]*" className="field !mt-0 min-w-0 flex-1" aria-label="Nome do personagem"
+        value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); } }} />
+      <button type="submit" className="btn-primary">Salvar</button>
+      <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>Cancelar</button>
+    </form>
+  );
+}
+
 function InteractionsBlock({ items }) {
   return (
     <Block title="Interações">
@@ -424,7 +455,8 @@ function InteractionsBlock({ items }) {
   );
 }
 
-export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, campaignId, refreshKey = 0, onChange, onBack, onDeleted, focusSection, interactions }) {
+export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, campaignId, refreshKey = 0, onChange, onBack, onDeleted, focusSection, interactions, extraTabs }) {
+  const embedded = !!extraTabs; // dentro da tela de NPC: o nome e as ações ficam no cabeçalho dela
   const { user } = useAuth();
   const toast = useToast();
   const ref = useRefCatalogs(campaignId);
@@ -540,6 +572,15 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     }
   } : undefined;
 
+  const vitals = r ? [
+    ['HP', r.currentHp, r.effectiveHpMax, 'var(--meter-hp)', 'currentHp', 'HP', r.hpMax],
+    ['SP', r.currentSp, r.spMax, 'var(--meter-sp)', 'currentSp', 'SP', r.spMax],
+    ['PQ', r.currentKp, r.kpMax, 'var(--meter-kp)', 'currentKp', 'KP', r.kpMax],
+  ].filter((v) => v[1] != null) : [];
+  const meters = vitals.length > 0 && vitals.map(([name, value, max, color, field, key, before]) => (
+    <Meter key={name} name={name} value={value} max={max} color={color} onSave={saveResource(field)} maxEdit={{ key, before }} />
+  ));
+
   const rev = refreshKey + sheet.version;
   const seesPrivate = isOwner || isMaster;
   // Jogador vendo ficha de NPC: o servidor manda as seções liberadas e zera o resto; seção oculta some da tela.
@@ -609,12 +650,13 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
       {ed && <SpecAdder ctl={ed} specs={ref.specs} have={new Set(specList.map((t) => t.name))} />}
     </Block>
   );
-  const knowledgeBlock = show(sheet.knowledge) && (knowList.length > 0 || isMaster) && (
-    <Block title="Conhecimentos">
+  const knowledgeBlock = show(sheet.knowledge) && (knowList.length > 0 || isMaster || ed) && (
+    <Block title="Conhecimentos" changed={parts.knowledge}>
       <div className="flex flex-col gap-3">
-        <KnowledgeList items={knowList} canEdit={isMaster}
+        <KnowledgeList items={knowList} defs={ref.knowledge} canEdit={isMaster} ed={ed}
           onSet={(key, level) => gm({ action: 'SET_KNOWLEDGE', field: key, value: level }, 'Nível atualizado')}
           onRemove={(k) => gm({ action: 'REMOVE_KNOWLEDGE', field: k.key }, 'Conhecimento removido')} />
+        {ed && <KnowledgeAdder ctl={ed} knowledge={ref.knowledge} have={new Set(knowList.map((k) => k.key))} />}
         {isMaster && <SpecKnowledgeAdder sheetId={sheet.id} specs={ref.specs} knowledge={ref.knowledge} onChange={onChange}
           have={{ specs: new Set(specList.map((t) => t.name)), knowledge: new Set(knowList.map((k) => k.key)) }} />}
       </div>
@@ -663,16 +705,10 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
             })}
           </div>
         )}
-        {show(r || f) && <Block title="Recursos" changed={parts.resources}>
+        {show(r || f) && !(embedded && r?.openWounds == null && !f && !p) && <Block title={embedded ? 'Desgaste e feridas' : 'Recursos'} changed={parts.resources}>
           {!r && !f ? <Hidden name="recursos" /> : (
             <>
-              {r && (
-                <div className="flex flex-col gap-3">
-                  {r.currentHp != null && <Meter name="HP" value={r.currentHp} max={r.effectiveHpMax} color="var(--meter-hp)" onSave={saveResource('currentHp')} maxEdit={{ key: 'HP', before: r.hpMax }} />}
-                  {r.currentSp != null && <Meter name="SP" value={r.currentSp} max={r.spMax} color="var(--meter-sp)" onSave={saveResource('currentSp')} maxEdit={{ key: 'SP', before: r.spMax }} />}
-                  {r.currentKp != null && <Meter name="PQ" value={r.currentKp} max={r.kpMax} color="var(--meter-kp)" onSave={saveResource('currentKp')} maxEdit={{ key: 'KP', before: r.kpMax }} />}
-                </div>
-              )}
+              {!embedded && meters && <div className="flex flex-col gap-3">{meters}</div>}
               {r?.openWounds != null && (
                 <p className="mt-3 text-sm">
                   Feridas abertas: <strong>{r.openWounds}</strong>
@@ -899,28 +935,36 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
     seesPrivate && { id: 'rolls', label: 'Rolagens', node: rolls },
     hasSettings && { id: 'settings', label: 'Configurações', node: settings, alert: pendingApproval },
   ].filter(Boolean);
+  if (extraTabs) tabs.splice(1, 0, ...extraTabs);
   const current = tabs.find((t) => t.id === tab) ?? tabs[0];
+
+  const fileBtn = `${embedded ? 'btn-ghost text-sm' : 'btn-secondary'} no-print`;
+  const fileActions = (
+    <>
+        {seesPrivate && (
+          <button type="button" className={fileBtn} onClick={async () => {
+            try { await exportSheet(sheet.id, sheet.name); } catch (err) { toast(parseApiError(err).message, 'error'); }
+          }}>Exportar JSON</button>
+        )}
+        <button type="button" className={fileBtn} onClick={() => {
+          // abre os traços antes para dar tempo de carregar efeitos/variações
+          window.dispatchEvent(new Event('beforeprint'));
+          setTimeout(() => window.print(), 600);
+        }}>Imprimir / PDF</button>
+    </>
+  );
 
   return (
     <EditCtx.Provider value={ed}>
     <div className="page-gutter flex flex-col">
       {r && <BleedEdge wounds={r.openWounds} page />}
       <ConditionFx entries={[...(r?.openWounds > 0 ? [{ id: `w${r.openWounds}`, anchorId: null, key: 'FERIDA', name: `Feridas abertas ${r.openWounds}` }] : []), ...condFx]} />
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={embedded && !d?.criticalState && !pendingReq ? 'hidden' : 'flex flex-wrap items-center gap-3'}>
         {onBack && <button type="button" className="btn-ghost" onClick={onBack}><Icon name="back" size={18} /> Fichas</button>}
-        <h2 className="panel-title flex-1 text-2xl">{sheet.name}</h2>
+        {embedded ? <span className="flex-1" /> : <SheetTitle name={sheet.name} onRename={isMaster && !isNpc ? (text) => gm({ action: 'SET_IDENTITY', field: 'NAME', text }, 'Nome alterado') : undefined} />}
         {!isNpc && <span className="tag-accent tag">{STATUS[sheet.buildStatus]}</span>}
         {d?.criticalState && <span className="tag">Estado crítico</span>}
-        {seesPrivate && (
-          <button type="button" className="btn-secondary no-print" onClick={async () => {
-            try { await exportSheet(sheet.id, sheet.name); } catch (err) { toast(parseApiError(err).message, 'error'); }
-          }}>Exportar JSON</button>
-        )}
-        <button type="button" className="btn-secondary no-print" onClick={() => {
-          // abre os traços antes para dar tempo de carregar efeitos/variações
-          window.dispatchEvent(new Event('beforeprint'));
-          setTimeout(() => window.print(), 600);
-        }}>Imprimir / PDF</button>
+        {!embedded && fileActions}
         {canEditMode && !pendingReq && (
           <EditBar sheet={sheet} ctl={editCtl} on={editMode} setOn={setEditMode} onSent={() => setPendingRev((n) => n + 1)} />
         )}
@@ -932,6 +976,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
         )}
       </div>
       {!isNpc && <p className="caption self-start">Jogador · {sheet.ownerName}</p>}
+      {embedded && meters && <div className="panel my-2 grid gap-4 p-3 sm:grid-cols-3" aria-label="Recursos">{meters}</div>}
       {printing ? (
         <div className="flex flex-col gap-6">
           {tabs.map((t) => (
@@ -949,6 +994,7 @@ export default function CharacterSheetView({ sheet, isMaster: isCampaignMaster, 
           </SheetTabPanel>
         </>
       )}
+      {embedded && <div className="no-print mt-3 flex flex-wrap justify-end gap-2">{fileActions}</div>}
     </div>
     </EditCtx.Provider>
   );

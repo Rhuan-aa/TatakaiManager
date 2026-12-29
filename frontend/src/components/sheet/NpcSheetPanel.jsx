@@ -3,12 +3,16 @@ import { exportSheet, importIntoNpc, getNpcSheet, getCampaignNpcSheet, gmAdjust 
 import { listTraits } from '../../api/catalog';
 import { KnowledgeList, RarityGroups, SpecItem, SpecKnowledgeAdder, useRefCatalogs } from './SpecsKnowledgeBlocks';
 import NpcVisibilityButton from './NpcVisibilityButton';
+import DetailCard from '../ui/DetailCard';
+import RichText from '../ui/RichText';
+import { RARITY, rarityTagStyle } from '../ui/rarity';
 import { parseApiError } from '../../api/parseApiError';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useCampaignTopic } from '../../hooks/useWebSocket';
 import CharacterSheetForm from './CharacterSheetForm';
 import CharacterSheetView from './CharacterSheetView';
+import SheetTabs, { SheetTabPanel } from './SheetTabs';
 import MartialPanel from './MartialPanel';
 
 // Ficha leve: os atributos crus (se houver) pré-preenchem o formulário de ficha completa.
@@ -42,9 +46,12 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
         <h3 className="panel-title mb-3">Traços</h3>
         {traitList.length === 0 ? <p className="text-sm">Nenhum traço.</p> : (
           <RarityGroups items={traitList} render={(t) => (
-            <li key={t.id} className="bubble flex items-start justify-between gap-2 p-2 text-sm">
-              <span><strong className="panel-title">{t.name}</strong>{t.description && <p className="mt-1 opacity-80">{t.description}</p>}</span>
-              {isOwner && <button type="button" className="btn-ghost" onClick={() => gm({ action: 'REMOVE_TRAIT', targetId: t.id }, 'Traço removido')}>Remover</button>}
+            <li key={t.id} className="flex">
+              <DetailCard title={t.name} color={RARITY[t.rarity]?.color} preview={t.description}
+                tags={<span className="tag" style={rarityTagStyle(t.rarity)}>{RARITY[t.rarity]?.label ?? t.rarity}</span>}
+                actions={isOwner ? (close) => <button type="button" className="btn-ghost" onClick={() => { close(); gm({ action: 'REMOVE_TRAIT', targetId: t.id }, 'Traço removido'); }}>Remover traço</button> : undefined}>
+                {t.description ? <RichText text={t.description} /> : <p>Sem descrição.</p>}
+              </DetailCard>
             </li>
           )} />
         )}
@@ -60,7 +67,7 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
         <div className="panel p-4">
           <h3 className="panel-title mb-3">Conhecimentos</h3>
           <div className="flex flex-col gap-3">
-            <KnowledgeList items={knowList} canEdit={isOwner}
+            <KnowledgeList items={knowList} defs={ref.knowledge} canEdit={isOwner}
               onSet={(key, level) => gm({ action: 'SET_KNOWLEDGE', field: key, value: level }, 'Nível atualizado')}
               onRemove={(k) => gm({ action: 'REMOVE_KNOWLEDGE', field: k.key }, 'Conhecimento removido')} />
           </div>
@@ -77,7 +84,21 @@ function LightCatalogBlocks({ sheet, campaignId, isOwner, onChange }) {
   );
 }
 
-export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) {
+/** Ficha incompleta ou ausente, com as abas extras da tela de NPC (a ficha pronta traz as próprias). */
+function Tabbed({ tabs, initial, children }) {
+  const [tab, setTab] = useState(initial);
+  if (!tabs) return children;
+  const all = [{ id: 'sheet', label: 'Ficha', node: children }, ...tabs];
+  const current = all.find((t) => t.id === tab) ?? all[0];
+  return (
+    <div className="flex flex-col">
+      <SheetTabs tabs={all} active={current.id} onChange={setTab} idBase="npc" />
+      <SheetTabPanel id={current.id} index={all.indexOf(current)} idBase="npc">{current.node}</SheetTabPanel>
+    </div>
+  );
+}
+
+export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged, extraTabs }) {
   const { user } = useAuth();
   const toast = useToast();
   const isOwner = npc.ownerId === user?.userId;
@@ -128,6 +149,7 @@ export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) 
 
   if (sheet && !sheet.combatReady) {
     return (
+      <Tabbed tabs={extraTabs} initial="sheet">
       <div className="flex flex-col gap-4">
         <div className="panel p-4">
           <p className="caption">Ficha sem atributos e recursos</p>
@@ -158,21 +180,26 @@ export default function NpcSheetPanel({ campaignId, npc, isMaster, onChanged }) 
         <MartialPanel sheetId={sheet.id} campaignId={campaignId} isMaster={isMaster} isOwner={isOwner} refreshKey={tick} />
         {isOwner && isMaster && <NpcVisibilityButton campaignId={campaignId} npcId={npc.id} />}
       </div>
+      </Tabbed>
     );
   }
 
   if (!sheet) {
-    return isOwner ? (
-      <button type="button" className="btn-primary" onClick={() => setCreating(true)}>Criar ficha</button>
-    ) : (
-      <p className="caption inline-block">Nenhuma informação da ficha disponível.</p>
+    return (
+      <Tabbed tabs={extraTabs} initial={extraTabs?.[0]?.id ?? 'sheet'}>
+        {isOwner ? (
+          <button type="button" className="btn-primary self-start" onClick={() => setCreating(true)}>Criar ficha</button>
+        ) : (
+          <p className="caption inline-block">Nenhuma informação da ficha disponível.</p>
+        )}
+      </Tabbed>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
       {/* Visibilidade fica na aba Configurações da ficha. dono: interações vêm do NPC; jogador: do servidor (null se INTERACTIONS oculta) */}
-      <CharacterSheetView sheet={sheet} isMaster={isMaster} campaignId={campaignId} onChange={changed}
+      <CharacterSheetView sheet={sheet} extraTabs={extraTabs} isMaster={isMaster} campaignId={campaignId} onChange={changed}
         interactions={isOwner ? npc.interactions : sheet.interactions} />
     </div>
   );

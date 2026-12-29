@@ -1,5 +1,6 @@
 package com.tatakai.manager.sheet.service.rules;
 
+import com.tatakai.manager.catalog.service.KnowledgeCatalog;
 import com.tatakai.manager.catalog.service.SpecCatalog;
 import com.tatakai.manager.sheet.dto.request.GmAdjustmentRequest;
 import com.tatakai.manager.sheet.entity.BodyType;
@@ -19,7 +20,13 @@ public final class ChangeSummary {
 
     private static final SpecCatalog SPECS = new SpecCatalog();
 
+    private static final KnowledgeCatalog KNOWLEDGE = new KnowledgeCatalog();
+
     private ChangeSummary() { }
+
+    private static String knowledgeName(String key) {
+        return KNOWLEDGE.find(String.valueOf(key)).map(KnowledgeCatalog.Def::name).orElse(key);
+    }
 
     public static List<String> describeAll(CharacterSheet s, List<GmAdjustmentRequest> changes) {
         return changes.stream().map(c -> describe(s, c)).toList();
@@ -58,9 +65,10 @@ public final class ChangeSummary {
             case RESOLVE_BOMB_PENDING -> "Resolver escolha de bomba: " + c.field();
             case ADJUST_LIMITER -> "Limitador " + ATTR.getOrDefault(String.valueOf(c.field()), RES.getOrDefault(String.valueOf(c.field()), "?")) + " " + signed(v);
             case ADD_SPEC -> "Adicionar Spec: " + SPECS.find(String.valueOf(c.field())).map(SpecCatalog.Def::name).orElse(c.field());
-            case SET_KNOWLEDGE -> "Conhecimento " + c.field() + ": nível " + nz(v);
-            case REMOVE_KNOWLEDGE -> "Remover conhecimento: " + c.field();
-            case SET_IDENTITY -> "HEIGHT".equals(c.field())
+            case SET_KNOWLEDGE -> "Conhecimento " + knowledgeName(c.field()) + ": nível " + nz(v);
+            case REMOVE_KNOWLEDGE -> "Remover conhecimento: " + knowledgeName(c.field());
+            case SET_IDENTITY -> "NAME".equals(c.field()) ? "Nome: " + s.getName() + " → " + c.text()
+                    : "HEIGHT".equals(c.field())
                     ? "Altura: " + s.getHeightM() + " m → " + nz(v) / 100.0 + " m"
                     : "Tipo corporal: " + body(s.getBodyType()) + " → " + body(nz(v) >= 0 && nz(v) < BodyType.values().length ? BodyType.values()[nz(v)] : null);
             case SET_SOCIAL -> "Social " + c.field() + ": " + c.value();

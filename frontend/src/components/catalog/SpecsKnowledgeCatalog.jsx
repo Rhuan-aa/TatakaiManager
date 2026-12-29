@@ -83,6 +83,32 @@ function SpecCard({ s, onEdit, onDelete }) {
   );
 }
 
+/** Texto completo de um Conhecimento; `current` (BASIC…) destaca o nível que a ficha tem. */
+export function KnowledgeDetail({ k, current }) {
+  return (
+    <>
+      {k.description && <RichText text={k.description} />}
+      {Object.entries(LEVEL_LABEL).map(([lv, label]) => k.levels?.[lv] && (
+        <div key={lv} className={current === lv ? 'bubble p-2' : undefined}>
+          <span className="label">{label} ({BONUS[lv]})</span>{current === lv && <span className="tag-accent tag ml-2">nível atual</span>}
+          <RichText text={k.levels[lv]} />
+        </div>
+      ))}
+      {k.applications?.length > 0 && <span className="label">Aplicações</span>}
+      {k.applications?.map((a) => (
+        <div key={a.name}>
+          <strong>{a.name}</strong>{' '}
+          <span className="tag">{LEVEL_LABEL[a.level] ?? '—'}{a.scope ? ` · ${a.scope}` : ''}</span>
+          <RichText text={a.text} />
+        </div>
+      ))}
+      {k.system && <RichText text={k.system} />}
+      {k.jobs && <p className="hint"><strong>Profissões:</strong> {k.jobs}</p>}
+      {k.sources && <p className="hint"><strong>Fontes:</strong> {k.sources}</p>}
+    </>
+  );
+}
+
 function KnowledgeCard({ k }) {
   return (
     <details className="bubble p-2 text-sm">
@@ -91,21 +117,7 @@ function KnowledgeCard({ k }) {
         {k.restricted && <span className="tag-accent tag" title="Conhecimento Restrito">Restrito</span>}
       </summary>
       <div className="mt-2 flex flex-col gap-2">
-        {k.description && <RichText text={k.description} />}
-        {Object.entries(LEVEL_LABEL).map(([lv, label]) => k.levels?.[lv] && (
-          <div key={lv}><span className="label">{label} ({BONUS[lv]})</span><RichText text={k.levels[lv]} /></div>
-        ))}
-        {k.applications?.length > 0 && <span className="label">Aplicações</span>}
-        {k.applications?.map((a) => (
-          <div key={a.name}>
-            <strong>{a.name}</strong>{' '}
-            <span className="tag">{LEVEL_LABEL[a.level] ?? '—'}{a.scope ? ` · ${a.scope}` : ''}</span>
-            <RichText text={a.text} />
-          </div>
-        ))}
-        {k.system && <RichText text={k.system} />}
-        {k.jobs && <p className="hint"><strong>Profissões:</strong> {k.jobs}</p>}
-        {k.sources && <p className="hint"><strong>Fontes:</strong> {k.sources}</p>}
+        <KnowledgeDetail k={k} />
       </div>
     </details>
   );

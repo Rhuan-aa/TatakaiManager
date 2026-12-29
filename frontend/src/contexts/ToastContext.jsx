@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback, useState } from 'react';
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const ToastContext = createContext(null);
@@ -63,6 +63,15 @@ let counter = 0;
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
+  // popover: os toasts ficam acima dos <dialog> modais (camada de topo); reabrir traz para a frente
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el?.showPopover) return;
+    if (el.matches(':popover-open')) el.hidePopover();
+    if (toasts.length) el.showPopover();
+  }, [toasts]);
+
   const remove = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
@@ -81,7 +90,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ push }}>
       {children}
       {createPortal(
-        <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] mx-auto flex w-full max-w-xs flex-col px-4 sm:left-auto sm:right-4 sm:mx-0 sm:px-0">
+        <div ref={box} popover="manual" role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-auto bottom-4 z-[60] m-0 mx-auto w-full max-w-xs flex-col overflow-visible border-0 bg-transparent p-0 px-4 text-[var(--text)] open:flex sm:left-auto sm:right-4 sm:mx-0 sm:px-0">
           {toasts.map((t) => (
             <ToastItem key={t.id} toast={t} onClose={() => remove(t.id)} />
           ))}

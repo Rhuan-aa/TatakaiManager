@@ -13,12 +13,12 @@ import { ALL_BODY_TYPES } from './sheetRules';
  */
 export const EditCtx = createContext(null);
 
-const EMPTY = { attrs: {}, max: {}, lims: {}, social: {}, identity: {}, addSpecs: [], el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
+const EMPTY = { attrs: {}, max: {}, lims: {}, social: {}, identity: {}, knowledge: {}, addSpecs: [], el: null, ps: null, money: null, add: [], remove: [], addItems: [], removeItems: [] };
 const noop = () => {};
 
 function controls(draft, setDraft, readOnly) {
   if (readOnly) {
-    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setSocial: noop, setIdentity: noop, addSpec: noop, dropSpec: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
+    return { draft, readOnly: true, setAttr: noop, setMax: noop, setLimiter: noop, setSocial: noop, setIdentity: noop, setKnowledge: noop, dropKnowledge: noop, addSpec: noop, dropSpec: noop, setEl: noop, setPs: noop, setMoney: noop, addTrait: noop,
       dropAdded: noop, toggleRemove: noop, addItem: noop, dropItem: noop, toggleRemoveItem: noop, reset: noop };
   }
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -30,6 +30,9 @@ function controls(draft, setDraft, readOnly) {
     setLimiter: (k, v) => setDraft((d) => ({ ...d, lims: { ...d.lims, [k]: v } })),
     setSocial: (k, v) => setDraft((d) => ({ ...d, social: { ...d.social, [k]: v } })),
     setIdentity: (k, v) => setDraft((d) => ({ ...d, identity: { ...d.identity, [k]: v } })),
+    // nível null = remover o conhecimento
+    setKnowledge: (key, level, name) => setDraft((d) => ({ ...d, knowledge: { ...d.knowledge, [key]: { level, name } } })),
+    dropKnowledge: (key) => setDraft((d) => { const next = { ...d.knowledge }; delete next[key]; return { ...d, knowledge: next }; }),
     addSpec: (sp) => setDraft((d) => (d.addSpecs.some((x) => x.key === sp.key) ? d : { ...d, addSpecs: [...d.addSpecs, sp] })),
     dropSpec: (key) => setDraft((d) => ({ ...d, addSpecs: d.addSpecs.filter((x) => x.key !== key) })),
     setEl: (v) => setDraft((d) => ({ ...d, el: v })),
@@ -58,14 +61,16 @@ export function readOnlyCtl(sheet, changes) {
 
 /** Pedido salvo → rascunho, para desenhar as alterações no lugar de cada campo. */
 export function draftFrom(sheet, changes) {
-  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, social: {}, identity: {}, addSpecs: [], add: [], remove: [], addItems: [], removeItems: [] };
+  const d = { ...EMPTY, attrs: {}, max: {}, lims: {}, social: {}, identity: {}, knowledge: {}, addSpecs: [], add: [], remove: [], addItems: [], removeItems: [] };
   const p = sheet.progress ?? {};
   for (const c of changes) {
     if (c.action === 'SET_ATTRIBUTE') d.attrs[c.field] = c.value;
     else if (c.action === 'SET_MAX') d.max[c.field] = c.value;
     else if (c.action === 'ADJUST_LIMITER') d.lims[c.field] = (limiterBefore(sheet, c.field) ?? 0) + c.value;
     else if (c.action === 'SET_SOCIAL') d.social[c.field] = c.value;
-    else if (c.action === 'SET_IDENTITY') d.identity[c.field] = c.value;
+    else if (c.action === 'SET_IDENTITY') d.identity[c.field] = c.field === 'NAME' ? c.text : c.value;
+    else if (c.action === 'SET_KNOWLEDGE') d.knowledge[c.field] = { level: c.value, name: c.field };
+    else if (c.action === 'REMOVE_KNOWLEDGE') d.knowledge[c.field] = { level: null, name: c.field };
     else if (c.action === 'ADD_SPEC') d.addSpecs.push({ key: c.field, name: c.field });
     else if (c.action === 'GRANT_FIGHT_EXPERIENCE') d.el = (p.fightExperience ?? 0) + c.value;
     else if (c.action === 'ADJUST_OVERCOME_POINTS') d.ps = (p.pendingOvercomePoints ?? 0) + c.value;
@@ -107,20 +112,30 @@ export function socialBefore(sheet, key) {
   }[key] ?? null;
 }
 
-/** Altura (cm) e tipo corporal (índice) como o servidor grava. */
+/** Nome, altura (cm) e tipo corporal (índice) como o servidor grava. */
 export function identityBefore(sheet, key) {
+  if (key === 'NAME') return sheet.name;
   return key === 'HEIGHT' ? Math.round(sheet.heightM * 100) : ALL_BODY_TYPES.findIndex((b) => b.value === sheet.bodyType);
 }
 
-/** Altura e tipo corporal no Modo edição (ou o pedido, em leitura). */
+/** Nome, altura e tipo corporal no Modo edição (ou o pedido, em leitura). */
 export function IdentityEditor({ sheet, ctl }) {
   const h = identityBefore(sheet, 'HEIGHT');
   const b = identityBefore(sheet, 'BODY_TYPE');
   const body = ctl.draft.identity.BODY_TYPE ?? b;
   if (ctl.readOnly && Object.keys(ctl.draft.identity).length === 0) return null;
+  const name = ctl.draft.identity.NAME ?? sheet.name;
   const perfect = sheet.bodyType === 'PERFECT' || sheet.traits?.some((t) => t.traitKey === 'FISICO_PERFEITO');
   return (
     <div className="mt-2 grid grid-cols-2 gap-2 text-xs uppercase">
+      <div className={`col-span-2 flex flex-col gap-0.5 ${name !== sheet.name ? 'edit-changed' : ''}`}>
+        <span className="font-bold">Nome do personagem</span>
+        {ctl.readOnly ? <strong>{name}</strong> : (
+          <input className="field !mt-0" maxLength={100} aria-label="Nome do personagem" value={name}
+            onChange={(e) => ctl.setIdentity('NAME', e.target.value.replace(/[<>]/g, ''))} />
+        )}
+        {name !== sheet.name && <span className="text-[10px] opacity-80">antes {sheet.name}</span>}
+      </div>
       <div className="flex flex-col gap-0.5">
         <span className="font-bold">Altura (cm)</span>
         <EditField label="Altura em cm" min={100} before={h} after={ctl.draft.identity.HEIGHT ?? h}
@@ -205,7 +220,14 @@ export function buildChanges(sheet, draft, reason) {
     if (v !== socialBefore(sheet, k)) push({ action: 'SET_SOCIAL', field: k, value: v });
   }
   for (const [k, v] of Object.entries(draft.identity)) {
-    if (v !== identityBefore(sheet, k)) push({ action: 'SET_IDENTITY', field: k, value: v });
+    if (v === identityBefore(sheet, k)) continue;
+    if (k !== 'NAME') push({ action: 'SET_IDENTITY', field: k, value: v });
+    else if (v.trim()) push({ action: 'SET_IDENTITY', field: k, text: v.trim() });
+  }
+  const known = new Map((sheet.knowledge ?? []).map((k) => [k.key, k.level]));
+  for (const [key, { level }] of Object.entries(draft.knowledge)) {
+    if (level == null) push({ action: 'REMOVE_KNOWLEDGE', field: key });
+    else if (level !== known.get(key)) push({ action: 'SET_KNOWLEDGE', field: key, value: level });
   }
   draft.addSpecs.forEach((s) => push({ action: 'ADD_SPEC', field: s.key }));
   const elDelta = draft.el == null ? 0 : draft.el - sheet.progress.fightExperience;
@@ -235,8 +257,9 @@ export function changedParts(sheet, ctl) {
   const traits = d.add.length > 0 || d.remove.length > 0;
   const identity = Object.entries(d.identity).some(([k, v]) => v !== identityBefore(sheet, k));
   const specs = d.addSpecs.length > 0 || (sheet.traits ?? []).some((t) => t.kind === 'SPEC' && d.remove.includes(t.id));
+  const knowledge = Object.entries(d.knowledge).some(([key, v]) => v.level !== (sheet.knowledge ?? []).find((k) => k.key === key)?.level);
   const inventory = d.addItems.length > 0 || d.removeItems.length > 0 || (d.money != null && d.money !== sheet.money);
-  return { attrs, resources, limiters, social, identity, specs, traits, inventory, overview: attrs || resources || limiters || traits || identity || specs };
+  return { attrs, resources, limiters, social, identity, specs, knowledge, traits, inventory, overview: attrs || resources || limiters || traits || identity || specs || knowledge };
 }
 
 /** Selo "alterado" para títulos de bloco. */
@@ -339,7 +362,7 @@ export function EditBar({ sheet, ctl, on, setOn, onSent }) {
   return (
     <div className="panel edit-bar flex w-full flex-wrap items-end gap-2 p-3">
       <p className="w-full text-sm">
-        <strong>Modo edição:</strong> mexa nos números, altura, tipo corporal, traços, Specs, itens e dinheiro direto na ficha. O que mudar fica
+        <strong>Modo edição:</strong> mexa no nome, números, altura, tipo corporal, traços, Specs, Conhecimentos, itens e dinheiro direto na ficha. O que mudar fica
         destacado e só vale se o Mestre aprovar — se recusar, nada é aplicado.
       </p>
       <label className="label min-w-60 flex-1">

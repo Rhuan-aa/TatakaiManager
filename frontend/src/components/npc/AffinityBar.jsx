@@ -38,7 +38,7 @@ export default function AffinityBar({ campaignId, npcId, isMaster, userId }) {
   const levelOf = (uid) => data.rows.find((r) => r.npcId === npcId && r.userId === uid)?.level ?? 0;
 
   if (!isMaster) {
-    if (!shown) return null;
+    if (!shown) return <p className="hint">O Mestre ainda não liberou a afinidade com este NPC.</p>;
     return (
       <section className="panel p-4">
         <h3 className="panel-title mb-2">Afinidade</h3>

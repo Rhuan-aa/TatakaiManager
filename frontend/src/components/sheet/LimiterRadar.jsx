@@ -74,7 +74,8 @@ export default function LimiterRadar({ axes = [], size = 460 }) {
           {fit ? 'Ver anel = limitador' : 'Ajustar aos valores'}
         </button>
       </div>
-      <table className="sr-only">
+      {/* tabela ignora width: quem esconde é o div, senão alarga a página no celular */}
+      <div className="sr-only"><table>
         <thead>
           <tr><th>Eixo</th><th>Valor</th><th>Limitador</th><th>Acima do limitador</th></tr>
         </thead>
@@ -83,7 +84,7 @@ export default function LimiterRadar({ axes = [], size = 460 }) {
             <tr key={a.key}><td>{a.label}</td><td>{a.value}</td><td>{a.limit}</td><td>{over(a) ? 'sim' : 'não'}</td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   )
 }

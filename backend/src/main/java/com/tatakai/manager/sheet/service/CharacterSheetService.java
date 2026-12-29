@@ -570,6 +570,17 @@ public class CharacterSheetService {
                 return new Change(gm, "pendingOvercomePoints", before, before + v);
             }
             case SET_IDENTITY -> {
+                if ("NAME".equals(req.field())) {
+                    String name = req.text() == null ? "" : req.text().trim();
+                    if (name.isEmpty() || name.length() > 100) {
+                        throw new InvalidCharacterSheetException("O nome deve ter de 1 a 100 caracteres");
+                    }
+                    // o nome do NPC vive no cadastro dele (que já atualiza a ficha)
+                    if (s.isNpcSheet()) throw new InvalidCharacterSheetException("Renomeie o NPC pela edição do NPC");
+                    String before = s.getName();
+                    s.setName(name);
+                    return new Change(gm, "name", before, name);
+                }
                 int v = requireValue(req);
                 if ("HEIGHT".equals(req.field())) {
                     if (v < 100 || v > 250) throw new InvalidCharacterSheetException("A altura vai de 1,00 m a 2,50 m");

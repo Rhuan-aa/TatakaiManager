@@ -107,7 +107,7 @@ export default function CampaignDetail() {
   const meta = TAB_META[activeTab] ?? TAB_META.NPCs;
 
   return (
-    <AppShell items={sidebarItems} maxWidth={activeTab === 'Fichas' && sheetBack ? 'max-w-[1800px]' : undefined}
+    <AppShell items={sidebarItems} maxWidth={activeTab === 'NPCs' || (activeTab === 'Fichas' && sheetBack) ? 'max-w-[1800px]' : undefined}
       backAction={activeTab === 'Fichas' && sheetBack ? { label: 'Fichas', onClick: sheetBack } : undefined}>
       {loading && (
         <div className="space-y-6">
@@ -150,7 +150,7 @@ export default function CampaignDetail() {
 
           {/* Seção ativa, dentro de uma superfície */}
           <Surface className="p-5 sm:p-6">
-            {!(activeTab === 'Fichas' && sheetBack) && (
+            {activeTab !== 'NPCs' && !(activeTab === 'Fichas' && sheetBack) && (
               <div className="mb-5 border-b-[3px] border-[var(--line)] pb-4">
                 <h2 className="panel-title text-2xl">{meta.label}</h2>
                 <p className="mt-0.5 text-sm opacity-80">{meta.hint}</p>

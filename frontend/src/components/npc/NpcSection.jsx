@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   getCampaignNpc,
   setNpcVisibility,
@@ -15,6 +14,7 @@ import { parseApiError } from '../../api/parseApiError';
 import { EmptyState } from '../../components/layout/AppShell';
 import { useToast } from '../../contexts/ToastContext';
 import Icon from '../ui/Icon';
+import { useConfirm } from '../ui/ConfirmDialog';
 import { useAuth } from '../../contexts/AuthContext';
 import AffinityBar from './AffinityBar';
 import CreateNpcForm from './CreateNpcForm';
@@ -56,100 +56,57 @@ function NpcPortrait({ campaignId, npcId, hasImage, name, className = '' }) {
   }
   return (
     <div
-      className={`flex h-full w-full items-center justify-center bg-[var(--panel-bg)] halftone ${className}`}
+      className={`flex h-full w-full items-center justify-center bg-[var(--panel-bg)] ${className}`}
     >
-      <span className="select-none text-5xl font-black text-[var(--text)] opacity-70">
+      <span className="select-none font-black text-[var(--text)] opacity-70">
         {name?.charAt(0)?.toUpperCase() ?? '?'}
       </span>
     </div>
   );
 }
 
-/** Card compacto do NPC (retrato 3:4), 2 por linha. */
-function NpcCard({ npc, campaignId, isMaster, onOpen, onToggleVisibility }) {
+/** Sem acento e sem caixa, para a busca. */
+const plain = (t) => (t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const DESKTOP = '(min-width: 1024px)';
+
+/** Linha da lista: miniatura, nome e se está oculto (Mestre). */
+function NpcRow({ npc, campaignId, isMaster, active, onSelect }) {
   const hidden = isMaster && !npc.visible;
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(npc)}
-      className={`panel npc-card group relative overflow-hidden text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-[3px] focus-visible:outline-[var(--accent)] ${hidden ? 'is-locked' : ''}`}
-    >
-      <div className="npc-card-img">
-        <NpcPortrait
-          campaignId={campaignId}
-          npcId={npc.id}
-          hasImage={npc.hasImage}
-          name={npc.name}
-          className="transition-transform duration-300 group-hover:scale-105"
-        />
-        {hidden && <span className="npc-card-lock" aria-hidden="true"><Icon name="lock" size={26} /></span>}
-        {/* Selo de visibilidade (Mestre) */}
-        {isMaster && (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleVisibility(npc, e);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                onToggleVisibility(npc, e);
-              }
-            }}
-            title="Alternar visibilidade para os jogadores"
-            className={`absolute right-2 top-2 cursor-pointer ${
-              npc.visible ? 'tag-accent' : 'tag'
-            }`}
-          >
-            {npc.visible ? 'Visível' : 'Oculto'}
-          </span>
-        )}
-      </div>
-      <p className="npc-card-name">{npc.name}</p>
-      <div className="flex flex-wrap gap-1 p-2">
-        {hidden && <span className="tag">Oculto dos jogadores</span>}
-        {npc.combatReady && <span className="tag">Pronto p/ combate</span>}
-        {npc.bookable === false && <span className="tag">Só combate</span>}
-        {npc.interactions?.length > 0 && (
-          <span className="tag">{npc.interactions.length} interaç{npc.interactions.length === 1 ? 'ão' : 'ões'}</span>
-        )}
-      </div>
+    <button type="button" className={`npc-row ${hidden ? 'is-locked' : ''}`} aria-current={active ? 'true' : undefined} onClick={() => onSelect(npc.id)}>
+      <span className="npc-row-img">
+        <NpcPortrait campaignId={campaignId} npcId={npc.id} hasImage={npc.hasImage} name={npc.name} className="text-xl" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="panel-title block truncate text-base">{npc.name}</span>
+        <span className="npc-row-meta">
+          {hidden && <><Icon name="lock" size={11} /> Oculto</>}
+          {!hidden && (npc.combatReady ? 'Pronto p/ combate' : 'Ficha simples')}
+        </span>
+      </span>
     </button>
   );
 }
 
-/** Conteúdo do detalhe do NPC exibido no modal. */
-function NpcDetailView({ npc, campaignId, isMaster, userId }) {
+/** Aba "Relação": quem é o NPC, o que ele oferece e a afinidade com cada jogador. */
+function NpcRelation({ npc, campaignId, isMaster, userId }) {
   return (
     <div className="flex flex-col gap-5 sm:flex-row">
-      {/* Retrato adaptado ao modal: mesma proporção 3:4 do card, porém maior,
-          alinhado ao topo e integrado (ring/sombra) — sem "flutuar". */}
-      <div className="w-40 shrink-0 self-start panel overflow-hidden sm:w-52">
+      <div className="panel w-40 shrink-0 self-start overflow-hidden sm:w-52">
         <div className="aspect-[3/4]">
-          <NpcPortrait
-            campaignId={campaignId}
-            npcId={npc.id}
-            hasImage={npc.hasImage}
-            name={npc.name}
-          />
+          <NpcPortrait campaignId={campaignId} npcId={npc.id} hasImage={npc.hasImage} name={npc.name} className="text-6xl" />
         </div>
       </div>
-
-      <div className="min-w-0 flex-1 space-y-4">
-        {npc.description && <p className="text-sm text-[var(--text)]">{npc.description}</p>}
-
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        {npc.description && <p className="whitespace-pre-line text-sm">{npc.description}</p>}
         <AffinityBar campaignId={campaignId} npcId={npc.id} isMaster={isMaster} userId={userId} />
-
-        {/* com ficha pronta, as interações viram o bloco principal da Visão Geral da ficha */}
+        {/* com ficha pronta, as interações ficam na Visão Geral da ficha */}
         {!npc.combatReady && npc.interactions?.length > 0 && (
           <section className="panel p-4">
             <h3 className="panel-title mb-3">Interações</h3>
             <ul className="flex flex-col gap-2">
               {npc.interactions.map((it, i) => (
-                <li key={i} className="bubble p-2 text-sm">
+                <li key={i} className="card-round text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="panel-title">{it.name}</strong>
                     {it.type && <span className="tag">{it.type}</span>}
@@ -161,54 +118,8 @@ function NpcDetailView({ npc, campaignId, isMaster, userId }) {
             </ul>
           </section>
         )}
-
       </div>
     </div>
-  );
-}
-
-/** Overlay modal responsivo (fecha no backdrop e no Esc). */
-function Modal({ title, onClose, wide, children }) {
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') onClose();
-    }
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  // Portal para o body: escapa de qualquer ancestral com backdrop-filter/transform
-  // (ex.: a .surface), que de outra forma vira o containing block do position:fixed.
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 animate-[fade-in_120ms_ease-out] sm:items-center sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[92vh] w-full ${wide ? 'max-w-7xl' : 'max-w-2xl'} flex-col panel overflow-hidden animate-[pop-in_160ms_ease-out]`}
-      >
-        <div className="flex items-center justify-between gap-3 border-b-[length:var(--border-w)] border-[var(--line)] px-5 py-3">
-          <h3 className="panel-title truncate text-xl">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-ghost p-1"
-            aria-label="Fechar"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
-      </div>
-    </div>,
-    document.body
   );
 }
 
@@ -231,31 +142,46 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   const [associatingId, setAssociatingId] = useState(null);
   const [warnings, setWarnings] = useState([]);
 
+  const [query, setQuery] = useState('');
+  const [loadError, setLoadError] = useState(null); // { id, message }
+  const [retry, setRetry] = useState(0);
+  const [ask, confirmNode] = useConfirm();
+
   const selected = npcs.find((n) => n.id === selectedId) ?? null;
-  const selectedDetail = selectedId ? details[selectedId] : null;
+  const selectedDetail = selected ? details[selected.id] : null;
 
-  async function loadDetail(npcId) {
-    if (details[npcId]) return details[npcId];
-    const detail = await getCampaignNpc(campaignId, npcId);
-    setDetails((prev) => ({ ...prev, [npcId]: detail }));
-    return detail;
+  // no desktop sempre há um NPC aberto; no celular a tela começa na lista
+  const firstId = npcs[0]?.id;
+  useEffect(() => {
+    if (!selected && firstId && !creating && window.matchMedia(DESKTOP).matches) setSelectedId(firstId);
+  }, [selected, firstId, creating]);
+
+  const openId = selected?.id;
+  const cached = !!selectedDetail;
+  useEffect(() => {
+    if (!openId || cached) return undefined;
+    let active = true;
+    setLoadError(null);
+    getCampaignNpc(campaignId, openId)
+      .then((detail) => active && setDetails((prev) => ({ ...prev, [openId]: detail })))
+      .catch((err) => active && setLoadError({ id: openId, message: parseApiError(err).message }));
+    return () => { active = false; };
+  }, [campaignId, openId, cached, retry]);
+
+  /** Sair de um formulário aberto descarta o que foi digitado: pergunta antes. */
+  async function leaveForm() {
+    if (!editing && !creating) return true;
+    const ok = await ask({ title: 'Descartar alterações?', message: 'O que foi preenchido no formulário será perdido.', confirmLabel: 'Descartar', danger: true });
+    if (ok) { setEditing(false); setCreating(false); }
+    return ok;
   }
 
-  async function openNpc(npc) {
+  async function select(id) {
+    if (id === selectedId && !creating && !associating) return;
+    if (!(await leaveForm())) return;
+    setSelectedId(id);
+    setAssociating(false);
     setError('');
-    setEditing(false);
-    setConfirmRemove(false);
-    setSelectedId(npc.id);
-    try {
-      await loadDetail(npc.id);
-    } catch (err) {
-      setError(parseApiError(err).message);
-    }
-  }
-
-  function closeModal() {
-    setSelectedId(null);
-    setEditing(false);
     setConfirmRemove(false);
   }
 
@@ -272,11 +198,11 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
     toast(`NPC "${updated.name}" atualizado.`);
   }
 
-  function handleSheetChanged(sheet) {
+  function handleSheetChanged(npcId, sheet) {
     const sheetId = sheet?.id ?? null;
     const combatReady = !!sheet?.combatReady;
-    setDetails((prev) => ({ ...prev, [selectedId]: { ...prev[selectedId], sheetId, combatReady } }));
-    setNpcs((prev) => prev.map((n) => (n.id === selectedId ? { ...n, sheetId, combatReady } : n)));
+    setDetails((prev) => ({ ...prev, [npcId]: { ...prev[npcId], sheetId, combatReady } }));
+    setNpcs((prev) => prev.map((n) => (n.id === npcId ? { ...n, sheetId, combatReady } : n)));
   }
 
   async function toggleVisibility(npc) {
@@ -313,7 +239,8 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
         delete next[npc.id];
         return next;
       });
-      closeModal();
+      setSelectedId((id) => (id === npc.id ? null : id));
+      setConfirmRemove(false);
       toast(`NPC "${npc.name}" removido da campanha.`);
     } catch (err) {
       setError(parseApiError(err).message);
@@ -323,6 +250,7 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   }
 
   async function handleOpenAssociate() {
+    if (!(await leaveForm())) return;
     setAssociating(true);
     setAcervoError('');
     setAcervoLoading(true);
@@ -376,60 +304,72 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
   function handleCreated(summary) {
     setNpcs((prev) => [...prev, summary]);
     setCreating(false);
+    setSelectedId(summary.id);
     toast(`NPC "${summary.name}" criado.`);
   }
 
+  const shown = npcs.filter((n) => plain(n.name).includes(plain(query.trim())));
+  const busy = creating || associating;
+  const npc = selectedDetail;
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-[var(--text)] opacity-70">
-          {npcs.length} NPC{npcs.length === 1 ? '' : 's'} nesta campanha
-        </span>
-        {isMaster && !creating && !associating && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleOpenAssociate}
-              className="btn-secondary text-sm"
-            >
-              Associar do acervo
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {confirmNode}
+      {/* ---------- lista ---------- */}
+      <aside className={`no-print !flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start ${selected || busy ? 'max-lg:!hidden' : ''}`}>
+        <div className="flex items-center gap-2">
+          <h2 className="panel-title flex-1 text-2xl">NPCs <span className="text-base opacity-60">{npcs.length}</span></h2>
+          {isMaster && (
+            <button type="button" className="btn-primary text-sm" aria-label="Adicionar NPC"
+              onClick={async () => { if (creating || !(await leaveForm())) return; setAssociating(false); setCreating(true); }}>
+              <Icon name="plus" size={16} /> Novo
             </button>
-            <label className="btn-secondary text-sm cursor-pointer">
-              Importar NPC
+          )}
+        </div>
+        {isMaster && (
+          <div className="flex gap-2">
+            <button type="button" onClick={handleOpenAssociate} className="btn-secondary flex-1 text-xs">Do acervo</button>
+            <label className="btn-secondary flex-1 cursor-pointer text-center text-xs">
+              Importar
               <input type="file" accept=".json,application/json" className="sr-only" onChange={onImportNpc} />
             </label>
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              className="btn-primary text-sm"
-            >
-              + Adicionar NPC
-            </button>
           </div>
         )}
-      </div>
-      {warnings.length > 0 && (
-        <div className="panel mt-3 p-4" role="status">
-          <h2 className="panel-title mb-2">Avisos da importação</h2>
-          <ul className="list-disc pl-5 text-sm">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
-          <button type="button" className="btn-ghost mt-2" onClick={() => setWarnings([])}>Dispensar</button>
-        </div>
-      )}
+        {npcs.length > 0 && (
+          <input type="search" className="field !mt-0" placeholder="Buscar NPC pelo nome" aria-label="Buscar NPC"
+            value={query} onChange={(e) => setQuery(e.target.value)} />
+        )}
+        <ul className="npc-list">
+          {shown.map((n) => (
+            <li key={n.id}>
+              <NpcRow npc={n} campaignId={campaignId} isMaster={isMaster} active={!busy && n.id === selected?.id} onSelect={select} />
+            </li>
+          ))}
+        </ul>
+        {npcs.length > 0 && shown.length === 0 && <p className="hint">Nenhum NPC com esse nome.</p>}
+      </aside>
 
-      {error && <p className="mt-2 text-sm text-[var(--accent)]">{error}</p>}
+      {/* ---------- detalhe ---------- */}
+      <div className={`npc-detail flex min-w-0 flex-col gap-4 ${selected || busy || npcs.length === 0 ? '' : 'max-lg:hidden'}`}>
+        {(selected || busy) && (
+          <button type="button" className="btn-ghost no-print self-start lg:hidden"
+            onClick={async () => { if (!(await leaveForm())) return; setSelectedId(null); setAssociating(false); }}>
+            <Icon name="back" size={18} /> NPCs
+          </button>
+        )}
+        {warnings.length > 0 && (
+          <div className="panel p-4" role="status">
+            <h2 className="panel-title mb-2">Avisos da importação</h2>
+            <ul className="list-disc pl-5 text-sm">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+            <button type="button" className="btn-ghost mt-2" onClick={() => setWarnings([])}>Dispensar</button>
+          </div>
+        )}
+        {error && <p className="text-sm text-[var(--accent)]" role="alert">{error}</p>}
 
-      {creating && (
-        <div className="mt-4">
-          <CreateNpcForm
-            campaignId={campaignId}
-            onCreated={handleCreated}
-            onCancel={() => setCreating(false)}
-          />
-        </div>
-      )}
-
-      {associating && (
-        <div className="mt-4 panel p-4">
+        {creating ? (
+          <CreateNpcForm campaignId={campaignId} onCreated={handleCreated} onCancel={() => setCreating(false)} />
+        ) : associating ? (
+        <div className="panel p-4">
           <div className="flex items-center justify-between">
             <h4 className="panel-title text-xl">Associar NPC do acervo</h4>
             <button
@@ -480,130 +420,70 @@ export default function NpcSection({ campaignId, isMaster, npcs, setNpcs }) {
             );
           })()}
         </div>
-      )}
-
-      {npcs.length === 0 ? (
-        <EmptyState
-          className="mt-4"
-          icon="users"
-          title="Nenhum NPC nesta campanha"
-          description={
-            isMaster
-              ? 'Crie um novo NPC ou associe um do seu acervo para começar.'
-              : 'O Mestre ainda não adicionou NPCs visíveis nesta campanha.'
-          }
-          action={
-            isMaster && !creating && !associating ? (
-              <button
-                type="button"
-                onClick={() => setCreating(true)}
-                className="btn-primary text-sm"
-              >
-                + Adicionar NPC
-              </button>
-            ) : null
-          }
-        />
-      ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-          {npcs.map((npc) => (
-            <NpcCard
-              key={npc.id}
-              npc={npc}
-              campaignId={campaignId}
-              isMaster={isMaster}
-              onOpen={openNpc}
-              onToggleVisibility={toggleVisibility}
-            />
-          ))}
-        </div>
-      )}
-
-      {selected && (
-        <Modal title={selected.name} onClose={closeModal} wide={!editing && !!selectedDetail?.combatReady}>
-          {editing && selectedDetail ? (
-            <EditNpcForm
-              npc={selectedDetail}
-              campaignId={campaignId}
-              onUpdated={handleUpdated}
-              onCancel={() => setEditing(false)}
-            />
-          ) : selectedDetail ? (
-            <>
-              <NpcDetailView npc={selectedDetail} campaignId={campaignId} isMaster={isMaster} userId={user?.userId} />
-              <div className="mt-5 border-t-[length:var(--border-w)] border-[var(--line)] pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text)] opacity-70">Ficha</p>
-                <NpcSheetPanel
-                  campaignId={campaignId}
-                  npc={selectedDetail}
-                  isMaster={isMaster}
-                  onChanged={handleSheetChanged}
-                />
-              </div>
-              {isMaster && (
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t-[length:var(--border-w)] border-[var(--line)] pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    className="btn-primary text-sm"
-                  >
-                    Editar
+              ) : !selected ? (
+          <EmptyState
+            icon="users"
+            title={npcs.length === 0 ? 'Nenhum NPC nesta campanha' : 'Escolha um NPC'}
+            description={npcs.length > 0 ? 'A ficha abre aqui ao lado.'
+              : isMaster ? 'Crie um novo NPC ou associe um do seu acervo para começar.' : 'O Mestre ainda não adicionou NPCs visíveis nesta campanha.'}
+          />
+        ) : (
+          <>
+            {/* nome e ações sempre à mão, mesmo rolando a ficha */}
+            <div className="npc-head">
+              <h2 className="panel-title min-w-[min(14rem,100%)] flex-1 truncate text-3xl">{selected.name}</h2>
+              {isMaster && !editing && (
+                <div className="no-print flex flex-wrap items-center gap-2">
+                  <button type="button" className="btn-primary text-sm" disabled={!npc} onClick={() => setEditing(true)}>
+                    <Icon name="pencil" size={16} /> Editar
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleVisibility(selected)}
-                    className={`btn-primary text-sm ${
-                      selected.visible
-                        ? 'btn-primary'
-                        : 'btn-secondary'
-                    }`}
-                  >
-                    {selected.visible ? 'Visível aos jogadores' : 'Oculto dos jogadores'}
+                  <button type="button" className="btn-secondary text-sm" aria-pressed={selected.visible} onClick={() => toggleVisibility(selected)}
+                    title="Clique para alternar o que os jogadores veem">
+                    {!selected.visible && <Icon name="lock" size={16} />} {selected.visible ? 'Visível' : 'Oculto'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleBookable(selected)}
-                    aria-pressed={selected.bookable !== false}
-                    className={`${selected.bookable !== false ? 'btn-primary' : 'btn-secondary'} text-sm`}
-                  >
-                    {selected.bookable !== false ? 'Na Agenda' : 'Só ficha/combate'}
+                  <button type="button" className="btn-secondary text-sm" aria-pressed={selected.bookable !== false} onClick={() => toggleBookable(selected)}
+                    title="Na Agenda: os jogadores podem agendar interações">
+                    <Icon name={selected.bookable !== false ? 'calendar' : 'swords'} size={16} /> {selected.bookable !== false ? 'Na Agenda' : 'Só combate'}
                   </button>
                   {confirmRemove ? (
-                    <span className="ml-auto flex items-center gap-2">
+                    <>
                       <span className="text-xs text-[var(--accent)]">Remover da campanha?</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(selected)}
-                        disabled={removing}
-                        className="btn-primary text-sm disabled:opacity-50"
-                      >
-                        {removing ? 'Removendo...' : 'Confirmar'}
+                      <button type="button" className="btn-primary text-sm" disabled={removing} onClick={() => handleRemove(selected)}>
+                        {removing ? 'Removendo...' : 'Remover'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmRemove(false)}
-                        className="btn-ghost text-sm"
-                      >
-                        Cancelar
-                      </button>
-                    </span>
+                      <button type="button" className="btn-ghost text-sm" onClick={() => setConfirmRemove(false)}>Cancelar</button>
+                    </>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRemove(true)}
-                      className="ml-auto btn-secondary text-sm text-[var(--accent)]"
-                    >
-                      Remover
+                    <button type="button" className="btn-ghost text-sm" aria-label="Remover da campanha" title="Remover da campanha"
+                      onClick={() => setConfirmRemove(true)}>
+                      <Icon name="trash" size={18} />
                     </button>
                   )}
                 </div>
               )}
-            </>
-          ) : (
-            <p className="py-6 text-center text-sm text-[var(--text)] opacity-70">Carregando...</p>
-          )}
-        </Modal>
-      )}
+            </div>
+            {loadError?.id === selected.id ? (
+              <div className="well flex flex-wrap items-center gap-3 p-3" role="alert">
+                <span className="text-sm">{loadError.message}</span>
+                <button type="button" className="btn-secondary text-sm" onClick={() => setRetry((r) => r + 1)}>Tentar de novo</button>
+              </div>
+            ) : !npc ? (
+              <div className="skeleton h-40 w-full" />
+            ) : editing ? (
+              <EditNpcForm key={npc.id} npc={npc} campaignId={campaignId} onUpdated={handleUpdated} onCancel={() => setEditing(false)} />
+            ) : (
+              <NpcSheetPanel
+                key={npc.id}
+                campaignId={campaignId}
+                npc={npc}
+                isMaster={isMaster}
+                onChanged={(sheet) => handleSheetChanged(npc.id, sheet)}
+                extraTabs={[{ id: 'relation', label: 'Relação', node: <NpcRelation npc={npc} campaignId={campaignId} isMaster={isMaster} userId={user?.userId} /> }]}
+              />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
