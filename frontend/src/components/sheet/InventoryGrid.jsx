@@ -170,6 +170,23 @@ export default function InventoryGrid({ items, money, derived, artUrl, campaignI
   const removed = (id) => !!ed?.draft.removeItems.includes(id);
   const areas = inventoryAreas(items, equipment);
 
+  // áreas básicas ficam ao lado da arte; cada contêiner vira um bloco na faixa de baixo
+  const renderArea = (a) => {
+    const min = a.cap ?? (a.loc === 'WORN' ? 4 : 0);
+    const slots = [...a.items, ...Array(Math.max(0, min - a.items.length)).fill(null)];
+    const notes = [a.box && ITEM_LOCATION[a.loc], ...a.limits, a.cap != null && a.items.length > a.cap && 'acima do limite: guarde algo'].filter(Boolean);
+    return (
+      <div key={a.key}>
+        <h4 className="inv-loc">{a.label}{a.cap != null && ` ${a.items.length}/${a.cap}`}</h4>
+        {notes.length > 0 && <p className="hint">{notes.join(' · ')}</p>}
+        <ul className="inv-slots" style={a.box ? { '--cols': Math.min(slots.length, 8) } : undefined}>
+          {slots.map((i, x) => <Slot key={i?.id ?? x} item={i} on={i?.id === cur?.id} onSelect={setSel} images={images}
+            campaignId={campaignId} removed={i && removed(i.id)} />)}
+        </ul>
+      </div>
+    );
+  };
+
   async function move(target, swapWithId) {
     setBusy(true);
     try {
@@ -243,27 +260,8 @@ export default function InventoryGrid({ items, money, derived, artUrl, campaignI
       <div className="inv-stage">
         <section className="inv-doll" aria-label="Equipado">
           <div className="inv-figure" aria-hidden="true">{artUrl ? <img src={artUrl} alt="" /> : <FighterPlaceholder className="inv-ph" />}</div>
-          {areas.sides.map((side, n) => (
-            <div key={n} className={`inv-side inv-side-${n}`}>
-              {side.map((a) => {
-                const min = a.cap ?? (a.loc === 'WORN' ? 4 : 0);
-                const slots = [...a.items, ...Array(Math.max(0, min - a.items.length)).fill(null)];
-                const over = a.cap != null && a.items.length > a.cap;
-                return (
-                  <div key={a.key}>
-                    <h4 className="inv-loc">{a.label}{a.cap != null && ` ${a.items.length}/${a.cap}`}</h4>
-                    {(a.limits.length > 0 || over) && (
-                      <p className="hint">{[...a.limits, over && 'acima do limite: guarde algo'].filter(Boolean).join(' · ')}</p>
-                    )}
-                    <ul className="inv-slots">
-                      {slots.map((i, x) => <Slot key={i?.id ?? x} item={i} on={i?.id === cur?.id} onSelect={setSel} images={images}
-                        campaignId={campaignId} removed={i && removed(i.id)} />)}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
+          {areas.sides.map((side, n) => <div key={n} className={`inv-side inv-side-${n}`}>{side.filter((a) => !a.box).map(renderArea)}</div>)}
+          {areas.sides.flat().some((a) => a.box) && <div className="inv-boxes">{areas.sides.flat().filter((a) => a.box).map(renderArea)}</div>}
         </section>
 
         <section className="inv-bag" aria-label="Itens">
