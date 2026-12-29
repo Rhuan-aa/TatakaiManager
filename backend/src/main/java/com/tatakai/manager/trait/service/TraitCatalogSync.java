@@ -105,7 +105,7 @@ public class TraitCatalogSync implements ApplicationRunner {
             traits.save(t);
         }
         for (TraitDefinition t : existing) {
-            if (t.getKey() != null || t.isRetired() || matched.contains(t)) continue;
+            if (t.isRetired() || matched.contains(t)) continue;
             boolean gone = retired.stream().anyMatch(r ->
                     sameTrait(t, r.get("name"), TraitRarity.valueOf(r.get("rarity"))));
             if (!gone) {

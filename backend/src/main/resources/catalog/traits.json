@@ -3043,46 +3043,10 @@
     "key": "DNA_ASSIMILASSE"
   },
   {
-    "name": "Filho do Sol",
-    "rarity": "LEGENDARY",
-    "category": "PHYSICAL",
-    "rollNumber": 9,
-    "description": "A lesma-do-mar Elysia chlorotica rouba os cloroplastos das algas que come e passa a viver de luz. A salamandra-pintada carrega algas vivas dentro das próprias células. A pele do portador faz algo parecido: a derme é atravessada por células pigmentadas que capturam luz e a convertem em açúcar e em ATP, e o sangue as carrega para os músculos como se fossem uma segunda refeição. E o corpo inteiro se organizou em volta disso: o relógio biológico dele não regula o sono, regula a força.\nA cada hora de sol, a pele escurece, esquenta e guarda mais luz, e o músculo responde como uma planta que vira a folha para cima. Pela manhã ele é forte; ao meio-dia, é outra coisa. No Zênite, a carga transborda: a pele irradia um calor que se sente a dois passos, o suor evapora antes de escorrer, e por um instante o portador concentra tudo o que acumulou em um único golpe de luz.\nO mesmo relógio que o empurra para cima o puxa para baixo. Quando o sol se põe, o corpo começa a desligar, hora por hora, e à meia-noite ele é a versão mais fraca de si mesmo: frio ao toque, lento, com os músculos pedindo uma luz que não vem. Quem quer vencer o Filho do Sol marca a luta para depois da meia-noite.",
-    "effects": [
-      {
-        "name": "Complexidade Imutável",
-        "text": "O corpo do portador segue o sol. Esse efeito tem três partes.\n\nFase do Dia. O horário soma um valor temporário ao mod. de Força e ao mod. de Constituição do portador, que vale em todas as rolagens e em todo dano que usem esses modificadores. O ganho é a parte boa do ciclo; a perda à noite é a sua desvantagem:\n\n| Horário | Fase | Mod. de Força e de Constituição |\n|---|---|---|\n| 06h a 09h | Alvorada | +1 |\n| 09h a 11h | Manhã | +2 |\n| 11h a 13h | Zênite | +3 |\n| 13h a 15h | Tarde | +2 |\n| 15h a 18h | Poente | +1 |\n| 18h a 21h | Crepúsculo | −1 |\n| 21h a 23h | Noite | −2 |\n| 23h a 01h | Nadir | −3 |\n| 01h a 03h | Madrugada | −2 |\n| 03h a 06h | Antes da Alvorada | −1 |\n\nO modificador de Fase segue o horário, e não o céu: um dia nublado ou uma sala fechada não o mudam, mas impedem a Carga. Ele não altera o valor dos atributos nem os recursos calculados a partir deles.\n\nCarga Solar. A pele acumula Carga, até 3 + mod. de Constituição (mínimo 4). Fora de combate, ele recebe 1 Carga a cada hora sob luz solar direta; em combate sob luz solar direta, 1 Carga no início de cada um dos seus turnos. Entre o Crepúsculo e a Alvorada, perde 1 Carga por hora. No início de cada um dos seus turnos, a Carga age sobre o corpo:\n\n- Fôlego de Luz: ele recupera SP igual à metade da Carga atual (arredondada para cima).\n- Calor: com 3 ou mais Cargas, quem estiver em Clinch, Agarrado ou Imobilizado com ele sofre dano por calor igual à metade da Carga atual.\n\nÁpice Solar. Uma vez por combate, quando a Carga chega ao máximo, ou a qualquer momento se o combate acontece no Zênite, o portador entra no Ápice Solar por um turno. Nesse turno, o valor da Fase do Dia vira +5, ele recupera metade do SP máximo, e os seus golpes causam +2d6 de dano por calor e deixam o alvo Queimando (Comum), além disso, aumenta metade desse valor (1d6) para Calor. Ao fim do turno, a Carga cai a 0 e ele recebe 2 Desgaste Físico.\n\nColapso Noturno. O oposto do Ápice acontece no Nadir. No terceiro turno do portador em um combate durante o Nadir, o valor da Fase do Dia vira −5, e todo dano que ele sofrer até o início do seu próximo turno aumenta em metade (arredondado para baixo)."
-      },
-      {
-        "name": "Pele de Sol",
-        "text": "O portador sofre metade do dano por calor, e a condição Queimando o atinge um grau abaixo (Intenso vira Comum; Comum não acontece)."
-      }
-    ],
-    "buildGains": {
-      "attributeFlat": {
-        "STR": 18,
-        "CON": 18
-      },
-      "attributePercent": {},
-      "maxHp": 0,
-      "maxSp": 0,
-      "maxKp": 0,
-      "limiters": {},
-      "freePoints": 0
-    },
-    "developable": true,
-    "upgradable": false,
-    "activation": null,
-    "requirements": null,
-    "developmentRequirements": null,
-    "variations": [],
-    "key": "FILHO_DO_SOL"
-  },
-  {
     "name": "Fluxo de Força Reversa",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 10,
+    "rollNumber": 9,
     "description": "O ser entende todos os vetores dos movimentos que vê, sendo algo natural para este desde novo, conseguindo destrinchar cada parte do movimento e como controla-lo, porem, diferente de todos os outros usuários do controle de força, esse pode gerar o fluxo de força reversa a partir do movimento do inimigo, anulando esta ou invertendo seu sentido.",
     "effects": [
       {
@@ -3118,7 +3082,7 @@
     "name": "Gene Ancestral",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 11,
+    "rollNumber": 10,
     "description": "O traço Gene Ancestral manifesta-se como um elo biológico profundo, uma herança latente que remonta a ancestrais distantes do portador. Este gene, presente desde o nascimento, transcende a mera genética; ele é uma chave para a memória ancestral do corpo, desbloqueando habilidades e aprimoramentos de um clã ancestral específico, independentemente de o portador ter qualquer contato ou ligação social com essa linhagem. É como se a própria essência e os segredos de gerações passadas fossem reativados em seu DNA.\nEssa ativação pode ser fenotípica (com manifestações físicas visíveis) ou não, mas sempre concede ao lutador capacidades excepcionais. Dependendo do clã ancestral, o portador pode desenvolver força, velocidade, agilidade, resistência aprimoradas, e até mesmo técnicas de luta únicas que pareciam perdidas no tempo. Além das proezas físicas, o Gene Ancestral permite o acesso a segredos antigos e conhecimentos profundos, passados de geração em geração, como se a sabedoria acumulada do clã residisse dentro de si, aguardando o momento certo para despertar.\nContudo, essa poderosa conexão não vem sem desafios. O Gene Ancestral é uma força primitiva que pode colidir com a identidade do indivíduo, trazendo à tona impulsos, dogmas ou até mesmo maldições do passado. O lutador deve aprender a harmonizar essa herança com sua própria vontade, ou arriscar-se a ser consumido pelos sussurros e exigências de um legado que se estende por eras.",
     "effects": [
       {
@@ -3149,7 +3113,7 @@
     "name": "Gênio Perfeito",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 12,
+    "rollNumber": 11,
     "description": "Uma condição rara em que todas as funções do cérebro trabalham em harmonia: a memória que guarda tudo o que lê, a velocidade de associação dos grandes enxadristas e a imaginação espacial dos engenheiros que montam pontes de cabeça. O portador não pensa em golpes: pensa em sistemas. Vê o corpo humano como uma máquina de alavancas e o combate como um problema que alguém ainda não resolveu direito.\nDe madrugada, ele desenha. O caderno se enche de setas, ângulos e anotações à margem, e o que sai daquelas páginas são técnicas que nenhuma escola ensinou, já corrigidas antes do primeiro treino, porque o erro foi encontrado no papel. Com o tempo, as técnicas viram uma escola inteira, e a escola dele ensina melhor do que as que existem há séculos.\nE o que ele estuda não volta a sair da cabeça. Livros proibidos, manuais incompletos, anotações de mestres mortos: ele lê, reconhece a mentira na terceira página e guarda a verdade para sempre. O mundo o chama de gênio. Os mestres das artes antigas o chamam de outra coisa: o homem que está tornando as escolas deles obsoletas.",
     "effects": [
       {
@@ -3196,7 +3160,7 @@
     "name": "Mestre da Guerra",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 13,
+    "rollNumber": 12,
     "description": "O ser acostumado com o combate se tratando como mestre da guerra, esse desenvolveu uma capacidade de mentalizar o cenário, como se o todo fosse uma arma, também pode ser considerado um gênio da preparação, tendo a capacidade de quando tiver conhecimento de seu inimigo explorar suas falhas e aberturas para atacar ou para mesmo preparar contrafeitos para as ações inimigas, além disso ele sabe a maneira perfeita de usar as armas que possui.",
     "effects": [
       {
@@ -3235,7 +3199,7 @@
     "name": "Monstrificação",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 14,
+    "rollNumber": 13,
     "description": "O portador deste traço carrega um gene arcaico e recessivo conhecido como \"Fator de Monstrificação\", presente em menos de 0,0005% da população e ativado apenas quando herdado de ambos os genitores. Quando ativo, ele altera a fisiologia e a psique do indivíduo desde o nascimento, concedendo um corpo mais robusto, instintos mais agressivos e uma tendência natural ao caos e à ausência de empatia.\nCom o tempo — e especialmente em experiências de quase morte — o corpo do portador passa por mutações drásticas, aprimorando ainda mais suas capacidades físicas, como força, resistência e regeneração. Cada trauma extremo serve como catalisador para uma nova transformação, tornando sua aparência progressivamente mais monstruosa e afastando-o de qualquer traço humano visível.\nParalelamente, o senso de humanidade do indivíduo começa a se deteriorar. Emoções como compaixão, arrependimento ou empatia tornam-se cada vez mais distantes, sendo substituídas por impulsos instintivos e comportamentos predatórios. Ao longo do tempo, o portador pode se tornar uma criatura irreconhecível — tanto fisicamente quanto moralmente — guiada apenas por seus desejos mais profundos e selvagens.",
     "effects": [
       {
@@ -3276,7 +3240,7 @@
     "name": "Músculos-Mola",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 15,
+    "rollNumber": 14,
     "description": "O golpe do camarão-mantis é o mais rápido do reino animal, e ele não vem do músculo: vem de uma mola. Uma trava de tendão segura a pata enquanto o músculo carrega energia elástica em uma estrutura em forma de sela, e quando a trava solta, a pata sai a uma velocidade que quebra o vidro de um aquário. O gafanhoto salta do mesmo jeito. O portador nasceu com esse mecanismo em escala humana: tendões longos e rígidos, encaixes que travam no fim do movimento e uma musculatura que, em vez de empurrar, carrega.\nCada passo dele guarda um pouco de energia, e cada esquiva guarda mais. Quem o observa vê um lutador que dança e não ataca, e começa a relaxar. Então a trava solta, e o golpe sai de uma vez, com toda a energia de dez movimentos dentro dele, mais rápido do que o olho consegue acompanhar. E contra quem é mais lento, o mesmo corpo parece jogar outro jogo: ele chega antes, sai antes e está sempre um passo fora do lugar onde o golpe foi parar.\nO preço está na mesma leveza. Os ossos são finos, a massa é pouca, e o corpo que guarda energia tão bem guarda mal o impacto. Uma queda que outro absorveria quebra alguma coisa nele, e o golpe que finalmente o alcança chega inteiro.",
     "effects": [
       {
@@ -3318,7 +3282,7 @@
     "name": "Nascido dos Trovões",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 16,
+    "rollNumber": 15,
     "description": "O poraquê, o peixe-elétrico dos rios da Amazônia, produz descargas de centenas de volts com um órgão feito de eletrócitos: células musculares que perderam a capacidade de contrair e se especializaram em acumular carga, empilhadas como as pilhas de uma bateria. O portador nasceu com esse tecido ao longo dos músculos das costas e dos braços.\nEle carrega o próprio corpo como quem dá corda a um relógio: a cada respiração funda, os eletrócitos se polarizam, e a pele começa a formigar. Quando o punho encontra um rosto, ou quando a mão fecha em volta de um pescoço, a carga sai de uma vez, e o músculo do outro trava em uma contração que ele não escolheu. A pele do portador, espessa e pobre em água, isola o próprio corpo da descarga.\nEm dias de tempestade, os pelos dos braços dele se levantam antes do primeiro trovão. Quem luta perto dele aprende a não estar molhado.",
     "effects": [
       {
@@ -3354,7 +3318,7 @@
     "name": "Regeneração Sobre-humana",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 17,
+    "rollNumber": 16,
     "description": "O portador deste traço nasceu com uma anomalia genética conhecida como Condição de Replicação Celular Extrema, onde o corpo apresenta uma taxa de regeneração muito além do padrão humano. Células se replicam em altíssima velocidade e a produção de plaquetas é constante e elevada, permitindo que o indivíduo se recupere de ferimentos graves em questão de minutos — só regenerando membros perdidos ao se conectar com o mesmo.\nEssa regeneração, no entanto, não vem sem custo: ela consome quantidades absurdas de energia corporal, podendo levar o portador à exaustão rapidamente caso usada em excesso. A regeneração só entra em ação quando há dano real; se o corpo estiver em 100% de saúde, ela permanece inativa, funcionando como um sistema de emergência biológica.\nAlém da recuperação de tecidos, ossos e órgãos, essa condição oferece uma imunidade acelerada a toxinas e doenças comuns, tornando o portador extremamente difícil de derrubar com meios convencionais. Alguns portadores aprendem a manipular sua regeneração conscientemente, acelerando processos específicos ou resistindo a dores letais por tempo prolongado.",
     "effects": [
       {
@@ -3389,7 +3353,7 @@
     "name": "Triplo Estilo",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 18,
+    "rollNumber": 17,
     "description": "O Duplo Estilo dá espaço; o Triplo Estilo dá costura. O portador nasceu com um córtex pré-motor que não separa as escolas em gavetas: a base do judoca, o jab do boxeador e o joelho do muay thai ocupam a mesma região do cérebro, e ele os combina sem perceber, como um bilíngue que troca de língua no meio da frase.\nDe fora, é difícil dizer o que ele pratica. A guarda é de uma arte, o passo é de outra, e o golpe que sai daquela guarda não deveria sair dela. Os puristas o acusam de não ter estilo. Os que lutam contra ele descobrem que o estilo dele é justamente não deixar o oponente reconhecer nenhum.\nÉ uma predisposição, e não uma arte pronta: ele ainda precisa aprender cada escola. Mas aprende todas como quem aprende uma só.",
     "effects": [
       {
@@ -3424,7 +3388,7 @@
     "name": "Vínculo Psicomuscular",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 19,
+    "rollNumber": 18,
     "description": "Nenhum músculo humano trabalha com toda a força que tem. Na junção entre o músculo e o tendão existe um sensor, o órgão tendinoso de Golgi, que mede a tensão e, quando ela chega perto de arrancar o tendão do osso, manda a medula desligar parte das fibras. É por isso que ninguém rasga o bíceps ao levantar uma mala, e é por isso que as histórias de mães que erguem carros de cima dos filhos existem: por alguns segundos, o pânico cala o sensor, e o corpo descobre a força que sempre teve e nunca pôde usar.\nNo portador, o sensor responde à vontade, e não ao pânico. Com um esforço de concentração que lateja nas têmporas, ele desliga o freio aos poucos, como quem solta a mão de uma corda: primeiro a tensão sobe, depois a força deixa de caber no braço, e no último grau o golpe sai com a potência de um corpo que decidiu que o próprio tendão não importa. A mesma vontade alcança mais fundo. O braço quebrado continua socando, a perna que não deveria sustentá-lo sustenta, e a cabeça que gira depois do golpe recebe uma ordem e para de girar.\nO corpo cobra cada ordem dessas. Os portadores saem das lutas com os antebraços roxos de capilares estourados, com tendões que estalam ao subir uma escada e com fraturas que demoram o dobro para colar, porque foram usadas antes de existirem. Médicos chamam isso de autodestruição. Eles chamam de não perder.",
     "effects": [
       {

@@ -141,6 +141,15 @@ class TraitCatalogSyncTest {
     }
 
     @Test
+    void retiradoComChaveTambemSai() {
+        TraitDefinition d = doc("Filho do Sol", "d");
+        d.setKey("FILHO_DO_SOL");
+        existing(d);
+        sync.sync(List.of(), List.of(Map.of("name", "Filho do Sol", "rarity", d.getRarity().name())));
+        assertThat(saved().isRetired()).isTrue();
+    }
+
+    @Test
     void naoApagaGlobalDesconhecido() {
         existing(doc("Criado na tela", "d"));
         sync.sync(List.of(), List.of(Map.of("name", "Kasoku", "rarity", "RARE")));

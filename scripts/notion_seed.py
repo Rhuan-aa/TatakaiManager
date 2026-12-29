@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACOS = ROOT / "contexto/traco/TRAÇOS"
+REMOVED_TRAITS = {"filho do sol"}  # retirados do site, mesmo que o export ainda traga
 ARTES = ROOT / "contexto/artes marciais/ARTES MARCIAIS/Clássicas"
 OUT = ROOT / "backend/src/main/resources/catalog"
 
@@ -336,7 +337,7 @@ def build_traits():
         best = {}
         for f in sorted(d.glob("*.md")):
             n = strip_hash(f.stem)
-            if "(old)" in n.lower() or (enum == "DIVINE" and noacc(n) not in DIVINE_ONLY):
+            if "(old)" in n.lower() or noacc(n) in REMOVED_TRAITS or (enum == "DIVINE" and noacc(n) not in DIVINE_ONLY):
                 continue
             k = noacc(n)
             h = f.stem[-32:]
