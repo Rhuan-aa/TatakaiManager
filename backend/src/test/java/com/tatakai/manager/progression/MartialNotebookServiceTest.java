@@ -30,7 +30,6 @@ import com.tatakai.manager.martial.repository.NotebookDraftRepository;
 import com.tatakai.manager.martial.service.MartialNotebookService;
 import com.tatakai.manager.shared.exception.AccessDeniedException;
 import com.tatakai.manager.sheet.entity.CharacterSheet;
-import com.tatakai.manager.sheet.exception.InvalidCharacterSheetException;
 import com.tatakai.manager.sheet.repository.CharacterSheetRepository;
 import com.tatakai.manager.sheet.service.SheetActivityLogService;
 
@@ -129,7 +128,7 @@ class MartialNotebookServiceTest {
     }
 
     @Test
-    @DisplayName("Caderno: máx. 3 rascunhos; envio bloqueado com issues; Mestre aprova")
+    @DisplayName("Caderno: máx. 3 rascunhos; acima do teto vai ao Mestre; Mestre aprova")
     void notebookFlow() {
         var r = service.create(sheet.getId(), technique("Golpe Novo", 3), player.getId());
         UUID id = r.drafts().get(0).id();
@@ -138,8 +137,9 @@ class MartialNotebookServiceTest {
         service.create(sheet.getId(), technique("Acima do teto", 9), player.getId());
         assertThatThrownBy(() -> service.create(sheet.getId(), technique("D", 1), player.getId()))
                 .hasMessageContaining("no máximo 3");
-        assertThatThrownBy(() -> service.submit(sheet.getId(), drafts.get(2).getId(), player.getId()))
-                .isInstanceOf(InvalidCharacterSheetException.class).hasMessageContaining("teto");
+        // acima do teto é só aviso: o envio passa e o Mestre decide
+        service.submit(sheet.getId(), drafts.get(2).getId(), player.getId());
+        assertThat(drafts.get(2).getStatus()).isEqualTo(NotebookStatus.PENDING_APPROVAL);
 
         service.submit(sheet.getId(), id, player.getId());
         assertThatThrownBy(() -> service.review(sheet.getId(), id, new ReviewArtRequest(true, null), player.getId()))

@@ -96,7 +96,7 @@ public final class AssemblyRules {
         }
         int fin = (vars.size() > 1 ? finalMax + 1 : finalMax) + raw(extras);
         int ceiling = techniqueCeiling(category, t.getGraduation());
-        if (fin > ceiling) issues.add("Complexidade " + fin + " acima do teto " + ceiling + " da graduação");
+        if (fin > ceiling) issues.add("Complexidade " + fin + " acima do teto " + ceiling + " da graduação (o Mestre decide)");
         return new AssemblyCheck(rawMax + raw(extras), fin, sp, trainingPoints(fin), ceiling, issues);
     }
 
@@ -105,7 +105,7 @@ public final class AssemblyRules {
         int fin = finalComplexity(items);
         int ceiling = baseCeiling(category, b.getGraduation());
         List<String> issues = new ArrayList<>();
-        if (fin > ceiling) issues.add("Complexidade " + fin + " acima do teto " + ceiling + " da graduação");
+        if (fin > ceiling) issues.add("Complexidade " + fin + " acima do teto " + ceiling + " da graduação (o Mestre decide)");
         return new AssemblyCheck(raw(items), fin, List.of(), trainingPoints(fin), ceiling, issues);
     }
 

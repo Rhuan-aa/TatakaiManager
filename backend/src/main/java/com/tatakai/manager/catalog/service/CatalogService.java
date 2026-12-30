@@ -250,10 +250,10 @@ public class CatalogService {
         }
         List<String> issues = new ArrayList<>();
         for (ArtTechnique t : a.getTechniques()) {
-            AssemblyRules.checkTechnique(a.getCategory(), t).issues().forEach(i -> issues.add(t.getName() + ": " + i));
+            AssemblyRules.checkTechnique(a.getCategory(), t).blockingIssues().forEach(i -> issues.add(t.getName() + ": " + i));
         }
         for (ArtBase b : a.getBases()) {
-            AssemblyRules.checkBase(a.getCategory(), b).issues().forEach(i -> issues.add(b.getName() + ": " + i));
+            AssemblyRules.checkBase(a.getCategory(), b).blockingIssues().forEach(i -> issues.add(b.getName() + ": " + i));
         }
         if (!issues.isEmpty()) {
             throw new InvalidMartialArtException("Corrija a montagem antes de enviar: " + String.join("; ", issues));

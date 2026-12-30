@@ -113,13 +113,16 @@ class MartialArtWorkflowTest {
     }
 
     @Test
-    @DisplayName("enviar com técnica acima do teto -> 400; dentro do teto -> PENDING_APPROVAL")
+    @DisplayName("enviar acima do teto passa (o Mestre decide); montagem inválida -> 400")
     void submit_validates() {
-        MartialArt bad = stored(service.createArt(cid, payload(ArtCategory.CREATED, technique(3, 3, 1)), player));
+        ArtTechnique three = technique(1);
+        AssemblyVariation v = three.getVariations().get(0);
+        three.setVariations(new ArrayList<>(List.of(v, v, v)));
+        MartialArt bad = stored(service.createArt(cid, payload(ArtCategory.CREATED, three), player));
         assertThatThrownBy(() -> service.submitArt(bad.getId(), player)).isInstanceOf(InvalidMartialArtException.class);
 
-        MartialArt ok = stored(service.createArt(cid, payload(ArtCategory.CREATED, technique(3, 2)), player));
-        assertThat(service.submitArt(ok.getId(), player).status()).isEqualTo(ArtStatus.PENDING_APPROVAL);
+        MartialArt over = stored(service.createArt(cid, payload(ArtCategory.CREATED, technique(3, 3, 1)), player));
+        assertThat(service.submitArt(over.getId(), player).status()).isEqualTo(ArtStatus.PENDING_APPROVAL);
     }
 
     @Test

@@ -333,7 +333,7 @@ public class CharacterTechniqueService {
             }
             var check = base ? AssemblyRules.checkBase(ArtCategory.CREATED, req.base())
                     : AssemblyRules.checkTechnique(ArtCategory.CREATED, req.technique());
-            var issues = check.issues().stream().filter(i -> !i.contains("acima do teto")).toList();
+            var issues = check.blockingIssues();
             if (!issues.isEmpty()) throw new InvalidCharacterSheetException(String.join("; ", issues));
             Graduation g = base ? req.base().getGraduation() : req.technique().getGraduation();
             move = new Move(req.name().trim(), g == null ? grad(null) : g, check.finalComplexity(), check.trainingPoints());

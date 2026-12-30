@@ -137,8 +137,8 @@ public class MartialNotebookService {
         NotebookDraft d = draft(c, draftId);
         if (d.getStatus() != NotebookStatus.DRAFT) throw new InvalidCharacterSheetException("O rascunho já foi enviado");
         AssemblyCheck check = check(d);
-        if (!check.issues().isEmpty()) {
-            throw new InvalidCharacterSheetException("Corrija a montagem: " + String.join("; ", check.issues()));
+        if (!check.blockingIssues().isEmpty()) {
+            throw new InvalidCharacterSheetException("Corrija a montagem: " + String.join("; ", check.blockingIssues()));
         }
         d.setStatus(NotebookStatus.PENDING_APPROVAL);
         return finish(c, "NOTEBOOK_SUBMIT", NotebookStatus.DRAFT, NotebookStatus.PENDING_APPROVAL);
