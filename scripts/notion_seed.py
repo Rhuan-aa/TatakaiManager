@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACOS = ROOT / "contexto/traco/TRAÇOS"
-REMOVED_TRAITS = {"filho do sol"}  # retirados do site, mesmo que o export ainda traga
+REMOVED_TRAITS = {"filho do sol", "fluxo de forca reversa", "arrasta-continentes"}  # retirados do site, mesmo que o export ainda traga
 ARTES = ROOT / "contexto/artes marciais/ARTES MARCIAIS/Clássicas"
 OUT = ROOT / "backend/src/main/resources/catalog"
 

@@ -2818,58 +2818,10 @@
     "key": "ANOMALIA"
   },
   {
-    "name": "Arrasta-Continentes",
-    "rarity": "LEGENDARY",
-    "category": "HYBRID",
-    "rollNumber": 3,
-    "description": "As criaturas com o traço tem uma altura, e outros fenótipos, que as descaracterizam como membros da raça humana, estes são considerados um verdadeiro desastre natural vivo, ao se moverem podem causar até mesmo pequenos tremores na área que pisam, todos os portadores do traço são membros do clã Momodai, a condição destes traz como características principais: uma altura elevada que pode alcançar cinco metros, chifres de marfim e olhos com colorações amareladas que possuem capacidades de enxergar na penumbra.\nDentro das cavernas onde habitam são o topo da cadeia alimentar, sendo considerados as mais fortes das bestas, podendo intimidar outras com facilidade, ali disso é visível sua força, com sua capacidade de cavar as rochas de mão nuas.",
-    "effects": [
-      {
-        "name": "Peso Pesado",
-        "text": "O portador do traço possui um peso gigantesco devido a sua massa corporal e sua altura, tendo dificuldade para se movimentar, com isso este tem metade de sua movimentação por turno e atributo inicial de destreza."
-      },
-      {
-        "name": "Rei das Feras",
-        "text": "As criaturas portadoras do traço possuem ganham chifres feitos de Quitina que crescem durante a vida inteira, esses causam 2d8 de dano perfurante, após quebrarem crescem novamente em 2 dias, e além disso sua presença dá vantagem em intimidação de outras criaturas."
-      },
-      {
-        "name": "Mente Desnecessária",
-        "text": "Durante a evolução dessa sub-raça humana esta não necessitou usar de suas capacidades mentais devido sua grande capacidade física, tem metade da inteligência, além disso de ter um temperamento muito agressivo e instável, tendo o limite de sanidade de 25 de SA totais."
-      },
-      {
-        "name": "Força Bruta",
-        "text": "tem vantagem em qualquer teste de força, também se aplicando para dano."
-      },
-      {
-        "name": "Ridgidez Muscular",
-        "text": "A criatura pode aumentar sua CM até 100%, porém diferente de músculos normais estes ficam mais compactos ainda, o que faz com a tensão dos músculos diminua os danos físicos em 3 a cada 10% de CM acima do 70%, porém devido a essa tensão extra o dano causado pelas CM mais altas é aumentado em +2 por CM que gasta HP para ser utilizado."
-      }
-    ],
-    "buildGains": {
-      "attributeFlat": {
-        "STR": 30,
-        "CON": 30
-      },
-      "attributePercent": {},
-      "maxHp": 20,
-      "maxSp": 20,
-      "maxKp": 0,
-      "limiters": {},
-      "freePoints": 0
-    },
-    "developable": false,
-    "upgradable": false,
-    "activation": "PASSIVE",
-    "requirements": null,
-    "developmentRequirements": null,
-    "variations": [],
-    "key": "ARRASTA_CONTINENTES"
-  },
-  {
     "name": "Biologia Super-Avançada",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 4,
+    "rollNumber": 3,
     "description": "O Receptáculo aceita o que vem de fora. A Biologia Super-Avançada termina o trabalho: o corpo deixa de distinguir entre o que nasceu nele e o que foi posto nele. O tecido cresce para dentro dos implantes até que o osso e o metal formam uma só peça, e as glândulas, expostas a ciclo após ciclo de hormônios sintéticos, aprendem a fabricá-los por conta própria, como um fígado que aprende uma receita.\nMédicos que examinam o portador encontram vasos sanguíneos atravessando placas de silicone, nervos soldados em sensores e um sangue que mostra, em pleno jejum, a química de quem acabou de se injetar. Nenhum laboratório projetou esse corpo. Ele se projetou sozinho, com o material que recebeu.\nO preço é que nada sai dele de graça. A farmácia interna também cobra Pressão, e um implante integrado não se remove sem levar junto o que cresceu em volta.",
     "effects": [
       {
@@ -2906,7 +2858,7 @@
     "name": "Biologia Vampírica",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 5,
+    "rollNumber": 4,
     "description": "Um órgão que não existe em nenhum outro corpo humano: o sintetizador glóbulo-muscular, uma glândula do tamanho de um punho alojada atrás do estômago, ligada a uma rede de capilares que corre por baixo de toda a pele. O portador nasce com ele, e com ele nasce uma fome que nenhuma comida resolve: o órgão foi feito para processar sangue.\nPela boca ou pelos poros, o sangue alheio entra e é desmontado em minutos. As hemácias viram ferro e oxigênio, as proteínas viram fibra, e o portador sente o músculo engrossar sob a pele no meio da luta, ou a ferida fechar com um calor de febre. É uma luta em que o oponente o alimenta a cada corte que sofre.\nLonge do sangue, o órgão reclama. O portador dorme mal, come sem se saciar e acorda com a boca seca, e cada semana de abstinência o deixa um pouco mais parecido com o monstro que as pessoas já acham que ele é.",
     "effects": [
       {
@@ -2942,7 +2894,7 @@
     "name": "Convergência Marcial",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 6,
+    "rollNumber": 5,
     "description": "O Cópia Básica aprende o golpe vendo. A Convergência aprende apanhando. No portador, os neurônios-espelho do córtex pré-motor e o mapa do corpo no córtex somatossensorial trabalham como um só órgão. Quando um golpe o atinge, ele não sente só a dor: sente a trajetória, o ângulo do quadril de quem bateu, o ponto exato em que o peso foi transferido. O impacto grava o movimento inteiro no cerebelo, do lado de quem o executou.\nEm luta, isso parece insanidade. Ele deixa o golpe entrar, absorve o impacto e, antes que o oponente recolha o braço, o mesmo golpe volta, com o mesmo ângulo, o mesmo tempo e o mesmo peso. O oponente vê o próprio movimento no corpo de outra pessoa, e sem nenhum dos erros de quem copia, porque o portador não o imitou: sentiu o golpe por dentro.\nO mesmo mapa lê armas. Uma lâmina é um prolongamento do braço, e um bastão é uma alavanca. O portador sente a lógica da arma no golpe que recebeu e a reconstrói com o que tem: o cutelo da mão faz o papel do gume, o antebraço faz o da haste, e a ponta dos dedos faz o da lança.",
     "effects": [
       {
@@ -2978,7 +2930,7 @@
     "name": "Decisivo",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 7,
+    "rollNumber": 6,
     "description": "O Compasso Interno agrupa os movimentos em frases. O Decisivo vai além: o cérebro do portador divide a atenção em dois trilhos que funcionam ao mesmo tempo, como os raros pianistas que tocam duas melodias independentes, uma em cada mão. Exames de imagem mostram um corpo caloso mais espesso do que o normal e os dois hemisférios trabalhando em paralelo, sem esperar um pelo outro.\nEm luta, isso parece pressa. Ele golpeia e já está se movendo; esquiva e já está agarrando; o oponente que reage ao primeiro gesto descobre que ele já fez o segundo. E enquanto um trilho luta, o outro observa: lê a guarda, mede a distância, desmonta a técnica do adversário como quem lê a partitura de outra pessoa.\nDepois, ele costuma estar exausto de um jeito que os outros não entendem. Não é o corpo. É a cabeça que trabalhou dobrado.",
     "effects": [
       {
@@ -3014,7 +2966,7 @@
     "name": "DNA Assimilasse",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 8,
+    "rollNumber": 7,
     "description": "Uma glândula anômala, a glândula de assimilação genética, ligada ao intestino delgado por um ducto que nenhum atlas de anatomia registra. Ela separa o DNA do que o portador come, reconhece nele os genes que codificam vantagens físicas e os guarda como receitas, em uma biblioteca de tecido que cresce a cada corpo devorado.\nO DNA de um morto se desmancha depressa. Um corpo ainda quente entrega tudo; um corpo de ontem entrega pouco; um corpo de dois dias não entrega nada. Por isso o portador come cedo, come rápido, e escolhe a parte que importa: o músculo da perna de quem corria, a pele de quem não sangrava, o pescoço de quem não caía.\nNa luta, ele abre a biblioteca. A pele engrossa por alguns segundos, as pernas ganham a mola de outro corpo, e cada gene usado precisa de um tempo para se recompor antes de ser chamado de novo. Os mais velhos com essa glândula já não lutam com o próprio corpo: lutam com o de todos os que comeram.",
     "effects": [
       {
@@ -3043,46 +2995,10 @@
     "key": "DNA_ASSIMILASSE"
   },
   {
-    "name": "Fluxo de Força Reversa",
-    "rarity": "LEGENDARY",
-    "category": "HYBRID",
-    "rollNumber": 9,
-    "description": "O ser entende todos os vetores dos movimentos que vê, sendo algo natural para este desde novo, conseguindo destrinchar cada parte do movimento e como controla-lo, porem, diferente de todos os outros usuários do controle de força, esse pode gerar o fluxo de força reversa a partir do movimento do inimigo, anulando esta ou invertendo seu sentido.",
-    "effects": [
-      {
-        "name": "Força Invertida",
-        "text": "O ser pode inverter o vetor de força de uma movimentação desejada, portanto deve interceptá-la, assim deve rodar uma reação de destreza com bônus de +2 em combate, fora deste se for facilmente interceptável pode fazer sem rolagem, ao inverter devolve a força para o ser (ou algo) que a exerceu."
-      },
-      {
-        "name": "Anti-Força",
-        "text": "O ser pode gastar seu turno para localizar as linhas vetoriais do ataque opositor para anular a força deste com uma pequena alteração de posição e movimentação, porem ao passar de 1 inimigo deve rolar normalmente reação para os outros ataques que não são do inimigo que o usuário se focou. Ao defender nesse modo é considerado 100% de defesa qualquer defesa."
-      }
-    ],
-    "buildGains": {
-      "attributeFlat": {
-        "INT": 10,
-        "DEX": 10
-      },
-      "attributePercent": {},
-      "maxHp": 0,
-      "maxSp": 0,
-      "maxKp": 0,
-      "limiters": {},
-      "freePoints": 0
-    },
-    "developable": false,
-    "upgradable": false,
-    "activation": "PASSIVE",
-    "requirements": null,
-    "developmentRequirements": null,
-    "variations": [],
-    "key": "FLUXO_DE_FORCA_REVERSA"
-  },
-  {
     "name": "Gene Ancestral",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 10,
+    "rollNumber": 8,
     "description": "O traço Gene Ancestral manifesta-se como um elo biológico profundo, uma herança latente que remonta a ancestrais distantes do portador. Este gene, presente desde o nascimento, transcende a mera genética; ele é uma chave para a memória ancestral do corpo, desbloqueando habilidades e aprimoramentos de um clã ancestral específico, independentemente de o portador ter qualquer contato ou ligação social com essa linhagem. É como se a própria essência e os segredos de gerações passadas fossem reativados em seu DNA.\nEssa ativação pode ser fenotípica (com manifestações físicas visíveis) ou não, mas sempre concede ao lutador capacidades excepcionais. Dependendo do clã ancestral, o portador pode desenvolver força, velocidade, agilidade, resistência aprimoradas, e até mesmo técnicas de luta únicas que pareciam perdidas no tempo. Além das proezas físicas, o Gene Ancestral permite o acesso a segredos antigos e conhecimentos profundos, passados de geração em geração, como se a sabedoria acumulada do clã residisse dentro de si, aguardando o momento certo para despertar.\nContudo, essa poderosa conexão não vem sem desafios. O Gene Ancestral é uma força primitiva que pode colidir com a identidade do indivíduo, trazendo à tona impulsos, dogmas ou até mesmo maldições do passado. O lutador deve aprender a harmonizar essa herança com sua própria vontade, ou arriscar-se a ser consumido pelos sussurros e exigências de um legado que se estende por eras.",
     "effects": [
       {
@@ -3113,7 +3029,7 @@
     "name": "Gênio Perfeito",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 11,
+    "rollNumber": 9,
     "description": "Uma condição rara em que todas as funções do cérebro trabalham em harmonia: a memória que guarda tudo o que lê, a velocidade de associação dos grandes enxadristas e a imaginação espacial dos engenheiros que montam pontes de cabeça. O portador não pensa em golpes: pensa em sistemas. Vê o corpo humano como uma máquina de alavancas e o combate como um problema que alguém ainda não resolveu direito.\nDe madrugada, ele desenha. O caderno se enche de setas, ângulos e anotações à margem, e o que sai daquelas páginas são técnicas que nenhuma escola ensinou, já corrigidas antes do primeiro treino, porque o erro foi encontrado no papel. Com o tempo, as técnicas viram uma escola inteira, e a escola dele ensina melhor do que as que existem há séculos.\nE o que ele estuda não volta a sair da cabeça. Livros proibidos, manuais incompletos, anotações de mestres mortos: ele lê, reconhece a mentira na terceira página e guarda a verdade para sempre. O mundo o chama de gênio. Os mestres das artes antigas o chamam de outra coisa: o homem que está tornando as escolas deles obsoletas.",
     "effects": [
       {
@@ -3160,7 +3076,7 @@
     "name": "Mestre da Guerra",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 12,
+    "rollNumber": 10,
     "description": "O ser acostumado com o combate se tratando como mestre da guerra, esse desenvolveu uma capacidade de mentalizar o cenário, como se o todo fosse uma arma, também pode ser considerado um gênio da preparação, tendo a capacidade de quando tiver conhecimento de seu inimigo explorar suas falhas e aberturas para atacar ou para mesmo preparar contrafeitos para as ações inimigas, além disso ele sabe a maneira perfeita de usar as armas que possui.",
     "effects": [
       {
@@ -3199,7 +3115,7 @@
     "name": "Monstrificação",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 13,
+    "rollNumber": 11,
     "description": "O portador deste traço carrega um gene arcaico e recessivo conhecido como \"Fator de Monstrificação\", presente em menos de 0,0005% da população e ativado apenas quando herdado de ambos os genitores. Quando ativo, ele altera a fisiologia e a psique do indivíduo desde o nascimento, concedendo um corpo mais robusto, instintos mais agressivos e uma tendência natural ao caos e à ausência de empatia.\nCom o tempo — e especialmente em experiências de quase morte — o corpo do portador passa por mutações drásticas, aprimorando ainda mais suas capacidades físicas, como força, resistência e regeneração. Cada trauma extremo serve como catalisador para uma nova transformação, tornando sua aparência progressivamente mais monstruosa e afastando-o de qualquer traço humano visível.\nParalelamente, o senso de humanidade do indivíduo começa a se deteriorar. Emoções como compaixão, arrependimento ou empatia tornam-se cada vez mais distantes, sendo substituídas por impulsos instintivos e comportamentos predatórios. Ao longo do tempo, o portador pode se tornar uma criatura irreconhecível — tanto fisicamente quanto moralmente — guiada apenas por seus desejos mais profundos e selvagens.",
     "effects": [
       {
@@ -3240,7 +3156,7 @@
     "name": "Músculos-Mola",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 14,
+    "rollNumber": 12,
     "description": "O golpe do camarão-mantis é o mais rápido do reino animal, e ele não vem do músculo: vem de uma mola. Uma trava de tendão segura a pata enquanto o músculo carrega energia elástica em uma estrutura em forma de sela, e quando a trava solta, a pata sai a uma velocidade que quebra o vidro de um aquário. O gafanhoto salta do mesmo jeito. O portador nasceu com esse mecanismo em escala humana: tendões longos e rígidos, encaixes que travam no fim do movimento e uma musculatura que, em vez de empurrar, carrega.\nCada passo dele guarda um pouco de energia, e cada esquiva guarda mais. Quem o observa vê um lutador que dança e não ataca, e começa a relaxar. Então a trava solta, e o golpe sai de uma vez, com toda a energia de dez movimentos dentro dele, mais rápido do que o olho consegue acompanhar. E contra quem é mais lento, o mesmo corpo parece jogar outro jogo: ele chega antes, sai antes e está sempre um passo fora do lugar onde o golpe foi parar.\nO preço está na mesma leveza. Os ossos são finos, a massa é pouca, e o corpo que guarda energia tão bem guarda mal o impacto. Uma queda que outro absorveria quebra alguma coisa nele, e o golpe que finalmente o alcança chega inteiro.",
     "effects": [
       {
@@ -3282,7 +3198,7 @@
     "name": "Nascido dos Trovões",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 15,
+    "rollNumber": 13,
     "description": "O poraquê, o peixe-elétrico dos rios da Amazônia, produz descargas de centenas de volts com um órgão feito de eletrócitos: células musculares que perderam a capacidade de contrair e se especializaram em acumular carga, empilhadas como as pilhas de uma bateria. O portador nasceu com esse tecido ao longo dos músculos das costas e dos braços.\nEle carrega o próprio corpo como quem dá corda a um relógio: a cada respiração funda, os eletrócitos se polarizam, e a pele começa a formigar. Quando o punho encontra um rosto, ou quando a mão fecha em volta de um pescoço, a carga sai de uma vez, e o músculo do outro trava em uma contração que ele não escolheu. A pele do portador, espessa e pobre em água, isola o próprio corpo da descarga.\nEm dias de tempestade, os pelos dos braços dele se levantam antes do primeiro trovão. Quem luta perto dele aprende a não estar molhado.",
     "effects": [
       {
@@ -3318,7 +3234,7 @@
     "name": "Regeneração Sobre-humana",
     "rarity": "LEGENDARY",
     "category": "PHYSICAL",
-    "rollNumber": 16,
+    "rollNumber": 14,
     "description": "O portador deste traço nasceu com uma anomalia genética conhecida como Condição de Replicação Celular Extrema, onde o corpo apresenta uma taxa de regeneração muito além do padrão humano. Células se replicam em altíssima velocidade e a produção de plaquetas é constante e elevada, permitindo que o indivíduo se recupere de ferimentos graves em questão de minutos — só regenerando membros perdidos ao se conectar com o mesmo.\nEssa regeneração, no entanto, não vem sem custo: ela consome quantidades absurdas de energia corporal, podendo levar o portador à exaustão rapidamente caso usada em excesso. A regeneração só entra em ação quando há dano real; se o corpo estiver em 100% de saúde, ela permanece inativa, funcionando como um sistema de emergência biológica.\nAlém da recuperação de tecidos, ossos e órgãos, essa condição oferece uma imunidade acelerada a toxinas e doenças comuns, tornando o portador extremamente difícil de derrubar com meios convencionais. Alguns portadores aprendem a manipular sua regeneração conscientemente, acelerando processos específicos ou resistindo a dores letais por tempo prolongado.",
     "effects": [
       {
@@ -3353,7 +3269,7 @@
     "name": "Triplo Estilo",
     "rarity": "LEGENDARY",
     "category": "MENTAL",
-    "rollNumber": 17,
+    "rollNumber": 15,
     "description": "O Duplo Estilo dá espaço; o Triplo Estilo dá costura. O portador nasceu com um córtex pré-motor que não separa as escolas em gavetas: a base do judoca, o jab do boxeador e o joelho do muay thai ocupam a mesma região do cérebro, e ele os combina sem perceber, como um bilíngue que troca de língua no meio da frase.\nDe fora, é difícil dizer o que ele pratica. A guarda é de uma arte, o passo é de outra, e o golpe que sai daquela guarda não deveria sair dela. Os puristas o acusam de não ter estilo. Os que lutam contra ele descobrem que o estilo dele é justamente não deixar o oponente reconhecer nenhum.\nÉ uma predisposição, e não uma arte pronta: ele ainda precisa aprender cada escola. Mas aprende todas como quem aprende uma só.",
     "effects": [
       {
@@ -3388,7 +3304,7 @@
     "name": "Vínculo Psicomuscular",
     "rarity": "LEGENDARY",
     "category": "HYBRID",
-    "rollNumber": 18,
+    "rollNumber": 16,
     "description": "Nenhum músculo humano trabalha com toda a força que tem. Na junção entre o músculo e o tendão existe um sensor, o órgão tendinoso de Golgi, que mede a tensão e, quando ela chega perto de arrancar o tendão do osso, manda a medula desligar parte das fibras. É por isso que ninguém rasga o bíceps ao levantar uma mala, e é por isso que as histórias de mães que erguem carros de cima dos filhos existem: por alguns segundos, o pânico cala o sensor, e o corpo descobre a força que sempre teve e nunca pôde usar.\nNo portador, o sensor responde à vontade, e não ao pânico. Com um esforço de concentração que lateja nas têmporas, ele desliga o freio aos poucos, como quem solta a mão de uma corda: primeiro a tensão sobe, depois a força deixa de caber no braço, e no último grau o golpe sai com a potência de um corpo que decidiu que o próprio tendão não importa. A mesma vontade alcança mais fundo. O braço quebrado continua socando, a perna que não deveria sustentá-lo sustenta, e a cabeça que gira depois do golpe recebe uma ordem e para de girar.\nO corpo cobra cada ordem dessas. Os portadores saem das lutas com os antebraços roxos de capilares estourados, com tendões que estalam ao subir uma escada e com fraturas que demoram o dobro para colar, porque foram usadas antes de existirem. Médicos chamam isso de autodestruição. Eles chamam de não perder.",
     "effects": [
       {
