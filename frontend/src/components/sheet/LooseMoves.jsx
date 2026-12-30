@@ -9,10 +9,10 @@ import { MoveCard } from '../catalog/ArtsPanel';
 import { GRADS, emptyBase, emptyTechnique, lab } from '../catalog/artLabels';
 
 /** Montagem na hora (Criação Marcial, categoria Criada): devolve { kind, name, technique|base } em onSave. */
-export function MoveBuilder({ submitLabel, onSave, onCancel }) {
+export function MoveBuilder({ initialKind = 'TECHNIQUE', submitLabel, onSave, onCancel }) {
   const [modules, setModules] = useState([]);
-  const [kind, setKind] = useState('TECHNIQUE');
-  const [move, setMove] = useState(emptyTechnique);
+  const [kind, setKind] = useState(initialKind);
+  const [move, setMove] = useState(initialKind === 'BASE' ? emptyBase : emptyTechnique);
   useEffect(() => {
     let active = true;
     listModules().then((m) => active && setModules(m)).catch(() => {});
@@ -22,9 +22,12 @@ export function MoveBuilder({ submitLabel, onSave, onCancel }) {
   const props = { category: 'CREATED', onChange: setMove, onRemove: onCancel };
   return (
     <div className="flex flex-col gap-3">
-      <select className="field m-0 w-auto" aria-label="Tipo" value={kind} onChange={(e) => pickKind(e.target.value)}>
-        <option value="TECHNIQUE">Técnica</option><option value="BASE">Base</option>
-      </select>
+      <div className="flex gap-1" role="group" aria-label="Tipo">
+        {[['TECHNIQUE', 'Técnica'], ['BASE', 'Base']].map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => k !== kind && pickKind(k)}
+            className={`border-2 border-[var(--line)] px-3 py-1 text-xs font-bold uppercase ${kind === k ? 'bg-[var(--accent)] text-white' : 'bg-[var(--panel-bg)]'}`}>{l}</button>
+        ))}
+      </div>
       {kind === 'BASE'
         ? <BaseEditor b={move} modules={modules.filter((m) => m.appliesTo === 'BASE')} {...props} />
         : <TechniqueEditor t={move} modules={modules.filter((m) => m.appliesTo === 'TECHNIQUE')} {...props} />}
@@ -41,15 +44,15 @@ export function MoveBuilder({ submitLabel, onSave, onCancel }) {
 export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
   const toast = useToast();
   const [items, setItems] = useState(null);
-  const [building, setBuilding] = useState(false);
+  const [building, setBuilding] = useState(null); // 'TECHNIQUE' | 'BASE'
   const fail = (err) => toast(parseApiError(err).message, 'error');
   const load = () => listLooseMoves(campaignId).then(setItems).catch(fail);
   useEffect(() => { load(); }, [campaignId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function create(body) {
-    try { await createLooseMove(campaignId, { ...body, visible: false }); setBuilding(false); load(); } catch (err) { fail(err); }
+    try { await createLooseMove(campaignId, { ...body, visible: false }); setBuilding(null); load(); } catch (err) { fail(err); }
   }
-  // Arquivo JSON: lista de {kind, name, technique|base}; cada item passa pela mesma conferência do "Nova no catálogo".
+  // Arquivo JSON: lista de {kind, name, technique|base}; cada item passa pela mesma conferência do "Nova técnica/base".
   async function importFile(e) {
     const file = e.target.files[0];
     e.target.value = '';
@@ -66,7 +69,7 @@ export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
     if (errors.length) toast(errors.join(' | '), 'error');
     load();
   }
-  if (building) return <MoveBuilder submitLabel="Salvar no catálogo" onSave={create} onCancel={() => setBuilding(false)} />;
+  if (building) return <MoveBuilder initialKind={building} submitLabel="Salvar no catálogo" onSave={create} onCancel={() => setBuilding(null)} />;
   if (!items) return <div className="skeleton h-10 w-full" />;
   return (
     <div className="flex flex-col gap-2">
@@ -98,7 +101,8 @@ export function LooseCatalog({ campaignId, isMaster, canPick, onPick }) {
       </ul>
       {isMaster && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn-secondary self-start" onClick={() => setBuilding(true)}>Nova no catálogo</button>
+          <button type="button" className="btn-secondary self-start" onClick={() => setBuilding('TECHNIQUE')}>Nova técnica</button>
+          <button type="button" className="btn-secondary self-start" onClick={() => setBuilding('BASE')}>Nova base</button>
           <label className="btn-secondary cursor-pointer self-start">
             Importar JSON
             <input type="file" accept=".json,application/json" className="hidden" onChange={importFile} />

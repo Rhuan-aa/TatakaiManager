@@ -236,10 +236,11 @@ function WeaponClassField({ t, onChange }) {
 }
 
 export function TechniqueEditor({ t, category, modules, baseNames = [], onChange, onRemove }) {
+  const [startOpen] = useState(() => !t.name); // só na montagem: digitar o nome não pode recolher o formulário
   const setVar = (i, patch) => onChange({ ...t, variations: t.variations.map((v, j) => (j === i ? { ...v, ...patch } : v)) });
   const two = t.variations.length > 1;
   return (
-    <details className="panel p-3" open={!t.name}>
+    <details className="panel p-3" open={startOpen}>
       <summary className="cursor-pointer panel-title">{t.name || 'Nova técnica'}</summary>
       <div className="mt-3 flex flex-col gap-3">
         <MoveFields m={t} onChange={onChange} technique />
@@ -286,8 +287,9 @@ export function TechniqueEditor({ t, category, modules, baseNames = [], onChange
 }
 
 export function BaseEditor({ b, category, modules, onChange, onRemove }) {
+  const [startOpen] = useState(() => !b.name);
   return (
-    <details className="panel p-3" open={!b.name}>
+    <details className="panel p-3" open={startOpen}>
       <summary className="cursor-pointer panel-title">{b.name || 'Nova base'}</summary>
       <div className="mt-3 flex flex-col gap-3">
         <MoveFields m={b} onChange={onChange} />
